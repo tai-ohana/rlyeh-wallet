@@ -385,8 +385,9 @@ export function DashboardFeed({
   }
 
   return (
-    <div className="overflow-hidden">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="@container py-4">
+      {/* 列数は画面幅ではなく、サイドバーを除いた実際の幅で決める */}
+      <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 gap-4">
         {feedItems.map((item, idx) => {
           if (item.type === 'ad-slot') {
             return <div key={`ad-${idx}`} data-slot="ad" className="hidden" />

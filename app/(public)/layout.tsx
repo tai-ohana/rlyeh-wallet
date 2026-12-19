@@ -1,9 +1,11 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
-import { SidebarNav } from '@/components/sidebar-nav'
+import { AppShell } from '@/components/app-shell'
+import { SIDEBAR_COOKIE } from '@/lib/sidebar'
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -17,18 +19,12 @@ export default async function PublicLayout({ children }: { children: React.React
       .eq('id', user.id)
       .single()
 
+    const initialCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === 'true'
+
     return (
-      <div className="min-h-screen bg-background bg-ambient flex">
-        <div className="hidden sm:block w-[68px] shrink-0" />
-        <aside className="hidden sm:block fixed left-0 top-0 h-screen z-40 border-r border-border/40 glass-strong">
-          <SidebarNav user={user} profile={profile} />
-        </aside>
-        <main className="flex-1 min-w-0 min-h-screen">
-          <div className="px-4 sm:px-6 py-6 pb-20 sm:pb-6">
-            {children}
-          </div>
-        </main>
-      </div>
+      <AppShell user={user} profile={profile} initialCollapsed={initialCollapsed}>
+        {children}
+      </AppShell>
     )
   }
 

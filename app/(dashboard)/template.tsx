@@ -2,15 +2,16 @@
 
 import React from 'react'
 import { motion } from 'framer-motion'
-import { pageTransition } from '@/lib/motion'
+import { fadeIn } from '@/lib/motion'
 
+// transform や will-change を付けると、中の position: fixed（右サイドバー・モーダル）が
+// 画面ではなくこの要素基準になって崩れるため、フェードだけにする
 export default function DashboardTemplate({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
-      variants={pageTransition}
+      variants={fadeIn}
       initial="hidden"
       animate="visible"
-      style={{ willChange: 'transform, opacity' }}
     >
       {children}
     </motion.div>

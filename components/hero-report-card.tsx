@@ -72,7 +72,7 @@ export function HeroReportCard({ report, eyebrow = 'あなたの最新の通過'
           )}
         >
           {/* Cover image or gradient placeholder */}
-          <div className="relative w-full aspect-[16/10] bg-gradient-to-br from-muted/60 via-muted to-background overflow-hidden">
+          <div className="relative w-full aspect-[16/10] max-h-[320px] bg-gradient-to-br from-muted/60 via-muted to-background overflow-hidden">
             {report.cover_image_url ? (
               <Image
                 src={report.cover_image_url}
