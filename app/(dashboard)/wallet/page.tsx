@@ -56,7 +56,7 @@ import {
   calculateFolderStats
 } from '@/components/folder-card'
 import { CreateFolderButton, ProFeatureIndicator } from '@/components/folder-manager'
-import type { PlayReport, ReportFolder, Profile } from '@/lib/types'
+import type { PlayReport, ReportFolder, Profile, SharedReport } from '@/lib/types'
 import { getProfileLimits } from '@/lib/tier-limits'
 
 type SortOption = 'date_desc' | 'date_asc' | 'name_asc' | 'name_desc'
@@ -689,17 +689,16 @@ function ShareCodeInput() {
     try {
       const supabase = createClient()
       const { data, error } = await supabase
-        .from('play_reports')
-        .select('id')
-        .eq('share_code', trimmed.toUpperCase())
-        .single()
+        .rpc('find_report_by_share_code', { code: trimmed })
+        .maybeSingle<SharedReport>()
 
       if (error || !data) {
         toast.error('共有コードが見つかりませんでした')
         return
       }
 
-      router.push(`/reports/${data.id}`)
+      // まだ見る権限がない記録は、参加登録の画面へ
+      router.push(data.can_view ? `/reports/${data.id}` : `/join?code=${encodeURIComponent(trimmed)}`)
       setOpen(false)
       setCode('')
     } catch {

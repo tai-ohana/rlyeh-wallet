@@ -57,7 +57,7 @@ export function ReportTagInput({
     // Check limit
     if (tags.length >= maxTags) {
       if (effectiveTier === 'free') {
-        toast.error('無料プランでは1つまでタグを追加できます。Proプランにアップグレードすると5つまで追加可能です。')
+        toast.error('いまはタグを1つまで追加できます。ウォレットを取得すると5つまで追加できます。')
       } else {
         toast.error(`タグは${maxTags}つまで追加できます`)
       }
@@ -137,7 +137,7 @@ export function ReportTagInput({
           {effectiveTier === 'free' && tags.length >= 1 && (
             <span className="ml-2 inline-flex items-center gap-1 text-amber-600">
               <Crown className="w-3 h-3" />
-              Proで5つまで
+              ウォレット取得で5つまで
             </span>
           )}
         </span>

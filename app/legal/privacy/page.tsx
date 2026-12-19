@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <li>ユーザーサポート対応</li>
           <li>サービスに関する重要なお知らせの送信</li>
           <li>不正利用の防止</li>
-          <li>課金・サブスクリプション管理</li>
+          <li>配信者プランの購入管理</li>
         </ul>
       </section>
 

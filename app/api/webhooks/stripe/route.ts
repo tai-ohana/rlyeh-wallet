@@ -1,19 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import type Stripe from 'stripe'
-
-// Lazy-initialize to avoid build-time errors when env vars aren't available
-let _supabaseAdmin: SupabaseClient | null = null
-function getSupabaseAdmin() {
-  if (!_supabaseAdmin) {
-    _supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
-  }
-  return _supabaseAdmin
-}
 
 export async function POST(request: NextRequest) {
   const body = await request.text()
@@ -70,62 +58,52 @@ async function handleCheckoutComplete(session: Stripe.Checkout.Session) {
     return
   }
 
-  if (session.mode === 'payment') {
-    // Buy-once wallet purchase — permanent access, no expiry date
-    const { error } = await getSupabaseAdmin()
-      .from('profiles')
-      .update({
-        tier: 'pro',
-        stripe_customer_id: session.customer as string,
-        stripe_subscription_id: null,
-        tier_started_at: new Date().toISOString(),
-        tier_expires_at: null, // permanent — never expires
-        is_pro: true,
-        is_streamer: false,
-        former_tier: null,
-      })
-      .eq('id', userId)
+  // 銀行振込などの後払いでは未入金のまま届く。入金後の payment_intent.succeeded で反映する
+  if (session.mode !== 'payment' || session.payment_status === 'unpaid') return
 
-    if (error) {
-      console.error('Failed to update profile after wallet purchase:', error)
-      throw error
-    }
-
-    console.log(`Wallet purchased for user ${userId}`)
-  }
+  await grantPaidTier(userId, session.metadata?.tier, session.customer)
 }
 
-// Fallback: if checkout.session.completed metadata is missing,
-// try payment_intent.succeeded which also carries metadata
+// Fallback: checkout.session.completed を取りこぼしても、同じ metadata を持つこちらで反映する
 async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {
   const userId = paymentIntent.metadata?.supabase_user_id
-
   if (!userId) return
 
-  // Check if already upgraded (idempotent)
-  const { data: profile } = await getSupabaseAdmin()
+  await grantPaidTier(userId, paymentIntent.metadata?.tier, paymentIntent.customer)
+}
+
+/** 購入したプランを反映する。期限なし。二重に届いても、上位のプランを下げない。 */
+async function grantPaidTier(
+  userId: string,
+  purchasedTier: string | undefined,
+  customer: string | { id: string } | null,
+) {
+  // 'pro' は旧ウォレット（買い切り）の購入。無料化の前に始まった決済が届く場合に備えて残す
+  const tier = purchasedTier === 'streamer' ? 'streamer' : 'pro'
+
+  const { data: profile, error: fetchError } = await getSupabaseAdmin()
     .from('profiles')
     .select('tier')
     .eq('id', userId)
     .single()
 
-  if (profile?.tier === 'pro' || profile?.tier === 'streamer') return
+  if (fetchError) throw fetchError
+  if (profile.tier === tier || profile.tier === 'streamer') return
 
   const { error } = await getSupabaseAdmin()
     .from('profiles')
     .update({
-      tier: 'pro',
-      stripe_customer_id: paymentIntent.customer as string | null,
+      tier,
+      stripe_customer_id: typeof customer === 'string' ? customer : customer?.id ?? null,
       stripe_subscription_id: null,
       tier_started_at: new Date().toISOString(),
       tier_expires_at: null,
       is_pro: true,
-      is_streamer: false,
+      is_streamer: tier === 'streamer',
       former_tier: null,
     })
     .eq('id', userId)
 
-  if (error) {
-    console.error('Failed to update profile after payment_intent.succeeded:', error)
-  }
+  // 失敗は 500 で返し、Stripe に再送させる
+  if (error) throw error
 }

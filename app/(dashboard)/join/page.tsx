@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -11,23 +11,32 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ArrowLeft, Loader2, Search, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
-import type { PlayReport } from '@/lib/types'
+import type { SharedReport } from '@/lib/types'
 
 export default function JoinSessionPage() {
   const router = useRouter()
   const [shareCode, setShareCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [joining, setJoining] = useState(false)
-  const [foundReport, setFoundReport] = useState<PlayReport | null>(null)
+  const [foundReport, setFoundReport] = useState<SharedReport | null>(null)
   
   // Join form state
   const [characterName, setCharacterName] = useState('')
   const [handout, setHandout] = useState('')
   const [role, setRole] = useState<'KP' | 'PL'>('PL')
-  const [result, setResult] = useState<'survive' | 'dead' | 'insane' | 'other' | ''>('')
+  const [result, setResult] = useState<'survive' | 'lost' | 'other' | ''>('')
 
-  async function searchByCode() {
-    if (!shareCode.trim()) {
+  // 他の画面で入力したコードを ?code= で引き継ぐ
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('code')
+    if (code) {
+      setShareCode(code.toUpperCase())
+      searchByCode(code)
+    }
+  }, [])
+
+  async function searchByCode(code: string) {
+    if (!code.trim()) {
       toast.error('共有コードを入力してください')
       return
     }
@@ -38,20 +47,15 @@ export default function JoinSessionPage() {
     try {
       const supabase = createClient()
       const { data, error } = await supabase
-        .from('play_reports')
-        .select(`
-          *,
-          profile:profiles!play_reports_user_id_fkey(username, display_name, avatar_url)
-        `)
-        .eq('share_code', shareCode.trim().toUpperCase())
-        .single()
+        .rpc('find_report_by_share_code', { code })
+        .maybeSingle<SharedReport>()
 
       if (error || !data) {
         toast.error('共有コードが見つかりませんでした')
         return
       }
 
-      setFoundReport(data as PlayReport)
+      setFoundReport(data)
       toast.success('セッション記録が見つかりました')
     } catch (error) {
       console.error('Search error:', error)
@@ -76,44 +80,18 @@ export default function JoinSessionPage() {
         return
       }
 
-      // Get user's profile
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('username')
-        .eq('id', user.id)
-        .single()
+      const { error } = await supabase.rpc('join_report_by_share_code', {
+        code: shareCode,
+        p_role: role,
+        p_character_name: characterName,
+        p_handout: handout,
+        p_result: result,
+      })
 
-      if (!profile) {
-        toast.error('プロフィールが見つかりません')
-        return
-      }
-
-      // Check if already a participant
-      const { data: existingParticipant } = await supabase
-        .from('play_report_participants')
-        .select('id')
-        .eq('play_report_id', foundReport.id)
-        .eq('user_id', user.id)
-        .single()
-
-      if (existingParticipant) {
+      if (error?.code === '23505') {
         toast.error('既にこのセッションに参加しています')
         return
       }
-
-      // Add as participant
-      const { error } = await supabase
-        .from('play_report_participants')
-        .insert({
-          play_report_id: foundReport.id,
-          user_id: user.id,
-          username: profile.username,
-          role: role,
-          character_name: role === 'PL' ? characterName || null : null,
-          handout: role === 'PL' ? handout || null : null,
-          result: role === 'PL' ? result || null : null,
-        })
-
       if (error) throw error
 
       toast.success('セッションに参加しました！')
@@ -163,7 +141,7 @@ export default function JoinSessionPage() {
               />
             </div>
             <div className="flex items-end">
-              <Button onClick={searchByCode} disabled={loading || !shareCode.trim()}>
+              <Button onClick={() => searchByCode(shareCode)} disabled={loading || !shareCode.trim()}>
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
@@ -203,7 +181,7 @@ export default function JoinSessionPage() {
                 <div>
                   <span className="text-muted-foreground">作成者</span>
                   <p className="font-medium">
-                    {foundReport.profile?.display_name || foundReport.profile?.username}
+                    {foundReport.display_name || foundReport.username}
                   </p>
                 </div>
               </div>

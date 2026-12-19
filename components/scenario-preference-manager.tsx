@@ -141,7 +141,7 @@ export function ScenarioPreferenceManager({ userId, profile }: ScenarioPreferenc
                     </div>
                     {isFree && (
                         <a href="/pricing" className="shrink-0 text-xs text-amber-600 border border-amber-500/40 bg-amber-500/10 rounded-md px-2 py-1 hover:bg-amber-500/20 transition-colors">
-                            Proで上限UP →
+                            ウォレット取得で上限UP →
                         </a>
                     )}
                 </div>

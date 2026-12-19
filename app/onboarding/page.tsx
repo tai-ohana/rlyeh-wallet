@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ImageUpload } from '@/components/image-upload'
-import { SubscriptionCheckout } from '@/components/subscription-checkout'
+import { AcquireWalletButton } from '@/components/acquire-wallet-button'
 import {
   Loader2, CheckCircle2, XCircle, AtSign,
   BookOpen, Users, Search, Star, Crown, ArrowRight,
@@ -27,8 +27,6 @@ const FREE_HIGHLIGHTS = [
   { icon: Search,   text: 'コミュニティのレポートを探索' },
   { icon: Star,     text: 'ウォレットでシナリオを整理' },
 ]
-
-const PRO_PRODUCT_ID = 'pro-monthly'
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -332,17 +330,17 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
         <div className="w-14 h-14 rounded-2xl glass border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
           <Star className="w-6 h-6 text-amber-400 fill-amber-400/50" />
         </div>
-        <h2 className="text-2xl font-semibold tracking-tight">まずは無料で試してみよう</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">はじめる準備ができました</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
           アカウントを作成しました。<br />
-          R&apos;lyeh Wallet はすぐに無料で使い始められます。
+          ウォレットを取得すると、すべての記録機能を無料で使えます。
         </p>
       </div>
 
       {/* Free features */}
       <div className="px-8 py-6 border-b border-border/30">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">
-          無料で使える機能
+          できること
         </p>
         <ul className="space-y-3">
           {FREE_HIGHLIGHTS.map(({ icon: Icon, text }) => (
@@ -356,48 +354,21 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
         </ul>
       </div>
 
-      {/* Wallet purchase teaser */}
-      <div className="px-8 py-5 rounded-b-3xl bg-background/20">
-        {/* Wallet CTA card */}
-        <div className="rounded-2xl glass border border-primary/20 shadow-depth-1 p-4 mb-4 flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl glass border border-amber-400/30 shadow-depth-1 flex items-center justify-center shrink-0 mt-0.5">
-            <Crown className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground leading-tight">ウォレットを手に入れる</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-              画像・リンク無制限、Markdownメモ、データエクスポートが解放されます
-            </p>
-          </div>
-        </div>
-
-        {/* CTAs */}
-        <div className="flex flex-col gap-2.5">
-          <Button
-            className="w-full rounded-full h-11 text-sm font-medium"
-            onClick={onStart}
-          >
-            まず無料で試す
-          </Button>
-
-          <SubscriptionCheckout
-            productId={PRO_PRODUCT_ID}
-            billingPeriod="monthly"
-            trigger={
-              <Button
-                variant="outline"
-                className="w-full rounded-full h-11 text-sm font-medium glass border-border/40 hover:border-primary/30 gap-2"
-              >
-                <Crown className="w-4 h-4 text-amber-400" />
-                ウォレットを購入する
-              </Button>
-            }
-          />
-        </div>
-
-        <p className="text-[11px] text-muted-foreground text-center mt-3">
-          後からいつでも購入できます
-        </p>
+      <div className="px-8 py-6 space-y-2.5">
+        <AcquireWalletButton
+          className="w-full rounded-full h-11 text-sm font-medium gap-2"
+          onAcquired={onStart}
+        >
+          <Crown className="w-4 h-4 text-amber-400" />
+          ウォレットを無料で取得
+        </AcquireWalletButton>
+        <Button
+          variant="outline"
+          className="w-full rounded-full h-11 text-sm font-medium"
+          onClick={onStart}
+        >
+          あとで取得する
+        </Button>
       </div>
     </div>
   )

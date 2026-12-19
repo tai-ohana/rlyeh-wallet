@@ -101,9 +101,12 @@ Schema files: `scripts/001_create_schema.sql`, `scripts/002_create_folders.sql`,
 
 | Tier | Price | Key Features |
 |------|-------|--------------|
-| Free | ¥0 | 5 images, 1 tag, 50 friends, 500 chars memo |
-| Pro | ¥500/mo | Unlimited images/links/text, Markdown memo, private notes, folders, export |
-| Streamer | ¥1,200/mo | All Pro features + YouTube embed, custom theme, custom URL, viewer comments |
+| `free`（ウォレット未取得） | ¥0 | 5 images, 5 links, 1 tag, 500 chars memo |
+| `pro`（ウォレット） | ¥0（無料で取得） | Unlimited images/links/text, Markdown memo, private notes, folders |
+| `streamer`（配信者プラン） | 有料・価格未定・準備中 | ウォレットの全機能 + YouTube embed など |
+
+- UIの文言は、ウォレットは「取得」、配信者プランは「購入」
+- `tier` や Stripe の列は利用者の権限では更新できない。`acquire_wallet()` か service role を使う
 
 Limits defined in: `lib/tier-limits.ts`
 

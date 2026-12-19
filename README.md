@@ -78,16 +78,12 @@ supabase db dump --linked -f schema.sql
 
 ## Stripe
 
-- 現在の販売は「ウォレット」の買い切り（¥980）です。金額は `app/actions/stripe.ts` と `lib/subscription-products.ts` にあります。CLAUDE.mdの月額プランの記述は古い内容です。
+- ウォレットは無料で取得できます（DB関数 `acquire_wallet()`）。有料は配信者プランだけで、まだ販売していません。
+- 販売を始めるときは、`lib/subscription-products.ts` の `streamer` に `priceYen` を入れ、`isAvailable` を `true` にします。
 - Webhookの送信先は `https://www.rlyehwallet.com/api/webhooks/stripe`、イベントは `checkout.session.completed` と `payment_intent.succeeded` です。
 - ローカルでは `stripe listen --forward-to localhost:3000/api/webhooks/stripe` を使い、表示された `whsec_...` を `.env.local` に入れます。
 
-### 要確認: 購入後にプランが反映されない可能性
+### SQLの適用
 
-`scripts/017_monetization_refactor.sql` は `profiles.tier` に入る値を `free` / `supporter` / `streamer` に制限します。一方、Webhookは購入者の `tier` を `pro` に更新します。017が適用されたDBでは、決済は成功しても更新が拒否されます。販売を始める前に、SupabaseのSQL Editorで制約を確認してください。
-
-```sql
-select conname, pg_get_constraintdef(oid)
-from pg_constraint
-where conrelid = 'public.profiles'::regclass and contype = 'c';
-```
+- `scripts/022_wallet_security_search.sql` を、対応するアプリを公開する前に1回実行します。ウォレットの取得、公開範囲の保護、タグとリンクの保存に必要です。
+- `scripts/017_monetization_refactor.sql` と `scripts/019_update_server_side_limits.sql` は実行しません。`tier` に `pro` を入れられなくなるためです。

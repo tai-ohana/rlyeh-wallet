@@ -163,7 +163,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
             <DropdownMenuItem asChild>
               <Link href="/pricing" className="cursor-pointer">
                 <Crown className="mr-2 h-4 w-4" />
-                ウォレットを購入
+                ウォレットを取得
               </Link>
             </DropdownMenuItem>
           )}

@@ -12,13 +12,15 @@ export interface WalletProduct {
   highlighted?: boolean
 }
 
-// 現行プロダクト定義（買い切りモデル）
+// 現行プロダクト定義
+// ウォレットは無料で取得できる。有料は配信者プランのみ。
+// 配信者プランを販売するときは priceYen を決めて isAvailable を true にする。
 export const WALLET_PRODUCTS: WalletProduct[] = [
   {
     id: 'free',
     tier: 'free',
-    name: '無料',
-    description: '基本機能をすべて無料で',
+    name: 'ウォレット未取得',
+    description: 'ウォレットを取得する前の状態',
     priceYen: 0,
     isOneTime: false,
     isAvailable: true,
@@ -32,35 +34,33 @@ export const WALLET_PRODUCTS: WalletProduct[] = [
     ],
   },
   {
-    id: 'wallet-oneoff',          // Stripe の Price ID に合わせる
+    id: 'wallet',
     tier: 'pro',
     name: 'ウォレット',
-    description: '一度買えばずっと使える',
-    priceYen: 980,
-    isOneTime: true,
+    description: '無料で取得して、すべての記録機能を使える',
+    priceYen: 0,
+    isOneTime: false,
     isAvailable: true,
     highlighted: true,
     features: [
-      '無料プランの全機能',
+      '基本機能のすべて',
       '画像アップロード（無制限/2400px）',
       '関連リンク（無制限）',
       '感想メモ（無制限・Markdown対応）',
       'フォロー・フレンド（無制限）',
       'カスタムタグ（5個）・フォルダ整理',
       'プライベートノート',
-      'データエクスポート',
       'シナリオ希望設定（各30件）',
       'ウォレットバッジ表示',
-      '広告非表示',
     ],
   },
   {
     id: 'streamer',
     tier: 'streamer',
     name: '配信者プラン',
-    description: 'TRPGストリーマー向け（準備中）',
-    priceYen: 0,
-    isOneTime: false,
+    description: 'TRPG配信者向け',
+    priceYen: 0,                  // 価格は未定
+    isOneTime: true,
     isAvailable: false,           // 未販売
     features: [
       'ウォレットの全機能',

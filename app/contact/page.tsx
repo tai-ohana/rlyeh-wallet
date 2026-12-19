@@ -72,7 +72,7 @@ export default function ContactPage() {
                   <SelectItem value="bug">バグ・不具合報告</SelectItem>
                   <SelectItem value="feature">機能要望</SelectItem>
                   <SelectItem value="account">アカウント・ログイン</SelectItem>
-                  <SelectItem value="billing">課金・サブスクリプション</SelectItem>
+                  <SelectItem value="billing">配信者プラン・お支払い</SelectItem>
                   <SelectItem value="privacy">個人情報・プライバシー</SelectItem>
                   <SelectItem value="other">その他</SelectItem>
                 </SelectContent>

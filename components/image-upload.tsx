@@ -268,7 +268,7 @@ export function MultiImageUpload({
       {showLimitWarning && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
           <Crown className="w-3 h-3" />
-          <span>無料プランでは{maxImages}枚まで。アップグレードで最大20枚まで追加可能</span>
+          <span>いまは{maxImages}枚まで。ウォレットを取得すると枚数の上限がなくなります</span>
         </div>
       )}
       

@@ -18,7 +18,7 @@ import StatCard from '@/components/stat-card'
 import { TrpgPreferenceDisplay } from '@/components/trpg-preference-display'
 import { InvestigatorRank } from '@/components/dashboard-widgets'
 import { SessionCard, SessionCardGrid } from '@/components/session-card'
-import { ProfileCardExport } from '@/components/profile-card-export'
+import { CARD_H, CARD_W, ProfileCardExport } from '@/components/profile-card-export'
 import { exportProfileCardAsPng } from '@/lib/export-card'
 import { FolderCard, calculateFolderStats } from '@/components/folder-card'
 
@@ -443,7 +443,11 @@ export function UserProfilePageClient() {
           .in('id', profileData.favorite_report_ids)
 
         if (favReports) {
-          setFavoriteReports(favReports as PlayReport[])
+          // .in() は順番を保たないので、本人が選んだ順に戻す
+          const order: string[] = profileData.favorite_report_ids
+          setFavoriteReports(
+            (favReports as PlayReport[]).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+          )
         }
       }
 
@@ -799,7 +803,7 @@ export function UserProfilePageClient() {
               <div
                 style={{
                   width: '100%',
-                  aspectRatio: '1080 / 1350',
+                  aspectRatio: `${CARD_W} / ${CARD_H}`,
                   position: 'relative',
                 }}
               >

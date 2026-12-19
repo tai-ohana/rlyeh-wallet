@@ -85,7 +85,7 @@ export function RightSidebar({
                 <div className="flex flex-wrap gap-x-2 gap-y-1">
                     <a href="/terms" className="hover:underline">利用規約</a>
                     <a href="/privacy" className="hover:underline">プライバシー</a>
-                    <a href="/pricing" className="hover:underline">料金プラン</a>
+                    <a href="/pricing" className="hover:underline">ウォレットと配信者プラン</a>
                 </div>
                 <p>© 2024 R'lyeh Wallet</p>
             </div>

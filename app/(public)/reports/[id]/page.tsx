@@ -111,6 +111,14 @@ export default async function ReportDetailPage({ params }: PageProps) {
     .single()
 
   const isOwner = user?.id === report.user_id
+
+  const { data: privateNote } = isOwner
+    ? await supabase
+        .from('play_report_private_notes')
+        .select('content')
+        .eq('play_report_id', id)
+        .maybeSingle()
+    : { data: null }
   const kpParticipants = report.participants?.filter((p: { role: string }) => p.role === 'KP') || []
   const plParticipants = report.participants?.filter((p: { role: string }) => p.role === 'PL') || []
   const isMarkdownEnabled = canUseFeature(ownerProfile as ProfileType | null, 'canUseMarkdownMemo')
@@ -342,7 +350,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
       )}
 
       {/* Private Notes - owner only */}
-      {isOwner && report.private_notes && (
+      {privateNote && (
         <Card className="bg-card/50 border-dashed border-border/50">
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
@@ -350,7 +358,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <SmartContentRenderer content={report.private_notes} isMarkdownEnabled={isMarkdownEnabled} />
+            <SmartContentRenderer content={privateNote.content} isMarkdownEnabled={isMarkdownEnabled} />
           </CardContent>
         </Card>
       )}

@@ -70,7 +70,7 @@ export function UpgradeBanner({
             className="inline-flex items-center gap-1.5 mt-2 text-sm font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition-colors"
           >
             <ArrowUpCircle className="w-4 h-4" />
-            プランをアップグレード
+            ウォレットを取得する
           </Link>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function UpgradeInlineWarning({
       <AlertTriangle className="w-3 h-3" />
       {featureName || limitKey}の上限（{limit}件）超過中 —
       <Link href="/pricing" className="underline hover:no-underline">
-        アップグレード
+        ウォレットを取得
       </Link>
     </p>
   )

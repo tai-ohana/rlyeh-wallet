@@ -1,3 +1,4 @@
+-- 【実行しないこと】旧料金案のSQL。適用すると tier = 'pro'（ウォレット所有者）を保存できなくなる、または存在しない列を参照する。
 -- 019: Update server-side tier limit triggers for new monetization model
 -- Now checks BOTH pro_purchased_at (one-time purchase) AND tier (subscription)
 -- Pro purchase OR supporter/streamer subscription = limits lifted

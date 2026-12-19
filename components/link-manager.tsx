@@ -211,7 +211,7 @@ export function LinkManager({
         </span>
         {showLimitWarning && links.length >= maxLinks && (
           <span className="text-amber-600">
-            Proプランで最大20件まで追加可能
+            ウォレットを取得すると件数の上限がなくなります
           </span>
         )}
       </div>

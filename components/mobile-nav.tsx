@@ -27,7 +27,7 @@ export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
     { label: 'ソーシャル', href: '/social', icon: Users },
     { label: 'プロフィール', href: profileHref(profile?.username), icon: User },
     ...(!profile?.tier || profile.tier === 'free'
-      ? [{ label: 'ウォレットを購入', href: '/pricing', icon: Crown }]
+      ? [{ label: 'ウォレットを取得', href: '/pricing', icon: Crown }]
       : []),
     { label: '設定', href: '/settings', icon: Settings },
   ]

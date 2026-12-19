@@ -910,12 +910,12 @@ export default function SettingsPage() {
             <Card className="bg-card/50 border-border/50">
               <CardContent className="py-12 text-center">
                 <Crown className="w-12 h-12 mx-auto text-amber-500 mb-4" />
-                <h3 className="text-lg font-semibold mb-2">Pro機能を利用するには</h3>
+                <h3 className="text-lg font-semibold mb-2">ウォレットの機能を使うには</h3>
                 <p className="text-muted-foreground mb-4">
-                  カスタムタグ、フォルダ、データエクスポートなどの機能はProプランでご利用いただけます。
+                  カスタムタグ、フォルダ、データエクスポートなどは、ウォレットを無料で取得すると使えます。
                 </p>
                 <Button asChild>
-                  <a href="/pricing">料金プランを見る</a>
+                  <a href="/pricing">ウォレットを取得する</a>
                 </Button>
               </CardContent>
             </Card>

@@ -78,6 +78,7 @@ export default function EditReportPage() {
   const [participants, setParticipants] = useState<Participant[]>([])
   const [tags, setTags] = useState<ReportTag[]>([])
   const [privateNotes, setPrivateNotes] = useState('')
+  const [notesLoaded, setNotesLoaded] = useState(false)
   const [youtubeLinks, setYoutubeLinks] = useState<{ youtube_url: string; title: string; link_type: 'main' | 'clip' | 'playlist' }[]>([])
 
   useEffect(() => {
@@ -151,8 +152,16 @@ export default function EditReportPage() {
       setEndType(reportData.end_type || '')
       setEndDescription(reportData.end_description || '')
       setImpression(reportData.impression || '')
-      setPrivateNotes(reportData.private_notes || '')
       setPrivacySetting(reportData.privacy_setting)
+
+      // プライベートノートは本人しか読めない別テーブルにある
+      const { data: note, error: noteError } = await supabase
+        .from('play_report_private_notes')
+        .select('content')
+        .eq('play_report_id', id)
+        .maybeSingle()
+      setPrivateNotes(note?.content || '')
+      setNotesLoaded(!noteError)
 
       // Load links
       if (reportData.links && reportData.links.length > 0) {
@@ -289,7 +298,6 @@ export default function EditReportPage() {
           end_type: endType || null,
           end_description: endDescription || null,
           impression: impression || null,
-          private_notes: privateNotes || null,
           privacy_setting: privacySetting,
           updated_at: new Date().toISOString(),
           ...(wasMini ? { is_mini: false, folder_id: null } : {}),
@@ -297,6 +305,19 @@ export default function EditReportPage() {
         .eq('id', id)
 
       if (reportError) throw reportError
+
+      // 読み込めていないときに保存すると、既存のノートを消してしまう
+      if (notesLoaded) {
+        const { error: noteError } = privateNotes
+          ? await supabase.from('play_report_private_notes').upsert({
+              play_report_id: id,
+              user_id: report!.user_id,
+              content: privateNotes,
+              updated_at: new Date().toISOString(),
+            })
+          : await supabase.from('play_report_private_notes').delete().eq('play_report_id', id)
+        if (noteError) throw noteError
+      }
 
       // Delete existing participants and insert new ones
       await supabase
@@ -704,7 +725,7 @@ export default function EditReportPage() {
               />
               {!canUseFeature(profile, 'canUseMarkdownMemo') && profile?.tier === 'free' && (
                 <p className="text-xs text-muted-foreground">
-                  Proプラン以上でMarkdown記法が使えます
+                  ウォレットを取得するとMarkdown記法が使えます
                 </p>
               )}
             </div>
@@ -722,7 +743,7 @@ export default function EditReportPage() {
                   onChange={(e) => setPrivateNotes(e.target.value)}
                   placeholder="ネタバレや個人的なメモなど、自分だけに見えるノート..."
                   rows={3}
-                  disabled={saving}
+                  disabled={saving || !notesLoaded}
                   className="border-dashed"
                 />
               </div>

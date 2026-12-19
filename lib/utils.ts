@@ -14,6 +14,13 @@ export function formatDate(dateString: string): string {
   })
 }
 
+/** プレイ時間の表示。play_duration は「時間」で保存されている */
+export function formatPlayHours(hours: number | null | undefined): string {
+  if (!hours) return '—'
+  if (hours < 1) return `${Math.round(hours * 60)}分`
+  return `${Math.round(hours * 10) / 10}時間`
+}
+
 export function generateShareCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   let code = ''

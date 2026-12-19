@@ -233,7 +233,7 @@ export function MultiImageUpload({
       {/* Tier limit warning */}
       {showLimitWarning && values.length >= maxImages && (
         <p className="text-xs text-amber-600">
-          画像上限に達しました。Proプランにアップグレードすると最大20枚までアップロードできます。
+          画像上限に達しました。ウォレットを取得すると枚数の上限がなくなります。
         </p>
       )}
     </div>

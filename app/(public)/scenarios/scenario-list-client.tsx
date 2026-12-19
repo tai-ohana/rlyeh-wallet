@@ -6,19 +6,11 @@ import Image from 'next/image'
 import { Search, BookOpen, Users, Clock, TrendingUp, Percent, ChevronRight } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { formatPlayHours } from '@/lib/utils'
 import type { ScenarioStats } from '@/lib/types'
 
 interface Props {
   scenarios: ScenarioStats[]
-}
-
-function formatDuration(minutes: number | null): string {
-  if (!minutes || minutes === 0) return '—'
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  if (h === 0) return `${m}分`
-  if (m === 0) return `${h}h`
-  return `${h}h ${m}m`
 }
 
 function ScenarioCard({ scenario }: { scenario: ScenarioStats }) {
@@ -73,7 +65,7 @@ function ScenarioCard({ scenario }: { scenario: ScenarioStats }) {
             {scenario.avg_duration && (
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                {formatDuration(scenario.avg_duration)}
+                {formatPlayHours(scenario.avg_duration)}
               </span>
             )}
           </div>

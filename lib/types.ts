@@ -127,7 +127,6 @@ export interface PlayReport {
   share_code: string | null
   privacy_setting: 'public' | 'followers' | 'private'
   twitter_post_url: string | null
-  private_notes: string | null
   is_mini: boolean
   is_favorite: boolean
   folder_id: string | null
@@ -359,3 +358,14 @@ export interface StreamerAdCard {
   streamer: Profile
 }
 
+/** 共有コードで見つけた記録（find_report_by_share_code の戻り値） */
+export interface SharedReport {
+  id: string
+  scenario_name: string
+  scenario_author: string | null
+  play_date_start: string
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+  can_view: boolean
+}

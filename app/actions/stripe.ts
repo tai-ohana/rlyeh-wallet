@@ -1,12 +1,17 @@
 'use server'
 
 import { stripe } from '@/lib/stripe'
+import { getProductById } from '@/lib/subscription-products'
 import { createClient } from '@/lib/supabase/server'
+import { getSupabaseAdmin } from '@/lib/supabase/admin'
 
-// Launch price: ¥980. Change to WALLET_REGULAR_PRICE_YEN = 1480 when promotion ends.
-const WALLET_LAUNCH_PRICE_YEN = 980
+/** 有料商品（現在は配信者プランのみ）の購入画面を作る。ウォレットは無料なので対象外。 */
+export async function createCheckoutSession(productId: string) {
+  const product = getProductById(productId)
+  if (!product || !product.isAvailable || product.priceYen <= 0) {
+    throw new Error('この商品は現在購入できません')
+  }
 
-export async function createCheckoutSession(_productId: string, _billingPeriod?: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -14,15 +19,14 @@ export async function createCheckoutSession(_productId: string, _billingPeriod?:
     throw new Error('認証が必要です')
   }
 
-  // Check if already purchased
   const { data: profile } = await supabase
     .from('profiles')
     .select('stripe_customer_id, tier')
     .eq('id', user.id)
     .single()
 
-  if (profile?.tier === 'pro' || profile?.tier === 'streamer') {
-    throw new Error('すでにウォレットを購入済みです')
+  if (profile?.tier === product.tier) {
+    throw new Error(`すでに${product.name}を購入済みです`)
   }
 
   // Get or create Stripe customer
@@ -37,13 +41,15 @@ export async function createCheckoutSession(_productId: string, _billingPeriod?:
     })
     customerId = customer.id
 
-    await supabase
+    const { error } = await getSupabaseAdmin()
       .from('profiles')
       .update({ stripe_customer_id: customerId })
       .eq('id', user.id)
+    if (error) throw new Error('購入の準備に失敗しました')
   }
 
-  // One-time payment (buy-once wallet)
+  const metadata = { supabase_user_id: user.id, tier: product.tier }
+
   const session = await stripe.checkout.sessions.create({
     customer: customerId,
     ui_mode: 'embedded',
@@ -53,25 +59,17 @@ export async function createCheckoutSession(_productId: string, _billingPeriod?:
         price_data: {
           currency: 'jpy',
           product_data: {
-            name: "R'lyeh Wallet",
-            description: '買い切り — すべての機能をずっと利用できます',
+            name: `R'lyeh Wallet ${product.name}`,
+            description: product.description,
           },
-          unit_amount: WALLET_LAUNCH_PRICE_YEN,
+          unit_amount: product.priceYen,
         },
         quantity: 1,
       },
     ],
     mode: 'payment',
-    payment_intent_data: {
-      metadata: {
-        supabase_user_id: user.id,
-        tier: 'pro',
-      },
-    },
-    metadata: {
-      supabase_user_id: user.id,
-      tier: 'pro',
-    },
+    payment_intent_data: { metadata },
+    metadata,
   })
 
   return session.client_secret

@@ -2,6 +2,7 @@ import React from "react"
 import { createClient } from '@/lib/supabase/server'
 import { DashboardFeed } from '@/components/dashboard-feed'
 import { MatchingRecommendations } from '@/components/matching-recommendations'
+import Form from 'next/form'
 import { StreamerAdCard } from '@/components/streamer-ad-card'
 import { XShareButton } from '@/components/x-share-button'
 import { TrendingScenarios } from '@/components/trending-scenarios'
@@ -16,7 +17,7 @@ import {
 } from '@/components/dashboard-widgets'
 import { HeroReportCard, HeroReportCardEmpty } from '@/components/hero-report-card'
 import { pickLatestReport } from '@/lib/latest-report'
-import { WalletPurchaseCTA, WalletOwnerBadge } from '@/components/wallet-cta'
+import { WalletAcquireCTA, WalletOwnerBadge } from '@/components/wallet-cta'
 import type { SuggestedUser } from '@/components/dashboard-widgets'
 import { getProfileLimits, canUseFeature } from '@/lib/tier-limits'
 import type { PlayReport, Profile, ScenarioPreference } from '@/lib/types'
@@ -465,7 +466,7 @@ export default async function DashboardPage() {
   }
 
   // =============================================
-  // Streamer Ads (for non-Pro users)
+  // Streamer Ads (for users who have not hidden them)
   // =============================================
   let streamerAds: { report: PlayReport; streamer: Profile }[] = []
 
@@ -733,20 +734,24 @@ function RightSidebarContent({
       style={{ width: '300px', scrollbarWidth: 'thin' }}
     >
       {/* Search */}
-      <div className="relative mb-4">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <Form action="/search" className="relative mb-4">
+        <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.35-4.35" />
         </svg>
         <input
+          type="search"
+          name="q"
+          required
+          aria-label="シナリオやユーザーを検索"
           placeholder="検索"
           className="w-full pl-10 pr-4 py-2.5 rounded-full glass border border-border/30 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none text-sm transition-colors"
         />
-      </div>
+      </Form>
 
-      {/* Wallet status — owner badge or purchase CTA */}
+      {/* Wallet status — owner badge or acquire CTA */}
       {tier === 'free' ? (
-        <WalletPurchaseCTA />
+        <WalletAcquireCTA />
       ) : (
         <WalletOwnerBadge tier={tier} />
       )}
@@ -780,7 +785,7 @@ function RightSidebarContent({
         <div className="flex flex-wrap gap-x-2 gap-y-1">
           <a href="/legal/terms" className="hover:underline">利用規約</a>
           <a href="/legal/privacy" className="hover:underline">プライバシー</a>
-          <a href="/pricing" className="hover:underline">料金プラン</a>
+          <a href="/pricing" className="hover:underline">ウォレットと配信者プラン</a>
         </div>
         <p>© 2025 R&apos;lyeh Wallet</p>
       </div>

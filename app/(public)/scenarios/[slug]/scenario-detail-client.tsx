@@ -7,22 +7,13 @@ import { ArrowLeft, BookOpen, Users, Clock, TrendingUp, Percent, Calendar, User2
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { formatDate } from '@/lib/utils'
+import { formatDate, formatPlayHours } from '@/lib/utils'
 import type { ScenarioStats, ScenarioKpStat, PlayReport } from '@/lib/types'
 
 interface Props {
   stats: ScenarioStats
   kpStats: ScenarioKpStat[]
   recentReports: PlayReport[]
-}
-
-function formatDuration(minutes: number | null): string {
-  if (!minutes || minutes === 0) return '—'
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  if (h === 0) return `${m}分`
-  if (m === 0) return `${h}h`
-  return `${h}h ${m}m`
 }
 
 const RESULT_CONFIG: Record<string, { label: string; icon: React.ReactNode; style: string }> = {
@@ -135,7 +126,7 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
         />
         <StatBlock
           label="平均プレイ時間"
-          value={formatDuration(stats.avg_duration)}
+          value={formatPlayHours(stats.avg_duration)}
           icon={<Clock className="w-4 h-4" />}
         />
       </div>
