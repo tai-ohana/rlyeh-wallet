@@ -1,22 +1,23 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { toast } from 'sonner'
-import { ArrowLeft, Edit2, Trash2, BookOpen, CalendarDays, Plus } from 'lucide-react'
+import { ArrowLeft, Edit2, Trash2, BookOpen, CalendarDays, Unlink } from 'lucide-react'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import type { Investigator, InvestigatorSession, InvestigatorStatus } from '@/lib/types'
+import { LinkSessionDialog } from '@/components/link-session-dialog'
+import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import { formatDate } from '@/lib/utils'
 
 const STATUS_CONFIG: Record<InvestigatorStatus, { label: string; pill: string }> = {
@@ -26,48 +27,48 @@ const STATUS_CONFIG: Record<InvestigatorStatus, { label: string; pill: string }>
 }
 
 const RESULT_LABELS: Record<string, { label: string; style: string }> = {
-  survive: { label: '生還', style: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
-  lost:    { label: 'ロスト', style: 'bg-red-500/20 text-red-300 border-red-500/30' },
-  other:   { label: 'その他', style: 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30' },
+  survive: { label: '生還', style: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' },
+  lost:    { label: 'ロスト', style: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30' },
+  dead:    { label: 'ロスト', style: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30' },
+  insane:  { label: 'ロスト', style: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30' },
+  other:   { label: 'その他', style: 'bg-zinc-500/20 text-zinc-600 dark:text-zinc-400 border-zinc-500/30' },
 }
 
 export default function InvestigatorDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const [investigator, setInvestigator] = useState<Investigator | null>(null)
-  const [sessions, setSessions] = useState<InvestigatorSession[]>([])
   const [isOwn, setIsOwn] = useState(false)
-  const [loading, setLoading] = useState(true)
+
+  const load = useCallback(async () => {
+    const supabase = createClient()
+    const [{ data: { user } }, { data }] = await Promise.all([
+      supabase.auth.getUser(),
+      supabase.from('investigators').select(INVESTIGATOR_WITH_SESSIONS).eq('id', id).maybeSingle(),
+    ])
+    if (!data) {
+      router.replace('/investigators')
+      return
+    }
+    const loaded = data as unknown as Investigator
+    setInvestigator(loaded)
+    setIsOwn(user?.id === loaded.user_id)
+  }, [id, router])
 
   useEffect(() => {
-    async function load() {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-
-      const { data: inv } = await supabase
-        .from('investigators')
-        .select('*')
-        .eq('id', id)
-        .single()
-
-      if (!inv) { router.replace('/investigators'); return }
-      setInvestigator(inv)
-      setIsOwn(user?.id === inv.user_id)
-
-      const { data: sessData } = await supabase
-        .from('investigator_sessions')
-        .select(`
-          *,
-          play_report:play_reports(id, scenario_name, play_date_start, cover_image_url)
-        `)
-        .eq('investigator_id', id)
-        .order('created_at', { ascending: false })
-
-      setSessions(sessData ?? [])
-      setLoading(false)
-    }
     load()
-  }, [id, router])
+  }, [load])
+
+  async function unlinkSession(session: InvestigatorSession) {
+    const { error } = await createClient().rpc('link_my_investigator', { p_participant_id: session.id })
+    if (error) {
+      console.error('[unlink-investigator]', error)
+      toast.error('紐付けを外せませんでした')
+      return
+    }
+    toast.success('紐付けを外しました')
+    load()
+  }
 
   async function handleDelete() {
     const supabase = createClient()
@@ -77,7 +78,7 @@ export default function InvestigatorDetailPage() {
     router.push('/investigators')
   }
 
-  if (loading || !investigator) {
+  if (!investigator) {
     return (
       <div className="max-w-2xl mx-auto space-y-4">
         <div className="h-8 bg-muted/30 rounded animate-pulse w-32" />
@@ -87,12 +88,16 @@ export default function InvestigatorDetailPage() {
   }
 
   const status = STATUS_CONFIG[investigator.status]
+  const owner = investigator.profile
+  const sessions = [...(investigator.sessions ?? [])].sort((a, b) =>
+    b.play_report.play_date_start.localeCompare(a.play_report.play_date_start),
+  )
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <Link href="/investigators">
+        <Link href={isOwn || !owner ? '/investigators' : `/user/${owner.username}`}>
           <Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5" /></Button>
         </Link>
         {isOwn && (
@@ -114,7 +119,7 @@ export default function InvestigatorDetailPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>探索者を削除しますか？</AlertDialogTitle>
                   <AlertDialogDescription>
-                    「{investigator.name}」を削除します。この操作は元に戻せません。
+                    「{investigator.name}」を削除します。セッション記録とPC名は残りますが、この探索者との紐付けはなくなります。この操作は元に戻せません。
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -157,9 +162,18 @@ export default function InvestigatorDetailPage() {
               {status.label}
             </span>
             <h1 className="text-2xl font-bold text-white leading-tight">{investigator.name}</h1>
+            {owner && (
+              <Link href={`/user/${owner.username}`} className="flex w-fit items-center gap-1.5 text-sm text-white/70 hover:text-white">
+                <Avatar className="h-5 w-5 rounded-md">
+                  <AvatarImage src={owner.avatar_url || undefined} className="rounded-md" />
+                  <AvatarFallback className="rounded-md text-[10px] text-foreground">{(owner.display_name || owner.username).slice(0, 1)}</AvatarFallback>
+                </Avatar>
+                {owner.display_name || owner.username}
+              </Link>
+            )}
             <div className="flex items-center gap-3 text-sm text-white/60 flex-wrap">
               {investigator.occupation && <span>{investigator.occupation}</span>}
-              {investigator.age && <span>{investigator.age}歳</span>}
+              {investigator.age && <span>{/^\d+$/.test(investigator.age) ? `${investigator.age}歳` : investigator.age}</span>}
               <span>{sessions.length}セッション</span>
             </div>
             {/* Stats */}
@@ -206,12 +220,7 @@ export default function InvestigatorDetailPage() {
             セッション履歴
           </h2>
           {isOwn && (
-            <Link href={`/investigators/${id}/link-session`}>
-              <Button variant="outline" size="sm" className="gap-1.5 bg-transparent text-xs">
-                <Plus className="w-3.5 h-3.5" />
-                セッションをリンク
-              </Button>
-            </Link>
+            <LinkSessionDialog investigator={investigator} onLinked={load} />
           )}
         </div>
 
@@ -225,11 +234,11 @@ export default function InvestigatorDetailPage() {
               const report = s.play_report
               const result = s.result ? RESULT_LABELS[s.result] : null
               return (
-                <Link key={s.id} href={`/reports/${s.play_report_id}`}>
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/40 hover:border-border/70 transition-colors">
+                <div key={s.id} className="flex items-center gap-1">
+                  <Link href={`/reports/${s.play_report_id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/40 hover:border-border/70 transition-colors">
                     {/* Cover */}
                     <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-muted/30">
-                      {report?.cover_image_url ? (
+                      {report.cover_image_url ? (
                         <Image src={report.cover_image_url} alt="" width={40} height={40} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -239,8 +248,8 @@ export default function InvestigatorDetailPage() {
                     </div>
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium line-clamp-1">{report?.scenario_name ?? '不明なシナリオ'}</p>
-                      {report?.play_date_start && (
+                      <p className="text-sm font-medium line-clamp-1">{report.scenario_name}</p>
+                      {report.play_date_start && (
                         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                           <CalendarDays className="w-3 h-3" />
                           {formatDate(report.play_date_start)}
@@ -253,8 +262,20 @@ export default function InvestigatorDetailPage() {
                         {result.label}
                       </span>
                     )}
-                  </div>
-                </Link>
+                  </Link>
+                  {isOwn && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`${report.scenario_name}の紐付けを外す`}
+                      title="紐付けを外す"
+                      onClick={() => unlinkSession(s)}
+                      className="shrink-0 text-muted-foreground"
+                    >
+                      <Unlink className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               )
             })}
           </div>

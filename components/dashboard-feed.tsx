@@ -31,6 +31,8 @@ interface DashboardFeedProps {
   friendIds: string[]
   streamerIds: string[]
   userId: string
+  /** 先頭のカードに出ている記録 */
+  excludeReportId?: string
 }
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -45,11 +47,13 @@ function shuffleArray<T>(arr: T[]): T[] {
 function buildFeed(
   friendReports: PlayReport[],
   followingReports: PlayReport[],
-  recommendedOrdered: PlayReport[]
+  recommendedOrdered: PlayReport[],
+  excludeReportId?: string
 ): FeedItem[] {
   // Tag and merge friend + following reports
   const tagged: FeedItem[] = []
-  const seenIds = new Set<string>()
+  // 先頭の「最新の通過」と同じ記録は重ねて出さない
+  const seenIds = new Set<string>(excludeReportId ? [excludeReportId] : [])
 
   const friendItems: FeedItem[] = friendReports.map(r => ({
     type: 'post' as const,
@@ -152,6 +156,7 @@ export function DashboardFeed({
   friendIds,
   streamerIds,
   userId,
+  excludeReportId,
 }: DashboardFeedProps) {
   const [allFriendReports, setAllFriendReports] = useState<PlayReport[]>(initialFriendReports)
   const [allFollowingReports, setAllFollowingReports] = useState<PlayReport[]>(initialFollowingReports)
@@ -257,8 +262,8 @@ export function DashboardFeed({
   ])
 
   const feedItems = useMemo(
-    () => buildFeed(allFriendReports, allFollowingReports, recommendedOrder),
-    [allFriendReports, allFollowingReports, recommendedOrder]
+    () => buildFeed(allFriendReports, allFollowingReports, recommendedOrder, excludeReportId),
+    [allFriendReports, allFollowingReports, recommendedOrder, excludeReportId]
   )
 
   const loadMore = useCallback(async () => {

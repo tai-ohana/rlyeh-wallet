@@ -1,6 +1,6 @@
 'use client'
 
-import React, { Suspense, useState, useTransition, useEffect } from 'react'
+import React, { Suspense, useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -12,9 +12,11 @@ import { Badge } from '@/components/ui/badge'
 import { SessionCard, SessionCardGrid } from '@/components/session-card'
 import { toast } from 'sonner'
 import type { PlayReport, Profile, ScenarioStats, ScenarioKpStat } from '@/lib/types'
+import { cn } from '@/lib/utils'
+import { containsInAny, containsPattern } from '@/lib/search'
 import { getProfileLimits } from '@/lib/tier-limits'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 
@@ -39,22 +41,43 @@ function SearchPageSkeleton() {
   )
 }
 
-function SearchPageContent() {
-  const searchParams = useSearchParams()
-  const initialTab = searchParams.get('tab') === 'streamers' ? 'streamers' : 'search'
+const PAGE_SIZE = 30
+const LOST_RESULTS = ['lost', 'dead', 'insane']
 
-  const [query, setQuery] = useState('')
-  const [isPending, startTransition] = useTransition()
+const REPORT_SELECT = `
+  *,
+  profile:profiles!play_reports_user_id_fkey(username, display_name, avatar_url),
+  participants:play_report_participants(*),
+  tags:report_tags(*)
+`
+
+type SortBy = 'date_desc' | 'date_asc' | 'name_asc'
+
+function SearchPageContent() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlQuery = searchParams.get('q')?.trim() ?? ''
+
+  const [tab, setTab] = useState(searchParams.get('tab') === 'streamers' ? 'streamers' : 'search')
+  const [query, setQuery] = useState(urlQuery)
+  const [searching, setSearching] = useState(false)
+  const [searchFailed, setSearchFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [limit, setLimit] = useState(PAGE_SIZE)
   const [searchResults, setSearchResults] = useState<{
     reports: PlayReport[]
+    reportCount: number
     users: Profile[]
-  }>({ reports: [], users: [] })
-  const [hasSearched, setHasSearched] = useState(false)
+  }>({ reports: [], reportCount: 0, users: [] })
+  const hasSearched = urlQuery !== ''
+  // 結果が出そろった検索語。検索が始まる前に「見つかりませんでした」と出さないために使う
+  const [settledQuery, setSettledQuery] = useState('')
   const [streamers, setStreamers] = useState<Profile[]>([])
   const [loadingStreamers, setLoadingStreamers] = useState(false)
 
   // Tag search state
   const [tagQuery, setTagQuery] = useState('')
+  const [tagSearching, setTagSearching] = useState(false)
   const [tagSearchResults, setTagSearchResults] = useState<PlayReport[]>([])
   const [hasTagSearched, setHasTagSearched] = useState(false)
   const [popularTags, setPopularTags] = useState<{ tag_name: string; count: number }[]>([])
@@ -62,7 +85,7 @@ function SearchPageContent() {
   // Filter state
   const [edition, setEdition] = useState<string>('all')
   const [result, setResult] = useState<string>('all')
-  const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'name_asc'>('date_desc')
+  const [sortBy, setSortBy] = useState<SortBy>('date_desc')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
 
   // Discovery state (shown before search)
@@ -139,77 +162,144 @@ function SearchPageContent() {
     }
   }
 
-  // Tag search function
-  function handleTagSearch(e: React.FormEvent) {
-    e.preventDefault()
-    if (!tagQuery.trim()) return
+  useEffect(() => {
+    if (tab === 'streamers') loadStreamers()
+  }, [tab])
 
-    startTransition(async () => {
+  // 検索語は URL の ?q= が正。ほかの画面からのリンクや「戻る」でも同じ結果になる
+  useEffect(() => {
+    setQuery(urlQuery)
+    setLimit(PAGE_SIZE)
+  }, [urlQuery])
+
+  useEffect(() => {
+    if (!urlQuery) return
+    let cancelled = false
+
+    async function runSearch() {
+      setSearching(true)
+      setSearchFailed(false)
       const supabase = createClient()
 
-      // Search reports by tag name
-      const { data: tagMatches } = await supabase
-        .from('report_tags')
-        .select('play_report_id')
-        .ilike('tag_name', `%${tagQuery}%`)
+      let reportsQuery = supabase
+        .from('play_reports')
+        .select(
+          // 結果は参加者ごとに記録されているので、絞り込むときだけ参加者と結合する
+          result === 'all'
+            ? REPORT_SELECT
+            : `${REPORT_SELECT}, result_filter:play_report_participants!inner(result)`,
+          { count: 'exact' },
+        )
+        .eq('privacy_setting', 'public')
+        .or(containsInAny(['scenario_name', 'scenario_author'], urlQuery))
 
-      if (tagMatches && tagMatches.length > 0) {
-        const reportIds = tagMatches.map(t => t.play_report_id)
-
-        const { data: reports } = await supabase
-          .from('play_reports')
-          .select(`
-            *,
-            profile:profiles!play_reports_user_id_fkey(username, display_name, avatar_url),
-            participants:play_report_participants(*),
-            tags:report_tags(*)
-          `)
-          .eq('privacy_setting', 'public')
-          .in('id', reportIds)
-          .order('play_date_start', { ascending: false })
-          .limit(30)
-
-        setTagSearchResults(reports || [])
-      } else {
-        setTagSearchResults([])
+      if (edition !== 'all') {
+        reportsQuery = reportsQuery.eq('edition', edition)
       }
-      setHasTagSearched(true)
-    })
+      if (result !== 'all') {
+        reportsQuery = reportsQuery.in(
+          'result_filter.result',
+          result === 'lost' ? LOST_RESULTS : [result],
+        )
+      }
+
+      reportsQuery = sortBy === 'name_asc'
+        ? reportsQuery.order('scenario_name', { ascending: true })
+        : reportsQuery.order('play_date_start', { ascending: sortBy === 'date_asc' })
+
+      const [reportsResult, usersResult, scenarioResult] = await Promise.all([
+        reportsQuery.limit(limit),
+        supabase
+          .from('profiles')
+          .select('*')
+          .or(containsInAny(['username', 'display_name'], urlQuery))
+          // 初期設定が終わっていない仮のユーザーは出さない
+          .not('username', 'like', 'pending\\_%')
+          .limit(10),
+        supabase
+          .from('scenario_stats')
+          .select('*')
+          .ilike('scenario_name', containsPattern(urlQuery))
+          .order('total_sessions', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ])
+      if (cancelled) return
+
+      if (reportsResult.error || usersResult.error) {
+        console.error('[search]', reportsResult.error ?? usersResult.error)
+        setSearchFailed(true)
+        setSettledQuery(urlQuery)
+        setSearching(false)
+        return
+      }
+
+      const scenario = scenarioResult.data as ScenarioStats | null
+      const { data: kpData } = scenario
+        ? await supabase
+            .from('scenario_kp_stats')
+            .select('*')
+            .eq('scenario_name', scenario.scenario_name)
+            .order('run_count', { ascending: false })
+            .limit(8)
+        : { data: [] }
+      if (cancelled) return
+
+      setScenarioMatch(scenario)
+      setScenarioKPs((kpData || []) as ScenarioKpStat[])
+      setSearchResults({
+        reports: (reportsResult.data || []) as unknown as PlayReport[],
+        reportCount: reportsResult.count ?? 0,
+        users: usersResult.data || [],
+      })
+      setSettledQuery(urlQuery)
+      setSearching(false)
+    }
+
+    runSearch()
+    return () => {
+      cancelled = true
+    }
+  }, [urlQuery, edition, result, sortBy, limit, attempt])
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault()
+    const text = query.trim()
+    if (!text) return
+    if (text === urlQuery) setAttempt((n) => n + 1)
+    else router.push(`/search?q=${encodeURIComponent(text)}`)
   }
 
-  // Search by clicking a popular tag
+  function handleTagSearch(e: React.FormEvent) {
+    e.preventDefault()
+    if (tagQuery.trim()) runTagSearch(containsPattern(tagQuery))
+  }
+
   function searchByTag(tagName: string) {
+    setTab('tag-search')
     setTagQuery(tagName)
-    startTransition(async () => {
-      const supabase = createClient()
+    // 前後に % を付けず、タグ名の完全一致で探す
+    runTagSearch(containsPattern(tagName).slice(1, -1))
+  }
 
-      const { data: tagMatches } = await supabase
-        .from('report_tags')
-        .select('play_report_id')
-        .eq('tag_name', tagName)
+  async function runTagSearch(pattern: string) {
+    setTagSearching(true)
+    const { data, error } = await createClient()
+      .from('play_reports')
+      .select(`${REPORT_SELECT}, tag_filter:report_tags!inner(tag_name)`)
+      .eq('privacy_setting', 'public')
+      .ilike('tag_filter.tag_name', pattern)
+      .order('play_date_start', { ascending: false })
+      .limit(PAGE_SIZE)
+    setTagSearching(false)
 
-      if (tagMatches && tagMatches.length > 0) {
-        const reportIds = tagMatches.map(t => t.play_report_id)
-
-        const { data: reports } = await supabase
-          .from('play_reports')
-          .select(`
-            *,
-            profile:profiles!play_reports_user_id_fkey(username, display_name, avatar_url),
-            participants:play_report_participants(*),
-            tags:report_tags(*)
-          `)
-          .eq('privacy_setting', 'public')
-          .in('id', reportIds)
-          .order('play_date_start', { ascending: false })
-          .limit(30)
-
-        setTagSearchResults(reports || [])
-      } else {
-        setTagSearchResults([])
-      }
-      setHasTagSearched(true)
-    })
+    if (error) {
+      console.error('[tag-search]', error)
+      toast.error('タグを検索できませんでした。もう一度お試しください')
+      return
+    }
+    setTagSearchResults((data || []) as unknown as PlayReport[])
+    setHasTagSearched(true)
   }
 
   // Load streamers when tab changes
@@ -228,84 +318,6 @@ function SearchPageContent() {
     setLoadingStreamers(false)
   }
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault()
-    if (!query.trim()) return
-
-    startTransition(async () => {
-      const supabase = createClient()
-
-      // Build query for reports
-      let reportsQuery = supabase
-        .from('play_reports')
-        .select(`
-          *,
-          profile:profiles!play_reports_user_id_fkey(username, display_name, avatar_url),
-          participants:play_report_participants(*),
-          tags:report_tags(*)
-        `)
-        .eq('privacy_setting', 'public')
-        .or(`scenario_name.ilike.%${query}%,scenario_author.ilike.%${query}%`)
-
-      // Apply filters
-      if (edition !== 'all') {
-        reportsQuery = reportsQuery.eq('edition', edition)
-      }
-      if (result !== 'all') {
-        reportsQuery = reportsQuery.eq('result', result)
-      }
-
-      // Apply sorting
-      if (sortBy === 'date_desc') {
-        reportsQuery = reportsQuery.order('play_date_start', { ascending: false })
-      } else if (sortBy === 'date_asc') {
-        reportsQuery = reportsQuery.order('play_date_start', { ascending: true })
-      } else if (sortBy === 'name_asc') {
-        reportsQuery = reportsQuery.order('scenario_name', { ascending: true })
-      }
-
-      const { data: reports } = await reportsQuery.limit(30)
-
-      // Search users by username or display_name
-      const { data: users } = await supabase
-        .from('profiles')
-        .select('*')
-        .or(`username.ilike.%${query}%,display_name.ilike.%${query}%`)
-        .limit(10)
-
-      // シナリオDBとの照合（クエリにシナリオ名が含まれる場合）
-      const { data: scenarioData } = await supabase
-        .from('scenario_stats')
-        .select('*')
-        .ilike('scenario_name', `%${query}%`)
-        .order('total_sessions', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-
-      if (scenarioData) {
-        setScenarioMatch(scenarioData as ScenarioStats)
-        const { data: kpData } = await supabase
-          .from('scenario_kp_stats')
-          .select('*')
-          .eq('scenario_name', scenarioData.scenario_name)
-          .order('run_count', { ascending: false })
-          .limit(8)
-        setScenarioKPs((kpData || []) as ScenarioKpStat[])
-      } else {
-        setScenarioMatch(null)
-        setScenarioKPs([])
-      }
-
-      setSearchResults({
-        reports: reports || [],
-        users: users || [],
-      })
-      setHasSearched(true)
-    })
-  }
-
-
-
   return (
     <div className="space-y-6">
       {/* Header — visionOS hero */}
@@ -314,14 +326,7 @@ function SearchPageContent() {
         <p className="text-muted-foreground text-sm mt-0.5">シナリオ、ユーザー、配信者を検索</p>
       </div>
 
-      <Tabs defaultValue={initialTab} className="space-y-6" onValueChange={(v) => {
-        if (v === 'streamers' && streamers.length === 0) {
-          loadStreamers()
-        }
-        if (v === 'tag-search' && popularTags.length === 0) {
-          loadPopularTags()
-        }
-      }}>
+      <Tabs value={tab} className="space-y-6" onValueChange={setTab}>
         <TabsList className="bg-card/50">
           <TabsTrigger value="search" className="gap-2">
             <Search className="w-4 h-4" />
@@ -348,7 +353,6 @@ function SearchPageContent() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="シナリオ名、作者名、ユーザー名で検索..."
                   className="pl-10"
-                  disabled={isPending}
                 />
               </div>
 
@@ -367,17 +371,17 @@ function SearchPageContent() {
               </Select>
 
               <Select value={result} onValueChange={setResult}>
-                <SelectTrigger className="w-[100px]">
+                <SelectTrigger className="w-[130px]">
                   <SelectValue placeholder="結果" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">全て</SelectItem>
-                  <SelectItem value="success">成功</SelectItem>
-                  <SelectItem value="failure">失敗</SelectItem>
+                  <SelectItem value="survive">生還あり</SelectItem>
+                  <SelectItem value="lost">ロストあり</SelectItem>
                 </SelectContent>
               </Select>
 
-              <Select value={sortBy} onValueChange={(v: typeof sortBy) => setSortBy(v)}>
+              <Select value={sortBy} onValueChange={(v: SortBy) => setSortBy(v)}>
                 <SelectTrigger className="w-[130px]">
                   <SelectValue placeholder="並び順" />
                 </SelectTrigger>
@@ -409,8 +413,8 @@ function SearchPageContent() {
                 </Button>
               </div>
 
-              <Button type="submit" disabled={isPending || !query.trim()}>
-                {isPending ? (
+              <Button type="submit" disabled={searching || !query.trim()}>
+                {searching ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   '検索'
@@ -473,9 +477,7 @@ function SearchPageContent() {
                       <button
                         key={tag.tag_name}
                         type="button"
-                        onClick={() => {
-                          setQuery(tag.tag_name)
-                        }}
+                        onClick={() => searchByTag(tag.tag_name)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/50 hover:border-primary/40 hover:bg-accent text-sm transition-colors"
                       >
                         <span>#{tag.tag_name}</span>
@@ -488,9 +490,18 @@ function SearchPageContent() {
             </div>
           )}
 
+          {hasSearched && searchFailed && (
+            <Card className="bg-card/50 border-border/50">
+              <CardContent className="space-y-3 py-12 text-center">
+                <p className="text-muted-foreground">検索できませんでした</p>
+                <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>もう一度試す</Button>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Results */}
-          {hasSearched && (
-            <div className="space-y-6">
+          {hasSearched && !searchFailed && (
+            <div className={cn('space-y-6 transition-opacity', searching && 'opacity-50')}>
 
               {/* シナリオDBマッチ */}
               {scenarioMatch && (
@@ -560,7 +571,7 @@ function SearchPageContent() {
                 <div className="space-y-3">
                   <h2 className="text-lg font-semibold flex items-center gap-2">
                     <BookOpen className="w-5 h-5 text-primary" />
-                    セッション記録 ({searchResults.reports.length}件)
+                    セッション記録 ({searchResults.reportCount}件)
                   </h2>
                   {viewMode === 'grid' ? (
                     <SessionCardGrid columns={4}>
@@ -584,11 +595,18 @@ function SearchPageContent() {
                       ))}
                     </div>
                   )}
+                  {searchResults.reports.length < searchResults.reportCount && (
+                    <div className="text-center">
+                      <Button variant="outline" disabled={searching} onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+                        もっと見る（残り{searchResults.reportCount - searchResults.reports.length}件）
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* No Results */}
-              {searchResults.users.length === 0 && searchResults.reports.length === 0 && (
+              {!searching && settledQuery === urlQuery && !scenarioMatch && searchResults.users.length === 0 && searchResults.reports.length === 0 && (
                 <Card className="bg-card/50 border-border/50">
                   <CardContent className="py-12 text-center">
                     <p className="text-muted-foreground">検索結果が見つかりませんでした</p>
@@ -624,11 +642,11 @@ function SearchPageContent() {
                       onChange={(e) => setTagQuery(e.target.value)}
                       placeholder="タグを入力..."
                       className="pl-10"
-                      disabled={isPending}
+                      disabled={tagSearching}
                     />
                   </div>
-                  <Button type="submit" disabled={isPending || !tagQuery.trim()}>
-                    {isPending ? (
+                  <Button type="submit" disabled={tagSearching || !tagQuery.trim()}>
+                    {tagSearching ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
                       '検索'
@@ -820,7 +838,7 @@ function UserCard({ user }: { user: Profile }) {
       .eq('follower_id', currentUserId)
 
     if ((followCount || 0) >= limits.maxFollowing) {
-      toast.error(`フォロー上限（${limits.maxFollowing}人）に達しています。Proプランにアップグレードすると上限が500人になります。`)
+      toast.error(`フォロー上限（${limits.maxFollowing}人）に達しています。ウォレットを取得すると上限がなくなります。`)
       return
     }
 
@@ -1010,7 +1028,7 @@ function StreamerCard({ user }: { user: Profile }) {
         .eq('follower_id', currentUserId)
 
       if ((followCount || 0) >= limits.maxFollowing) {
-        toast.error(`フォロー上限（${limits.maxFollowing}人）に達しています。Proプランにアップグレードすると上限が500人になります。`)
+        toast.error(`フォロー上限（${limits.maxFollowing}人）に達しています。ウォレットを取得すると上限がなくなります。`)
         setLoading(false)
         return
       }

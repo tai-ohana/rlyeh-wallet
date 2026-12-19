@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Heart, Clock, Layers, Folder, FolderOpen } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { cn } from '@/lib/utils'
+import { cn, formatPlayHours } from '@/lib/utils'
 import type { ReportFolder, PlayReport } from '@/lib/types'
 
 interface FolderCardProps {
@@ -44,14 +44,6 @@ export function calculateFolderStats(reports: PlayReport[]) {
 }
 
 // Format duration in minutes to hours
-function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes}分`
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-  if (mins === 0) return `${hours}h`
-  return `${hours}h ${mins}m`
-}
-
 export function FolderCard({ folder, onClick }: FolderCardProps) {
   const stats = folder.reports
     ? calculateFolderStats(folder.reports)
@@ -167,7 +159,7 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
               {stats.total_duration > 0 && (
                 <span className="text-[11px] text-muted-foreground/60 flex items-center gap-1">
                   <Clock className="w-3 h-3" />
-                  {formatDuration(stats.total_duration)}
+                  {formatPlayHours(stats.total_duration)}
                 </span>
               )}
             </div>

@@ -1,3 +1,4 @@
+-- 【実行しないこと】旧料金案のSQL。適用すると tier = 'pro'（ウォレット所有者）を保存できなくなる、または存在しない列を参照する。
 -- 017: Monetization model refactor
 -- Pro: subscription → one-time purchase (買い切り)
 -- New tier: 'supporter' (monthly subscription for matching + ad-free)

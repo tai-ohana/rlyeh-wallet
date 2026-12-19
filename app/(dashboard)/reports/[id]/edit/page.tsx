@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ImageUpload, MultiImageUpload } from '@/components/image-upload'
 import { LinkManager, type ReportLink } from '@/components/link-manager'
+import { InvestigatorSelect } from '@/components/investigator-select'
 import { UserAutocomplete } from '@/components/user-autocomplete'
 import { ReportTagInput } from '@/components/report-tag-input'
 import { YouTubeLinksEditor } from '@/components/youtube-embed'
@@ -47,6 +48,7 @@ interface Participant {
   user_id: string | null
   role: 'KP' | 'PL'
   character_name: string
+  investigator_id: string | null
   handout: string
   result: 'survive' | 'lost' | 'other' | ''
 }
@@ -78,6 +80,7 @@ export default function EditReportPage() {
   const [participants, setParticipants] = useState<Participant[]>([])
   const [tags, setTags] = useState<ReportTag[]>([])
   const [privateNotes, setPrivateNotes] = useState('')
+  const [notesLoaded, setNotesLoaded] = useState(false)
   const [youtubeLinks, setYoutubeLinks] = useState<{ youtube_url: string; title: string; link_type: 'main' | 'clip' | 'playlist' }[]>([])
 
   useEffect(() => {
@@ -151,8 +154,16 @@ export default function EditReportPage() {
       setEndType(reportData.end_type || '')
       setEndDescription(reportData.end_description || '')
       setImpression(reportData.impression || '')
-      setPrivateNotes(reportData.private_notes || '')
       setPrivacySetting(reportData.privacy_setting)
+
+      // プライベートノートは本人しか読めない別テーブルにある
+      const { data: note, error: noteError } = await supabase
+        .from('play_report_private_notes')
+        .select('content')
+        .eq('play_report_id', id)
+        .maybeSingle()
+      setPrivateNotes(note?.content || '')
+      setNotesLoaded(!noteError)
 
       // Load links
       if (reportData.links && reportData.links.length > 0) {
@@ -171,6 +182,7 @@ export default function EditReportPage() {
           user_id: p.user_id || null,
           role: p.role,
           character_name: p.character_name || '',
+          investigator_id: p.investigator_id,
           handout: p.handout || '',
           result: p.result || ''
         })))
@@ -203,7 +215,7 @@ export default function EditReportPage() {
   }, [id, router])
 
   function addParticipant() {
-    setParticipants([...participants, { username: '', user_id: null, role: 'PL', character_name: '', handout: '', result: '' }])
+    setParticipants([...participants, { username: '', user_id: null, role: 'PL', character_name: '', investigator_id: null, handout: '', result: '' }])
   }
 
   function removeParticipant(index: number) {
@@ -216,9 +228,23 @@ export default function EditReportPage() {
     setParticipants(updated)
   }
 
+  // 探索者は参加者本人のものだけ紐付けられるので、ユーザーが変わったら外す
   function updateParticipantWithUser(index: number, username: string, userId: string | null) {
     const updated = [...participants]
-    updated[index] = { ...updated[index], username, user_id: userId }
+    const current = updated[index]
+    const unlink = current.investigator_id !== null && userId !== current.user_id
+    updated[index] = {
+      ...current,
+      username,
+      user_id: userId,
+      ...(unlink && { investigator_id: null, character_name: '' }),
+    }
+    setParticipants(updated)
+  }
+
+  function updateParticipantFields(index: number, fields: Partial<Participant>) {
+    const updated = [...participants]
+    updated[index] = { ...updated[index], ...fields }
     setParticipants(updated)
   }
 
@@ -289,7 +315,6 @@ export default function EditReportPage() {
           end_type: endType || null,
           end_description: endDescription || null,
           impression: impression || null,
-          private_notes: privateNotes || null,
           privacy_setting: privacySetting,
           updated_at: new Date().toISOString(),
           ...(wasMini ? { is_mini: false, folder_id: null } : {}),
@@ -298,25 +323,44 @@ export default function EditReportPage() {
 
       if (reportError) throw reportError
 
-      // Delete existing participants and insert new ones
-      await supabase
-        .from('play_report_participants')
-        .delete()
-        .eq('play_report_id', id)
+      // 読み込めていないときに保存すると、既存のノートを消してしまう
+      if (notesLoaded) {
+        const { error: noteError } = privateNotes
+          ? await supabase.from('play_report_private_notes').upsert({
+              play_report_id: id,
+              user_id: report!.user_id,
+              content: privateNotes,
+              updated_at: new Date().toISOString(),
+            })
+          : await supabase.from('play_report_private_notes').delete().eq('play_report_id', id)
+        if (noteError) throw noteError
+      }
 
       const validParticipants = participants.filter(p => p.username.trim())
       if (validParticipants.length > 0) {
-        await supabase.from('play_report_participants').insert(
+        const { error: participantsError } = await supabase.from('play_report_participants').insert(
           validParticipants.map(p => ({
             play_report_id: id,
             username: p.username,
             user_id: p.user_id || null,
             role: p.role,
             character_name: p.character_name || null,
+            investigator_id: p.role === 'PL' ? p.investigator_id : null,
             handout: p.handout || null,
             result: p.result || null,
           }))
         )
+        if (participantsError) throw participantsError
+      }
+
+      // 新しい参加者を保存できてから、読み込み時の参加者を消す（失敗しても参加者が消えない）
+      const oldParticipantIds = (report!.participants ?? []).map(p => p.id)
+      if (oldParticipantIds.length > 0) {
+        const { error: removeError } = await supabase
+          .from('play_report_participants')
+          .delete()
+          .in('id', oldParticipantIds)
+        if (removeError) throw removeError
       }
 
       // Delete existing links and insert new ones
@@ -587,7 +631,7 @@ export default function EditReportPage() {
                     <Label>PL名</Label>
                     <UserAutocomplete
                       value={participant.username}
-                      onChange={(value) => updateParticipant(index, 'username', value)}
+                      onChange={(value) => updateParticipantWithUser(index, value, null)}
                       onUserSelect={(profile) => updateParticipantWithUser(index, `@${profile.username}`, profile.id)}
                       placeholder="@username またはPL名"
                       disabled={saving}
@@ -615,12 +659,15 @@ export default function EditReportPage() {
                   <>
                     <div className="space-y-2">
                       <Label>PC名</Label>
-                      <Input
-                        value={participant.character_name}
-                        onChange={(e) => updateParticipant(index, 'character_name', e.target.value)}
-                        placeholder="探索者名"
+                      <InvestigatorSelect
+                        userId={participant.user_id}
+                        value={participant}
+                        onChange={(fields) => updateParticipantFields(index, fields)}
                         disabled={saving}
                       />
+                      {!participant.user_id && (
+                        <p className="text-xs text-muted-foreground">PL名でユーザーを選ぶと、登録済みの探索者から選べます</p>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label>HO（ハンドアウト）</Label>
@@ -704,7 +751,7 @@ export default function EditReportPage() {
               />
               {!canUseFeature(profile, 'canUseMarkdownMemo') && profile?.tier === 'free' && (
                 <p className="text-xs text-muted-foreground">
-                  Proプラン以上でMarkdown記法が使えます
+                  ウォレットを取得するとMarkdown記法が使えます
                 </p>
               )}
             </div>
@@ -722,7 +769,7 @@ export default function EditReportPage() {
                   onChange={(e) => setPrivateNotes(e.target.value)}
                   placeholder="ネタバレや個人的なメモなど、自分だけに見えるノート..."
                   rows={3}
-                  disabled={saving}
+                  disabled={saving || !notesLoaded}
                   className="border-dashed"
                 />
               </div>

@@ -156,29 +156,9 @@ export function getRemainingCount(
 
 // Tier display names
 export const TIER_DISPLAY_NAMES: Record<UserTier, string> = {
-  free: '無料',
-  pro: 'Pro',
+  free: 'ウォレット未取得',
+  pro: 'ウォレット',
   streamer: '配信者',
-}
-
-// Tier pricing (JPY)
-// pro = 買い切り、streamer = 準備中
-export const TIER_PRICING: Record<UserTier, number> = {
-  free: 0,
-  pro: 980,       // 買い切り（ローンチ割引価格）
-  streamer: 0,    // 準備中（未販売）
-}
-
-export const TIER_IS_ONE_TIME: Record<UserTier, boolean> = {
-  free: false,
-  pro: true,      // 買い切り
-  streamer: false, // TBD
-}
-
-export const TIER_AVAILABLE: Record<UserTier, boolean> = {
-  free: true,
-  pro: true,
-  streamer: false, // 準備中
 }
 
 // Check if tier is active (not expired)
@@ -239,6 +219,6 @@ export const FORMER_TIER_BADGE_COLORS: Record<'pro' | 'streamer', { bg: string; 
 
 // Former tier display names
 export const FORMER_TIER_DISPLAY_NAMES: Record<'pro' | 'streamer', string> = {
-  pro: '元Pro',
+  pro: '元ウォレット',
   streamer: '元配信者',
 }

@@ -102,6 +102,10 @@ export function SessionCard({
   }
 
   const prefersReducedMotion = useReducedMotion()
+  const characterNames = report.participants
+    ?.filter(p => p.role === 'PL' && p.character_name)
+    .map(p => p.character_name)
+    .join('、')
 
   return (
     <motion.div
@@ -234,6 +238,11 @@ export function SessionCard({
                   {report.participants.length > 2 && ` 他${report.participants.length - 2}名`}
                 </span>
               </div>
+            )}
+
+            {/* PC */}
+            {characterNames && (
+              <p className="truncate text-[11px] text-muted-foreground">PC: {characterNames}</p>
             )}
 
             {/* Author / Profile */}

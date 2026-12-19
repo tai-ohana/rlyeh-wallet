@@ -1,8 +1,8 @@
 'use client'
 
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import type { Profile, PlayReport, ScenarioPreference } from '@/lib/types'
-import { getRolePreferenceLabel } from '@/lib/trpg-preferences'
+import { getRolePreferenceLabel, SCENARIO_TENDENCY_TAGS } from '@/lib/trpg-preferences'
 
 interface ProfileCardExportProps {
   profile: Profile
@@ -18,16 +18,8 @@ interface ProfileCardExportProps {
   wantToPlayScenarios?: ScenarioPreference[]
 }
 
-const CARD_W = 1080
-const CARD_H = 1440
-
-// Fixed taxonomy of scenario preference tags (4 cols x 6 rows)
-const SCENARIO_PREFERENCE_PRESETS: string[][] = [
-  ['クラシック', '秘匿HO', 'PvP', '高ロスト', 'ホラー', 'シティ'],
-  ['コメディ', 'クローズド', 'エモ', '恋愛・うちよそ', '1〜2PL', '3PL以上'],
-  ['戦闘', '推理・考察', '茶番', 'RP', 'CS練り', '感情表現'],
-  ['友情', '恋愛', 'バディ', 'NL', 'BL', 'GL'],
-]
+export const CARD_W = 1080
+export const CARD_H = 1440
 
 export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportProps>(
   function ProfileCardExport({ profile, stats, favoriteReports }, ref) {
@@ -58,47 +50,56 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
           gap: 20,
         }}
       >
-        {/* ─── Row 1: Avatar+Name | Scenario Tags | GM/PL ─── */}
-        <div style={{ display: 'flex', gap: 20, height: 280 }}>
-          {/* Avatar + Name (vertical stack) */}
-          <Section style={{ width: 280, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+        {/* ─── Row 1: Avatar+Name | Bio ─── */}
+        <div style={{ display: 'flex', gap: 20, height: 290, flexShrink: 0 }}>
+          <Section style={{ width: 300, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
             <Avatar avatarUrl={profile.avatar_url} initial={initial} />
             <div style={{ textAlign: 'center', width: '100%', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {displayName}
               </div>
-              <div style={{ fontSize: 14, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 14, lineHeight: 1.3, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 @{profile.username}
               </div>
-              {(profile.tier === 'streamer' || profile.tier === 'pro') && (
+              {profile.tier === 'streamer' && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                  <TierPill
-                    label={profile.tier === 'streamer' ? '配信者' : 'Pro'}
-                    color={profile.tier === 'streamer' ? '#a855f7' : '#3b82f6'}
-                  />
+                  <TierPill label="配信者" color="#9333ea" />
                 </div>
               )}
             </div>
           </Section>
 
-          {/* Scenario tags (instead of プレイ傾向) */}
-          <Section style={{ flex: 1, padding: 24, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-            <SectionTitle icon="🎮" title="好きな傾向" />
-            <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start', minHeight: 0, overflow: 'hidden' }}>
-              {(profile.scenario_tags?.length ?? 0) > 0 ? (
-                <TagWrap>
-                  {profile.scenario_tags.map((t) => (
-                    <Tag key={t} label={t} variant="solid" />
-                  ))}
-                </TagWrap>
-              ) : (
-                <EmptyHint text="未設定" />
-              )}
+          <Section style={{ flex: 1, minWidth: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
+            <SectionTitle icon="👤" title="自己紹介" />
+            <div
+              style={{
+                fontSize: 17,
+                color: '#4b5563',
+                lineHeight: 1.65,
+                whiteSpace: 'pre-wrap',
+                overflowWrap: 'anywhere',
+                ...clampLines(7),
+              }}
+            >
+              {profile.bio || '—'}
+            </div>
+          </Section>
+        </div>
+
+        {/* ─── Row 2: Stats | GM/PL ─── */}
+        <div style={{ display: 'flex', gap: 20, height: 190, flexShrink: 0 }}>
+          <Section style={{ flex: 1, minWidth: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
+            <SectionTitle icon="📊" title="統計" />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 10, flex: 1, alignContent: 'center' }}>
+              <StatBox label="総セッション" value={stats.totalSessions} suffix="回" />
+              <StatBox label="生還率" value={stats.survivalRate} suffix="%" />
+              <StatBox label="総プレイ時間" value={Math.round(stats.totalHours)} suffix="h" />
+              <StatBox label="KP回数" value={stats.asKP} suffix="回" />
+              <StatBox label="PL回数" value={stats.asPL} suffix="回" />
             </div>
           </Section>
 
-          {/* GM/PL preference */}
-          <Section style={{ width: 320, padding: 24, display: 'flex', flexDirection: 'column' }}>
+          <Section style={{ width: 280, padding: 28, display: 'flex', flexDirection: 'column' }}>
             <SectionTitle icon="👥" title="GM/PL 傾向" />
             <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
               <RolePreferenceBar value={profile.role_preference} />
@@ -106,99 +107,51 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
           </Section>
         </div>
 
-        {/* ─── Row 2: Bio | Stats ─── */}
-        <div style={{ display: 'flex', gap: 20, height: 240 }}>
-          <Section style={{ width: 280, padding: 24, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="👤" title="自己紹介" />
-            <div
-              style={{
-                fontSize: 14,
-                color: '#4b5563',
-                lineHeight: 1.6,
-                whiteSpace: 'pre-wrap',
-                overflow: 'hidden',
-                display: '-webkit-box',
-                WebkitBoxOrient: 'vertical',
-                WebkitLineClamp: 7,
-                flex: 1,
-              }}
-            >
-              {profile.bio || '—'}
+        {/* ─── Row 3: Favorites | Play style ─── */}
+        <div style={{ display: 'flex', gap: 20, height: 410, flexShrink: 0 }}>
+          <Section style={{ flex: 1, minWidth: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
+            <SectionTitle icon="📖" title="好きなシナリオ" />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14, flex: 1, minHeight: 0 }}>
+              {favoriteSlots.map((report, idx) =>
+                report ? <ScenarioCard key={report.id} report={report} /> : <ScenarioPlaceholder key={`empty-${idx}`} />
+              )}
             </div>
           </Section>
 
-          <Section style={{ flex: 1, padding: 24, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="📊" title="統計" subtitle="R'lyeh Wallet から取得" />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10, flex: 1, alignContent: 'center' }}>
-              <StatBox label="総セッション" value={stats.totalSessions.toString()} suffix="回" />
-              <StatBox label="生還率" value={stats.survivalRate.toString()} suffix="%" />
-              <StatBox label="総プレイ時間" value={stats.totalHours.toFixed(0)} suffix="h" />
-              <StatBox label="KP回数" value={stats.asKP.toString()} suffix="回" />
-              <StatBox label="PL回数" value={stats.asPL.toString()} suffix="回" />
-            </div>
+          <Section style={{ width: 280, padding: 28, display: 'flex', flexDirection: 'column' }}>
+            <SectionTitle icon="🎲" title="得意な遊び方" />
+            {(profile.play_style_tags?.length ?? 0) > 0 || profile.play_style_other ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {profile.play_style_tags?.map((t) => <Tag key={t} label={t} />)}
+                </div>
+                {profile.play_style_other && (
+                  <div style={{ fontSize: 15, color: '#4b5563', lineHeight: 1.6, overflowWrap: 'anywhere', ...clampLines(5) }}>
+                    {profile.play_style_other}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <EmptyHint text="未設定" />
+            )}
           </Section>
         </div>
 
-        {/* ─── Row 3: TRPG設定 (favorites + play style) ─── */}
-        <Section style={{ height: 320, padding: 28, display: 'flex', flexDirection: 'column' }}>
-          <SectionTitle icon="📦" title="TRPG設定" />
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 24, flex: 1, minHeight: 0 }}>
-            {/* Favorite scenarios — always 3 slots */}
-            <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <SubLabel text="好きなシナリオ（最大3つ）" />
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
-                  gap: 12,
-                  alignItems: 'start',
-                }}
-              >
-                {favoriteSlots.map((report, idx) =>
-                  report ? <ScenarioCard key={report.id} report={report} /> : <ScenarioPlaceholder key={`empty-${idx}`} />
-                )}
-              </div>
-            </div>
-
-            {/* Play style */}
-            <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <SubLabel text="得意な遊び方" />
-              {(profile.play_style_tags?.length ?? 0) > 0 || profile.play_style_other ? (
-                <TagWrap>
-                  {profile.play_style_tags?.map((t) => (
-                    <Tag key={t} label={t} variant="solid" />
-                  ))}
-                  {profile.play_style_other && <Tag label={profile.play_style_other} variant="outline" />}
-                </TagWrap>
-              ) : (
-                <EmptyHint text="未設定" />
-              )}
-            </div>
-
-          </div>
-        </Section>
-
-        {/* ─── Row 4: 好きなシナリオ傾向 (4-col checkbox list) ─── */}
-        <Section style={{ flex: 1, padding: 28, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        {/* ─── Row 4: 好きなシナリオ傾向（選択肢は設定画面と同じ） ─── */}
+        <Section style={{ flex: 1, minHeight: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
           <SectionTitle icon="❤" title="好きなシナリオ傾向" />
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: 12,
+              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+              columnGap: 12,
               flex: 1,
               minHeight: 0,
+              alignContent: 'space-between',
             }}
           >
-            {SCENARIO_PREFERENCE_PRESETS.map((column, ci) => (
-              <div key={ci} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {column.map((label) => {
-                  const checked = (profile.scenario_tags ?? []).some(
-                    (t) => t.toLowerCase() === label.toLowerCase()
-                  )
-                  return <Checkbox key={label} label={label} checked={checked} />
-                })}
-              </div>
+            {SCENARIO_TENDENCY_TAGS.map((label) => (
+              <Checkbox key={label} label={label} checked={(profile.scenario_tags ?? []).includes(label)} />
             ))}
           </div>
         </Section>
@@ -211,16 +164,37 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
             alignItems: 'center',
             color: '#9ca3af',
             fontSize: 13,
-            paddingTop: 4,
+            gap: 24,
+            flexShrink: 0,
           }}
         >
           <div style={{ fontWeight: 700, color: '#6b7280' }}>R&apos;lyeh Wallet</div>
-          <div>rlyehwallet.com/user/{profile.username}</div>
+          <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>rlyehwallet.com/user/{profile.username}</div>
         </div>
       </div>
     )
   }
 )
+
+/** 行数を超えた文字を「…」で切る */
+function clampLines(lines: number): React.CSSProperties {
+  return { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }
+}
+
+/** 読み込めない画像が1枚でもあると書き出し全体が失敗するため、その画像は使わない */
+function useCardImage(src: string | null) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  if (!src || src === failedSrc) return null
+  return {
+    src,
+    crossOrigin: 'anonymous' as const,
+    onError: () => setFailedSrc(src),
+    // 画面の準備が終わる前に失敗していた場合は onError が呼ばれない
+    ref: (img: HTMLImageElement | null) => {
+      if (img?.complete && img.naturalWidth === 0) setFailedSrc(src)
+    },
+  }
+}
 
 // ─── Sub components ────────────────────────────────
 
@@ -239,26 +213,22 @@ function Section({ children, style }: { children: React.ReactNode; style?: React
   )
 }
 
-function SectionTitle({ icon, title, subtitle }: { icon: string; title: string; subtitle?: string }) {
+function SectionTitle({ icon, title }: { icon: string; title: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexShrink: 0 }}>
-      <span style={{ fontSize: 16 }}>{icon}</span>
-      <span style={{ fontSize: 16, fontWeight: 700, color: '#374151' }}>{title}</span>
-      {subtitle && <span style={{ fontSize: 11, color: '#9ca3af', marginLeft: 4 }}>({subtitle})</span>}
+      <span style={{ fontSize: 18 }}>{icon}</span>
+      <span style={{ fontSize: 18, fontWeight: 700, color: '#374151' }}>{title}</span>
     </div>
   )
 }
 
-function SubLabel({ text }: { text: string }) {
-  return <div style={{ fontSize: 12, fontWeight: 600, color: '#6b7280', marginBottom: 10, flexShrink: 0 }}>{text}</div>
-}
-
 function Avatar({ avatarUrl, initial }: { avatarUrl: string | null; initial: string }) {
+  const image = useCardImage(avatarUrl)
   return (
     <div
       style={{
-        width: 160,
-        height: 160,
+        width: 140,
+        height: 140,
         borderRadius: 28,
         overflow: 'hidden',
         flexShrink: 0,
@@ -266,12 +236,11 @@ function Avatar({ avatarUrl, initial }: { avatarUrl: string | null; initial: str
         position: 'relative',
       }}
     >
-      {avatarUrl ? (
+      {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={avatarUrl}
+          {...image}
           alt=""
-          crossOrigin="anonymous"
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
         />
       ) : (
@@ -312,52 +281,33 @@ function TierPill({ label, color }: { label: string; color: string }) {
   )
 }
 
-function StatBox({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
+function StatBox({ label, value, suffix }: { label: string; value: number; suffix: string }) {
+  const text = value.toLocaleString('ja-JP')
   return (
     <div
       style={{
         background: '#f9fafb',
         borderRadius: 12,
-        padding: '14px 8px',
+        padding: '14px 4px',
         textAlign: 'center',
         border: '1px solid #f3f4f6',
       }}
     >
       <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 6, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: 28, fontWeight: 800, color: '#111827', lineHeight: 1 }}>
-        {value}
-        {suffix && (
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#6b7280', marginLeft: 1 }}>{suffix}</span>
-        )}
+      <div style={{ fontSize: text.length > 5 ? 21 : 26, whiteSpace: 'nowrap', fontWeight: 800, color: '#111827', lineHeight: '26px' }}>
+        {text}
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#6b7280', marginLeft: 2 }}>{suffix}</span>
       </div>
     </div>
   )
 }
 
-function Tag({ label, variant }: { label: string; variant: 'solid' | 'outline' | 'emerald' }) {
-  const styles =
-    variant === 'emerald'
-      ? { background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0' }
-      : variant === 'outline'
-      ? { background: 'transparent', color: '#374151', border: '1px solid #d1d5db' }
-      : { background: '#f3f4f6', color: '#374151', border: '1px solid transparent' }
+function Tag({ label }: { label: string }) {
   return (
-    <div
-      style={{
-        fontSize: 12,
-        fontWeight: 600,
-        padding: '4px 10px',
-        borderRadius: 8,
-        ...styles,
-      }}
-    >
+    <div style={{ fontSize: 15, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', color: '#374151' }}>
       {label}
     </div>
   )
-}
-
-function TagWrap({ children }: { children: React.ReactNode }) {
-  return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignContent: 'flex-start' }}>{children}</div>
 }
 
 function EmptyHint({ text }: { text: string }) {
@@ -383,53 +333,51 @@ function EmptyHint({ text }: { text: string }) {
 }
 
 function ScenarioCard({ report }: { report: PlayReport }) {
+  const cover = useCardImage(report.cover_image_url)
+  const hasCover = cover !== null
   return (
     <div
       style={{
         borderRadius: 12,
         overflow: 'hidden',
         border: '1px solid #e5e7eb',
-        background: '#f9fafb',
+        background: '#f3f4f6',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-end',
-        aspectRatio: '3 / 4',
+        justifyContent: hasCover ? 'flex-end' : 'center',
+        minHeight: 0,
       }}
     >
-      {report.cover_image_url && (
+      {cover && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={report.cover_image_url}
+          {...cover}
           alt=""
-          crossOrigin="anonymous"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
         />
       )}
       <div
         style={{
           position: 'relative',
-          padding: 8,
-          background: report.cover_image_url
-            ? 'linear-gradient(0deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 70%)'
-            : 'transparent',
-          color: report.cover_image_url ? '#ffffff' : '#1f2937',
-          fontSize: 11,
-          fontWeight: 700,
-          lineHeight: 1.3,
-          overflow: 'hidden',
-          display: '-webkit-box',
-          WebkitBoxOrient: 'vertical',
-          WebkitLineClamp: 2,
+          padding: hasCover ? '48px 12px 12px' : 12,
+          background: hasCover ? 'linear-gradient(0deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 55%, rgba(0,0,0,0) 100%)' : undefined,
         }}
       >
-        {report.scenario_name}
+        {/* 余白のある要素を行数で切ると次の行がはみ出して見えるため、文字だけを包む */}
+        <div
+          style={{
+            color: hasCover ? '#ffffff' : '#1f2937',
+            textAlign: hasCover ? 'left' : 'center',
+            fontSize: 15,
+            fontWeight: 700,
+            lineHeight: 1.4,
+            overflowWrap: 'anywhere',
+            ...clampLines(3),
+          }}
+        >
+          {report.scenario_name}
+        </div>
       </div>
     </div>
   )
@@ -437,11 +385,11 @@ function ScenarioCard({ report }: { report: PlayReport }) {
 
 function Checkbox({ label, checked }: { label: string; checked: boolean }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <div
         style={{
-          width: 18,
-          height: 18,
+          width: 24,
+          height: 24,
           borderRadius: 4,
           border: checked ? '2px solid #111827' : '1.5px solid #d1d5db',
           background: checked ? '#111827' : '#ffffff',
@@ -450,7 +398,7 @@ function Checkbox({ label, checked }: { label: string; checked: boolean }) {
           alignItems: 'center',
           justifyContent: 'center',
           color: '#ffffff',
-          fontSize: 12,
+          fontSize: 16,
           fontWeight: 800,
           lineHeight: 1,
         }}
@@ -459,7 +407,8 @@ function Checkbox({ label, checked }: { label: string; checked: boolean }) {
       </div>
       <span
         style={{
-          fontSize: 14,
+          fontSize: 18,
+          lineHeight: 1.4,
           fontWeight: checked ? 700 : 500,
           color: checked ? '#111827' : '#9ca3af',
           overflow: 'hidden',
@@ -480,7 +429,6 @@ function ScenarioPlaceholder() {
         borderRadius: 12,
         border: '1px dashed #e5e7eb',
         background: '#fafafa',
-        aspectRatio: '3 / 4',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

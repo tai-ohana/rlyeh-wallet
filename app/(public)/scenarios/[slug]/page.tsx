@@ -57,7 +57,7 @@ export default async function ScenarioDetailPage({ params }: Props) {
     .from('play_reports')
     .select(`
       id, scenario_name, play_date_start, cover_image_url, impression, result,
-      profile:profiles(username, display_name, avatar_url)
+      profile:profiles!play_reports_user_id_fkey(username, display_name, avatar_url)
     `)
     .eq('scenario_name', scenarioName)
     .eq('privacy_setting', 'public')

@@ -7,6 +7,7 @@ import { InvestigatorCard } from '@/components/investigator-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Plus, Search } from 'lucide-react'
+import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import type { Investigator, InvestigatorStatus } from '@/lib/types'
 
 const STATUS_TABS: { value: 'all' | InvestigatorStatus; label: string }[] = [
@@ -17,7 +18,7 @@ const STATUS_TABS: { value: 'all' | InvestigatorStatus; label: string }[] = [
 ]
 
 export default function InvestigatorsPage() {
-  const [investigators, setInvestigators] = useState<(Investigator & { session_count: number })[]>([])
+  const [investigators, setInvestigators] = useState<Investigator[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'all' | InvestigatorStatus>('all')
   const [query, setQuery] = useState('')
@@ -30,18 +31,12 @@ export default function InvestigatorsPage() {
 
       const { data } = await supabase
         .from('investigators')
-        .select('*, sessions:investigator_sessions(count)')
+        .select(INVESTIGATOR_WITH_SESSIONS)
         .eq('user_id', user.id)
         .order('display_order', { ascending: true })
         .order('created_at', { ascending: false })
 
-      if (data) {
-        const normalized = data.map((inv: Investigator & { sessions?: [{ count: number }] }) => ({
-          ...inv,
-          session_count: inv.sessions?.[0]?.count ?? 0,
-        }))
-        setInvestigators(normalized)
-      }
+      setInvestigators((data ?? []) as unknown as Investigator[])
       setLoading(false)
     }
     load()
@@ -111,8 +106,8 @@ export default function InvestigatorsPage() {
 
       {/* Grid */}
       {loading ? (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-          {Array.from({ length: 12 }).map((_, i) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="aspect-[2/3] rounded-2xl bg-muted/30 animate-pulse" />
           ))}
         </div>
@@ -123,7 +118,7 @@ export default function InvestigatorsPage() {
               <div className="text-5xl">🕵️</div>
               <p className="font-semibold">まだ探索者がいません</p>
               <p className="text-sm text-muted-foreground max-w-xs">
-                セッションを共にした探索者を登録して、思い出をコレクションしましょう
+                探索者を登録すると、通過したシナリオを探索者ごとに残せます
               </p>
               <Link href="/investigators/new">
                 <Button className="mt-2 gap-2">
@@ -142,9 +137,9 @@ export default function InvestigatorsPage() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {filtered.map(inv => (
-            <InvestigatorCard key={inv.id} investigator={inv} sessionCount={inv.session_count} />
+            <InvestigatorCard key={inv.id} investigator={inv} />
           ))}
         </div>
       )}

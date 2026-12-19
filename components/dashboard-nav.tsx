@@ -276,7 +276,7 @@ export function DashboardNav({ user, profile }: DashboardNavProps) {
                 <DropdownMenuItem asChild>
                   <Link href="/pricing" className="cursor-pointer">
                     <Crown className="w-4 h-4 mr-2" />
-                    ウォレットを購入
+                    ウォレットを取得
                   </Link>
                 </DropdownMenuItem>
               )}

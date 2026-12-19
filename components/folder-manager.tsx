@@ -481,7 +481,7 @@ export function ProFeatureIndicator() {
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
       <Crown className="w-4 h-4 text-amber-600" />
       <span className="text-sm text-amber-600">
-        フォルダ機能はProプラン以上で利用可能です
+        フォルダ機能はウォレットを取得すると使えます
       </span>
     </div>
   )

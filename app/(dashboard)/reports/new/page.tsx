@@ -16,6 +16,7 @@ import { ImageUpload } from '@/components/image-upload'
 import { MultiImageUpload } from '@/components/multi-image-upload'
 import { SuccessAnimation } from '@/components/success-animation'
 import { LinkManager, type ReportLink } from '@/components/link-manager'
+import { InvestigatorSelect } from '@/components/investigator-select'
 import { UserAutocomplete } from '@/components/user-autocomplete'
 import { ScenarioAuthorSuggest } from '@/components/scenario-author-suggest'
 import {
@@ -39,6 +40,7 @@ interface Participant {
   user_id: string | null  // Linked user ID from autocomplete
   role: 'KP' | 'PL'
   character_name: string
+  investigator_id: string | null
   handout: string
   result: 'survive' | 'lost' | 'other' | ''
 }
@@ -89,11 +91,11 @@ export default function NewReportPage() {
   const [tagInputValue, setTagInputValue] = useState('')
   const [pendingTags, setPendingTags] = useState<string[]>([])
   const [participants, setParticipants] = useState<Participant[]>([
-    { username: '', user_id: null, role: 'PL', character_name: '', handout: '', result: '' }
+    { username: '', user_id: null, role: 'PL', character_name: '', investigator_id: null, handout: '', result: '' }
   ])
 
   function addParticipant() {
-    setParticipants([...participants, { username: '', user_id: null, role: 'PL', character_name: '', handout: '', result: '' }])
+    setParticipants([...participants, { username: '', user_id: null, role: 'PL', character_name: '', investigator_id: null, handout: '', result: '' }])
   }
 
   function removeParticipant(index: number) {
@@ -106,9 +108,23 @@ export default function NewReportPage() {
     setParticipants(updated)
   }
 
+  // 探索者は参加者本人のものだけ紐付けられるので、ユーザーが変わったら外す
   function updateParticipantWithUser(index: number, username: string, userId: string | null) {
     const updated = [...participants]
-    updated[index] = { ...updated[index], username, user_id: userId }
+    const current = updated[index]
+    const unlink = current.investigator_id !== null && userId !== current.user_id
+    updated[index] = {
+      ...current,
+      username,
+      user_id: userId,
+      ...(unlink && { investigator_id: null, character_name: '' }),
+    }
+    setParticipants(updated)
+  }
+
+  function updateParticipantFields(index: number, fields: Partial<Participant>) {
+    const updated = [...participants]
+    updated[index] = { ...updated[index], ...fields }
     setParticipants(updated)
   }
 
@@ -223,6 +239,7 @@ export default function NewReportPage() {
               user_id: p.user_id || null,
               role: p.role,
               character_name: p.character_name || null,
+              investigator_id: p.role === 'PL' ? p.investigator_id : null,
               handout: p.handout || null,
               result: p.result || null,
             }))
@@ -551,7 +568,7 @@ export default function NewReportPage() {
                       <Label>PL名</Label>
                       <UserAutocomplete
                         value={participant.username}
-                        onChange={(value) => updateParticipant(index, 'username', value)}
+                        onChange={(value) => updateParticipantWithUser(index, value, null)}
                         onUserSelect={(profile) => updateParticipantWithUser(index, `@${profile.username}`, profile.id)}
                         placeholder="@username またはPL名"
                         disabled={loading}
@@ -577,12 +594,15 @@ export default function NewReportPage() {
                       <>
                         <div className="space-y-2">
                           <Label>PC名</Label>
-                          <Input
-                            value={participant.character_name}
-                            onChange={(e) => updateParticipant(index, 'character_name', e.target.value)}
-                            placeholder="探索者名"
+                          <InvestigatorSelect
+                            userId={participant.user_id}
+                            value={participant}
+                            onChange={(fields) => updateParticipantFields(index, fields)}
                             disabled={loading}
                           />
+                          {!participant.user_id && (
+                            <p className="text-xs text-muted-foreground">PL名でユーザーを選ぶと、登録済みの探索者から選べます</p>
+                          )}
                         </div>
                         <div className="space-y-2">
                           <Label>HO（ハンドアウト）</Label>

@@ -2,6 +2,7 @@ import React from "react"
 import { createClient } from '@/lib/supabase/server'
 import { DashboardFeed } from '@/components/dashboard-feed'
 import { MatchingRecommendations } from '@/components/matching-recommendations'
+import Form from 'next/form'
 import { StreamerAdCard } from '@/components/streamer-ad-card'
 import { XShareButton } from '@/components/x-share-button'
 import { TrendingScenarios } from '@/components/trending-scenarios'
@@ -15,7 +16,8 @@ import {
   MythosTip,
 } from '@/components/dashboard-widgets'
 import { HeroReportCard, HeroReportCardEmpty } from '@/components/hero-report-card'
-import { WalletPurchaseCTA, WalletOwnerBadge } from '@/components/wallet-cta'
+import { pickLatestReport } from '@/lib/latest-report'
+import { WalletAcquireCTA, WalletOwnerBadge } from '@/components/wallet-cta'
 import type { SuggestedUser } from '@/components/dashboard-widgets'
 import { getProfileLimits, canUseFeature } from '@/lib/tier-limits'
 import type { PlayReport, Profile, ScenarioPreference } from '@/lib/types'
@@ -54,13 +56,13 @@ export default async function DashboardPage() {
     .select('scenario_name, scenario_author, created_at')
     .eq('user_id', user.id)
 
-  // Latest own report — used as the "hero" card at the top of the feed
-  const { data: heroReportData } = await supabase
+  // Latest own report — candidate for the "hero" card at the top of the feed
+  const { data: ownLatestData } = await supabase
     .from('play_reports')
     .select(`
       *,
       profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
-      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
       likes:likes(id)
     `)
     .eq('user_id', user.id)
@@ -69,8 +71,8 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  const heroReport: PlayReport | null = heroReportData
-    ? ({ ...heroReportData, likes_count: heroReportData.likes?.length || 0 } as PlayReport)
+  const ownLatest: PlayReport | null = ownLatestData
+    ? ({ ...ownLatestData, likes_count: ownLatestData.likes?.length || 0 } as PlayReport)
     : null
 
   const playedScenarios = new Set(userReports?.map(r => r.scenario_name) || [])
@@ -464,7 +466,7 @@ export default async function DashboardPage() {
   }
 
   // =============================================
-  // Streamer Ads (for non-Pro users)
+  // Streamer Ads (for users who have not hidden them)
   // =============================================
   let streamerAds: { report: PlayReport; streamer: Profile }[] = []
 
@@ -505,7 +507,7 @@ export default async function DashboardPage() {
     .select(`
       *,
       profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
-      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
       likes:likes(id)
     `)
     .eq('privacy_setting', 'public')
@@ -551,7 +553,7 @@ export default async function DashboardPage() {
       .select(`
         *,
         profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
-        participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+        participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
         likes:likes(id)
       `)
       .in('user_id', friendIds)
@@ -584,7 +586,7 @@ export default async function DashboardPage() {
         .select(`
           *,
           profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url, tier),
-          participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+          participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
           likes:likes(id)
         `)
         .in('user_id', streamerIds)
@@ -596,6 +598,14 @@ export default async function DashboardPage() {
       followingReports = (data || []).map(r => ({ ...r, likes_count: r.likes?.length || 0 }))
     }
   }
+
+  // 自分・フレンド・フォロー中の配信者のうち、最も新しい通過
+  const hero = pickLatestReport([
+    { source: 'self', reports: ownLatest ? [ownLatest] : [] },
+    { source: 'friend', reports: friendsReports },
+    { source: 'streamer', reports: followingReports },
+  ])
+  const visibleAds = streamerAds.filter((ad) => ad.report.id !== hero?.report.id)
 
   return (
     <div className="-my-6 min-h-screen">
@@ -615,9 +625,9 @@ export default async function DashboardPage() {
           sanity={sanity}
         />
 
-        {/* Hero: latest own report as a prized card */}
-        {heroReport ? (
-          <HeroReportCard report={heroReport} />
+        {/* Hero: latest report from self, friends, or followed streamers */}
+        {hero ? (
+          <HeroReportCard report={hero.report} source={hero.source} />
         ) : (
           <HeroReportCardEmpty />
         )}
@@ -626,9 +636,9 @@ export default async function DashboardPage() {
         <MilestoneBanner totalReports={totalReports} />
 
         {/* Streamer Ads (for non-hiding users) - inline */}
-        {streamerAds.length > 0 && (
+        {visibleAds.length > 0 && (
           <div className="p-4 border-b border-border/40">
-            {streamerAds.slice(0, 1).map((ad) => (
+            {visibleAds.slice(0, 1).map((ad) => (
               <StreamerAdCard
                 key={ad.report.id}
                 report={ad.report}
@@ -661,6 +671,7 @@ export default async function DashboardPage() {
           friendIds={friendIds}
           streamerIds={streamerIds}
           userId={user.id}
+          excludeReportId={hero?.report.id}
         />
       </div>
 
@@ -723,20 +734,24 @@ function RightSidebarContent({
       style={{ width: '300px', scrollbarWidth: 'thin' }}
     >
       {/* Search */}
-      <div className="relative mb-4">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <Form action="/search" className="relative mb-4">
+        <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.35-4.35" />
         </svg>
         <input
+          type="search"
+          name="q"
+          required
+          aria-label="シナリオやユーザーを検索"
           placeholder="検索"
           className="w-full pl-10 pr-4 py-2.5 rounded-full glass border border-border/30 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none text-sm transition-colors"
         />
-      </div>
+      </Form>
 
-      {/* Wallet status — owner badge or purchase CTA */}
+      {/* Wallet status — owner badge or acquire CTA */}
       {tier === 'free' ? (
-        <WalletPurchaseCTA />
+        <WalletAcquireCTA />
       ) : (
         <WalletOwnerBadge tier={tier} />
       )}
@@ -770,7 +785,7 @@ function RightSidebarContent({
         <div className="flex flex-wrap gap-x-2 gap-y-1">
           <a href="/legal/terms" className="hover:underline">利用規約</a>
           <a href="/legal/privacy" className="hover:underline">プライバシー</a>
-          <a href="/pricing" className="hover:underline">料金プラン</a>
+          <a href="/pricing" className="hover:underline">ウォレットと配信者プラン</a>
         </div>
         <p>© 2025 R&apos;lyeh Wallet</p>
       </div>

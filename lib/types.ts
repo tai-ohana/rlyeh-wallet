@@ -45,24 +45,16 @@ export interface Investigator {
   created_at: string
   updated_at: string
   // Joined
+  profile?: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>
   sessions?: InvestigatorSession[]
-  session_count?: number
 }
 
+/** 探索者が参加したセッション。参加者の行（play_report_participants）から読む */
 export interface InvestigatorSession {
   id: string
-  investigator_id: string
   play_report_id: string
-  result: 'survive' | 'lost' | 'other' | null
-  notes: string | null
-  created_at: string
-  // Joined
-  play_report?: {
-    id: string
-    scenario_name: string
-    play_date_start: string
-    cover_image_url: string | null
-  }
+  result: PlayReportParticipant['result']
+  play_report: Pick<PlayReport, 'id' | 'scenario_name' | 'play_date_start' | 'cover_image_url'>
 }
 
 // Cocofolia JSON paste format
@@ -127,7 +119,6 @@ export interface PlayReport {
   share_code: string | null
   privacy_setting: 'public' | 'followers' | 'private'
   twitter_post_url: string | null
-  private_notes: string | null
   is_mini: boolean
   is_favorite: boolean
   folder_id: string | null
@@ -152,11 +143,13 @@ export interface PlayReportParticipant {
   username: string
   role: 'KP' | 'PL'
   character_name: string | null
+  investigator_id: string | null
   handout: string | null
-  result: 'survive' | 'dead' | 'insane' | 'other' | null
+  result: 'survive' | 'lost' | 'dead' | 'insane' | 'other' | null
   created_at: string
   // Joined data
   profile?: Profile
+  investigator?: Pick<Investigator, 'id' | 'name' | 'occupation' | 'avatar_url'> | null
 }
 
 export interface PlayReportLink {
@@ -359,3 +352,14 @@ export interface StreamerAdCard {
   streamer: Profile
 }
 
+/** 共有コードで見つけた記録（find_report_by_share_code の戻り値） */
+export interface SharedReport {
+  id: string
+  scenario_name: string
+  scenario_author: string | null
+  play_date_start: string
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+  can_view: boolean
+}

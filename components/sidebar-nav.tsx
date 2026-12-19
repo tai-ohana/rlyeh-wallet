@@ -7,6 +7,7 @@ import { LayoutGroup, motion } from 'framer-motion'
 import {
   Bell,
   BookOpen,
+  Contact,
   Crown,
   Home,
   LogOut,
@@ -55,6 +56,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
     { label: '通知', href: '/notifications', icon: Bell, badge: unreadCount },
     { label: '検索', href: '/search', icon: Search },
     { label: 'ウォレット', href: '/wallet', icon: Wallet },
+    { label: '探索者', href: '/investigators', icon: Contact },
     { label: 'シナリオDB', href: '/scenarios', icon: BookOpen },
     { label: 'ソーシャル', href: '/social', icon: Users },
     { label: 'プロフィール', href: profileHref(profile?.username), icon: User },
@@ -163,7 +165,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
             <DropdownMenuItem asChild>
               <Link href="/pricing" className="cursor-pointer">
                 <Crown className="mr-2 h-4 w-4" />
-                ウォレットを購入
+                ウォレットを取得
               </Link>
             </DropdownMenuItem>
           )}
