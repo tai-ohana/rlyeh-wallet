@@ -320,6 +320,7 @@ export function SessionCardGrid({
   columns?: 3 | 4
 }) {
   return (
+    <div className="@container">
     <motion.div
       variants={staggerContainer(0.035)}
       initial="hidden"
@@ -327,11 +328,12 @@ export function SessionCardGrid({
       className={cn(
         "gap-6",
         columns === 4
-          ? "columns-2 md:columns-3 lg:columns-4"
-          : "columns-2 md:columns-3"
+          ? "columns-2 @2xl:columns-3 @4xl:columns-4"
+          : "columns-2 @2xl:columns-3"
       )}
     >
       {children}
     </motion.div>
+    </div>
   )
 }

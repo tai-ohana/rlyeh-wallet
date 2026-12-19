@@ -600,7 +600,7 @@ export default async function DashboardPage() {
   return (
     <div className="-my-6 min-h-screen">
       {/* Feed — full width on smaller screens, reserves space for right sidebar at xl */}
-      <div className="min-h-screen xl:mr-[316px]">
+      <div className="min-h-screen xl:mr-[300px]">
         {/* Header */}
         <div className="sticky top-0 z-10 glass-strong border-b border-border/40 px-5 py-3.5">
           <h1 className="text-xl font-bold tracking-tight">ホーム</h1>

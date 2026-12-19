@@ -339,14 +339,14 @@ export default function WalletPage() {
   }
 
   return (
-    <div className="space-y-6 transition-[padding] duration-300 ease-out" style={{ paddingLeft: 'calc(var(--sidebar-w, 68px) - 68px)' }}>
+    <div className="space-y-6">
       {/* Header — visionOS hero */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-3xl glass glass-sheen shadow-depth-1 px-6 py-5">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Wallet</h1>
           <p className="text-muted-foreground text-sm mt-0.5">作成した記録</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ShareCodeInput />
           <MiniCardCreator userId={profile?.id} onCreated={() => window.location.reload()} />
           {canUseFolders && profile && (

@@ -1,370 +1,185 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { usePathname } from 'next/navigation'
+import { LayoutGroup, motion } from 'framer-motion'
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
-    Home,
-    Search,
-    Bell,
-    Settings,
-    LogOut,
-    PenSquare,
-    User,
-    Crown,
-    Wallet,
-    Users,
-    MoreHorizontal,
-    PanelLeftClose,
-    PanelLeft
+  Bell,
+  BookOpen,
+  Crown,
+  Home,
+  LogOut,
+  MoreHorizontal,
+  PanelLeft,
+  PanelLeftClose,
+  PenSquare,
+  Search,
+  Settings,
+  User,
+  Users,
+  Wallet,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { springSoft } from '@/lib/motion'
-import { Shimmer } from '@/components/ui/shimmer'
-import type { User as SupabaseUser } from '@supabase/supabase-js'
+import { isActivePath, profileHref } from '@/lib/sidebar'
 import type { Profile } from '@/lib/types'
-import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 
 interface SidebarNavProps {
-    user: SupabaseUser
-    profile: Profile | null
+  profile: Profile | null
+  unreadCount: number
+  collapsed: boolean
+  onToggle: () => void
+  onSignOut: () => void
 }
 
-interface NavItem {
-    label: string
-    href: string
-    icon: React.ReactNode
-}
+/** 幅は AppShell が決める。lg 未満では常にアイコンのみ。 */
+export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOut }: SidebarNavProps) {
+  const pathname = usePathname()
+  const displayName = profile?.display_name || profile?.username || 'User'
+  // 開いているとき（lg 以上）だけ出す要素
+  const label = cn('hidden', !collapsed && 'lg:block')
+  const rowAlign = cn('justify-center', !collapsed && 'lg:justify-start')
 
-export function SidebarNav({ user, profile }: SidebarNavProps) {
-    const pathname = usePathname()
-    const router = useRouter()
-    const [unreadCount, setUnreadCount] = useState(0)
-    const [isCollapsed, setIsCollapsed] = useState(false)
+  const navItems = [
+    { label: 'ホーム', href: '/dashboard', icon: Home },
+    { label: '通知', href: '/notifications', icon: Bell, badge: unreadCount },
+    { label: '検索', href: '/search', icon: Search },
+    { label: 'ウォレット', href: '/wallet', icon: Wallet },
+    { label: 'シナリオDB', href: '/scenarios', icon: BookOpen },
+    { label: 'ソーシャル', href: '/social', icon: Users },
+    { label: 'プロフィール', href: profileHref(profile?.username), icon: User },
+  ]
 
-    // Load saved collapse state
-    useEffect(() => {
-        const saved = localStorage.getItem('sidebar-collapsed')
-        if (saved !== null) {
-            setIsCollapsed(saved === 'true')
-        }
-    }, [])
-
-    useEffect(() => {
-        localStorage.setItem('sidebar-collapsed', String(isCollapsed))
-        document.documentElement.style.setProperty('--sidebar-w', isCollapsed ? '68px' : '260px')
-    }, [isCollapsed])
-
-    useEffect(() => {
-        async function fetchUnreadCount() {
-            const supabase = createClient()
-            const { count } = await supabase
-                .from('notifications')
-                .select('*', { count: 'exact', head: true })
-                .eq('user_id', user.id)
-                .eq('is_read', false)
-
-            setUnreadCount(count || 0)
-        }
-
-        fetchUnreadCount()
-
-        const supabase = createClient()
-        const channel = supabase
-            .channel('notifications')
-            .on(
-                'postgres_changes',
-                {
-                    event: '*',
-                    schema: 'public',
-                    table: 'notifications',
-                    filter: `user_id=eq.${user.id}`
-                },
-                () => {
-                    fetchUnreadCount()
-                }
-            )
-            .subscribe()
-
-        return () => {
-            supabase.removeChannel(channel)
-        }
-    }, [user.id])
-
-    async function handleSignOut() {
-        const supabase = createClient()
-        await supabase.auth.signOut()
-        toast.success('ログアウトしました')
-        router.push('/')
-        router.refresh()
-    }
-
-    const displayName = profile?.display_name || profile?.username || 'User'
-    const initials = displayName.slice(0, 2).toUpperCase()
-
-    const navItems: NavItem[] = [
-        {
-            label: 'ホーム',
-            href: '/dashboard',
-            icon: <Home className="w-6 h-6 shrink-0" />,
-        },
-        {
-            label: '通知',
-            href: '/notifications',
-            icon: <Bell className="w-6 h-6 shrink-0" />,
-        },
-        {
-            label: '検索',
-            href: '/search',
-            icon: <Search className="w-6 h-6 shrink-0" />,
-        },
-        {
-            label: 'ウォレット',
-            href: '/wallet',
-            icon: <Wallet className="w-6 h-6 shrink-0" />,
-        },
-        {
-            label: 'シナリオDB',
-            href: '/scenarios',
-            icon: (
-                <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                    <path d="M8 7h8M8 11h6M8 15h4" />
-                </svg>
-            ),
-        },
-        {
-            label: 'ソーシャル',
-            href: '/social',
-            icon: <Users className="w-6 h-6 shrink-0" />,
-        },
-        {
-            label: 'プロフィール',
-            href: `/user/${profile?.username}`,
-            icon: <User className="w-6 h-6 shrink-0" />,
-        },
-    ]
-
-    return (
-        <>
-            {/* Backdrop — only when sidebar is expanded */}
-            {!isCollapsed && (
-                <div
-                    className="fixed inset-0 bg-black/20 z-30 hidden sm:block"
-                    onClick={() => setIsCollapsed(true)}
-                />
-            )}
-        <nav
-            className={cn(
-                'flex flex-col h-full py-2 transition-all duration-300 ease-out overflow-hidden relative z-40',
-                isCollapsed ? 'w-[68px] px-2' : 'w-[260px] px-3'
-            )}
+  return (
+    <nav aria-label="メインメニュー" className="flex h-full flex-col overflow-hidden px-2.5 py-3">
+      {/* Logo + toggle */}
+      <div className={cn('mb-3 flex shrink-0 flex-col items-center gap-2', !collapsed && 'lg:flex-row lg:justify-between lg:pl-1.5')}>
+        <Link href="/dashboard" aria-label="ホームへ" className="flex items-center gap-2.5">
+          <Image src="/logo.png" alt="" width={32} height={32} className="shrink-0 rounded-lg" />
+          <span className={cn('text-lg font-bold whitespace-nowrap', label)}>R&apos;lyeh</span>
+        </Link>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'サイドバーを開く' : 'サイドバーを閉じる'}
+          title={collapsed ? '開く' : '閉じる'}
+          className="hidden h-9 w-9 shrink-0 text-muted-foreground lg:inline-flex"
         >
-            {/* Logo + Collapse Button */}
-            <div className={cn(
-                'flex items-center mb-2 p-2',
-                isCollapsed ? 'justify-center' : 'justify-between'
-            )}>
-                {/* Logo - Not a button */}
-                <div className="flex items-center gap-3">
-                    <Image
-                        src="/logo.png"
-                        alt="R'lyeh Wallet"
-                        width={32}
-                        height={32}
-                        className="rounded-lg shrink-0"
-                    />
-                    <span
-                        className={cn(
-                            'font-bold text-xl whitespace-nowrap transition-all duration-300',
-                            isCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
-                        )}
-                    >
-                        R'lyeh
+          {collapsed ? <PanelLeft className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+        </Button>
+      </div>
+
+      {/* Nav items — 画面が低いときはここだけスクロールする */}
+      <LayoutGroup id="sidebar-nav">
+        <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden [scrollbar-width:none]">
+          {navItems.map(({ label: text, href, icon: Icon, badge }) => {
+            const active = isActivePath(pathname, href)
+            return (
+              <Link
+                key={text}
+                href={href}
+                title={text}
+                aria-label={badge ? `${text}（未読${badge}件）` : text}
+                aria-current={active ? 'page' : undefined}
+                onClick={active && href === '/dashboard' ? () => window.scrollTo({ top: 0, behavior: 'smooth' }) : undefined}
+                className={cn(
+                  'relative isolate flex h-11 items-center gap-3.5 rounded-full px-3 transition-colors hover:bg-accent/60',
+                  rowAlign,
+                  active && 'font-bold',
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="sidebar-active-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-accent ring-1 ring-inset ring-primary/15"
+                    transition={springSoft}
+                  />
+                )}
+                <span className="relative shrink-0">
+                  <Icon className="h-[22px] w-[22px]" />
+                  {!!badge && (
+                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                      {badge > 9 ? '9+' : badge}
                     </span>
-                </div>
+                  )}
+                </span>
+                <span className={cn('whitespace-nowrap text-base', label)}>{text}</span>
+              </Link>
+            )
+          })}
+        </div>
+      </LayoutGroup>
 
-                {/* Collapse Button - Next to logo */}
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setIsCollapsed(!isCollapsed)}
-                    className={cn(
-                        'h-8 w-8 rounded-lg shrink-0 transition-all duration-300',
-                        isCollapsed && 'absolute -right-3 top-4 bg-background border shadow-sm'
-                    )}
-                    title={isCollapsed ? '展開' : '折りたたむ'}
-                >
-                    {isCollapsed ? (
-                        <PanelLeft className="w-4 h-4" />
-                    ) : (
-                        <PanelLeftClose className="w-4 h-4" />
-                    )}
-                </Button>
-            </div>
+      {/* New post */}
+      <div className="flex shrink-0 justify-center py-3">
+        <Button
+          asChild
+          className={cn('h-11 w-11 rounded-full p-0 font-bold', !collapsed && 'lg:w-full')}
+        >
+          <Link href="/reports/new" title="投稿" aria-label="記録を投稿">
+            <PenSquare className="h-5 w-5 shrink-0" />
+            <span className={label}>投稿</span>
+          </Link>
+        </Button>
+      </div>
 
-            {/* Nav Items */}
-            <LayoutGroup id="sidebar-nav">
-                <div className="flex-1 space-y-0.5">
-                    {navItems.map((item) => {
-                        const isActive = item.href === '/dashboard'
-                            ? pathname === '/dashboard'
-                            : pathname.startsWith(item.href)
-
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={isActive && item.href === '/dashboard' ? () => window.scrollTo({ top: 0, behavior: 'smooth' }) : undefined}
-                                className={cn(
-                                    'flex items-center gap-4 px-3 py-3 rounded-full',
-                                    'group relative isolate',
-                                    'hover:bg-accent/60 transition-colors duration-200',
-                                    isActive && 'font-bold',
-                                    isCollapsed && 'justify-center px-3'
-                                )}
-                                title={isCollapsed ? item.label : undefined}
-                            >
-                                {isActive && (
-                                    <motion.span
-                                        layoutId="sidebar-active-pill"
-                                        className="absolute inset-0 -z-10 rounded-full bg-accent shadow-depth-1 ring-1 ring-primary/15"
-                                        transition={springSoft}
-                                    />
-                                )}
-                                <motion.div
-                                    className="relative"
-                                    whileTap={{ scale: 0.88 }}
-                                    transition={{ type: 'spring', stiffness: 600, damping: 24 }}
-                                >
-                                    {item.icon}
-                                    <AnimatePresence>
-                                        {item.label === '通知' && unreadCount > 0 && (
-                                            <motion.span
-                                                key={unreadCount}
-                                                initial={{ scale: 0, opacity: 0 }}
-                                                animate={{ scale: 1, opacity: 1 }}
-                                                exit={{ scale: 0, opacity: 0 }}
-                                                transition={{ type: 'spring', stiffness: 600, damping: 20 }}
-                                                className="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full flex items-center justify-center"
-                                            >
-                                                {unreadCount > 9 ? '9+' : unreadCount}
-                                            </motion.span>
-                                        )}
-                                    </AnimatePresence>
-                                </motion.div>
-                                <span
-                                    className={cn(
-                                        'text-xl whitespace-nowrap transition-all duration-300',
-                                        isCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
-                                    )}
-                                >
-                                    {item.label}
-                                </span>
-                            </Link>
-                        )
-                    })}
-                </div>
-            </LayoutGroup>
-
-            {/* New Post Button */}
-            <Link href="/reports/new" className="my-4">
-                <motion.div
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 26 }}
-                >
-                    <Button
-                        className={cn(
-                            'relative h-12 rounded-full font-bold shadow-lg overflow-hidden transition-[background,box-shadow] duration-300',
-                            'hover:shadow-primary/30',
-                            isCollapsed ? 'w-12 p-0' : 'w-full text-lg'
-                        )}
-                        size="lg"
-                        title={isCollapsed ? '投稿' : undefined}
-                    >
-                        <Shimmer color="rgba(255,255,255,0.45)" duration="3.8s" />
-                        <PenSquare className="relative w-5 h-5 shrink-0" />
-                        <span
-                            className={cn(
-                                'relative ml-2 whitespace-nowrap transition-all duration-300',
-                                isCollapsed ? 'w-0 opacity-0 overflow-hidden ml-0' : 'w-auto opacity-100'
-                            )}
-                        >
-                            投稿
-                        </span>
-                    </Button>
-                </motion.div>
+      {/* User menu */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="アカウントメニュー"
+            className={cn('flex w-full shrink-0 items-center gap-2.5 rounded-full p-1 transition-colors hover:bg-accent', rowAlign)}
+          >
+            <Avatar className="h-10 w-10 shrink-0">
+              <AvatarImage src={profile?.avatar_url || undefined} alt="" />
+              <AvatarFallback className="bg-muted text-muted-foreground">
+                {displayName.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span className={cn('min-w-0 flex-1 text-left text-sm', label)}>
+              <span className="block truncate font-bold">{displayName}</span>
+              {profile?.username && (
+                <span className="block truncate text-muted-foreground">@{profile.username}</span>
+              )}
+            </span>
+            <MoreHorizontal className={cn('mr-2 h-5 w-5 shrink-0 text-muted-foreground', label)} />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" side="top" className="mb-2 w-56">
+          {(!profile?.tier || profile.tier === 'free') && (
+            <DropdownMenuItem asChild>
+              <Link href="/pricing" className="cursor-pointer">
+                <Crown className="mr-2 h-4 w-4" />
+                ウォレットを購入
+              </Link>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem asChild>
+            <Link href="/settings" className="cursor-pointer">
+              <Settings className="mr-2 h-4 w-4" />
+              設定
             </Link>
-
-            {/* User Menu */}
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <button
-                        className={cn(
-                            'flex items-center gap-3 p-3 rounded-full hover:bg-accent transition-colors w-full',
-                            isCollapsed && 'justify-center p-2'
-                        )}
-                    >
-                        <Avatar className="w-10 h-10 shrink-0">
-                            <AvatarImage src={profile?.avatar_url || undefined} alt={displayName} />
-                            <AvatarFallback className="bg-muted text-muted-foreground">
-                                {initials}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div
-                            className={cn(
-                                'flex flex-1 flex-col items-start min-w-0 whitespace-nowrap transition-all duration-300',
-                                isCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-auto opacity-100'
-                            )}
-                        >
-                            <span className="font-bold text-sm truncate max-w-full">{displayName}</span>
-                            <span className="text-sm text-muted-foreground truncate max-w-full">@{profile?.username}</span>
-                        </div>
-                        <MoreHorizontal
-                            className={cn(
-                                'w-5 h-5 text-muted-foreground shrink-0 transition-all duration-300',
-                                isCollapsed ? 'w-0 opacity-0 overflow-hidden' : 'w-5 opacity-100'
-                            )}
-                        />
-                    </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" className="w-56 mb-2">
-                    {(!profile?.tier || profile.tier === 'free') && (
-                        <DropdownMenuItem asChild>
-                            <Link href="/pricing" className="cursor-pointer">
-                                <Crown className="w-4 h-4 mr-2" />
-                                ウォレットを購入
-                            </Link>
-                        </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem asChild>
-                        <Link href="/settings" className="cursor-pointer">
-                            <Settings className="w-4 h-4 mr-2" />
-                            設定
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
-                        <LogOut className="w-4 h-4 mr-2" />
-                        ログアウト
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </nav>
-        </>
-    )
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onSignOut} className="cursor-pointer text-destructive">
+            <LogOut className="mr-2 h-4 w-4" />
+            ログアウト
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  )
 }

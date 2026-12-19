@@ -119,17 +119,9 @@ export function FeedCard({ report, source }: FeedCardProps) {
   const gradient = gradientForId(report.id)
 
   return (
-    <div className="group border-b border-border/50">
-      {/* Recommended badge */}
-      {source === 'recommended' && (
-        <div className="flex items-center gap-1.5 px-4 pt-2.5 pb-1">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span className="text-xs font-medium text-muted-foreground">おすすめ</span>
-        </div>
-      )}
-
-      <Link href={`/reports/${report.id}`} className="block">
-        <article className="hover:bg-accent/30 transition-colors">
+    <div className="group h-full overflow-hidden rounded-2xl border border-border/50 bg-card">
+      <Link href={`/reports/${report.id}`} className="block h-full">
+        <article className="flex h-full flex-col hover:bg-accent/30 transition-colors">
           {/* ── Author row ── */}
           {profile && (
             <div className="flex items-center gap-2.5 px-4 pt-3 pb-2">
@@ -170,22 +162,28 @@ export function FeedCard({ report, source }: FeedCardProps) {
             </div>
           )}
 
-          {/* ── Cover image (full-width, natural aspect ratio) ── */}
-          <div className="relative w-full overflow-hidden bg-muted/20">
+          {/* ── Cover image (16:9 に統一し、カードの高さを揃える) ── */}
+          <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-muted/20">
+            {source === 'recommended' && (
+              <div className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-background/85 px-2 py-1 text-[11px] font-medium">
+                <Sparkles className="h-3 w-3 text-amber-500" />
+                おすすめ
+              </div>
+            )}
             {report.cover_image_url ? (
               <Image
                 src={report.cover_image_url}
                 alt={report.scenario_name}
                 width={800}
                 height={600}
-                className="w-full h-auto object-cover"
+                className="h-full w-full object-cover"
                 sizes="(max-width: 640px) 100vw, 600px"
                 unoptimized
               />
             ) : (
               /* Gradient placeholder with scenario name */
               <div className={cn(
-                'w-full aspect-[16/9] bg-gradient-to-br flex flex-col items-center justify-center gap-3 px-6',
+                'h-full w-full bg-gradient-to-br flex flex-col items-center justify-center gap-3 px-6',
                 gradient,
               )}>
                 <p className="text-white/90 text-lg font-bold text-center leading-snug drop-shadow-lg line-clamp-3">
@@ -265,7 +263,6 @@ export function FeedCard({ report, source }: FeedCardProps) {
 
                   return (
                     <span key={p.id || idx} className="inline-flex items-center">
-                      {idx > 0 && <span className="text-muted-foreground/40 mr-1">,</span>}
                       {isTagged ? (
                         <button
                           type="button"
@@ -321,7 +318,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
           </div>
 
           {/* ── Actions ── */}
-          <div className="flex items-center gap-0 px-3 pb-2 -mt-0.5">
+          <div className="mt-auto flex items-center gap-0 px-3 pb-2 pt-1">
             <Button
               variant="ghost"
               size="sm"
