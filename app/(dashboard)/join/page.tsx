@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { InvestigatorSelect, type InvestigatorValue } from '@/components/investigator-select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,10 +22,15 @@ export default function JoinSessionPage() {
   const [foundReport, setFoundReport] = useState<SharedReport | null>(null)
   
   // Join form state
-  const [characterName, setCharacterName] = useState('')
+  const [userId, setUserId] = useState<string | null>(null)
+  const [character, setCharacter] = useState<InvestigatorValue>({ investigator_id: null, character_name: '' })
   const [handout, setHandout] = useState('')
   const [role, setRole] = useState<'KP' | 'PL'>('PL')
   const [result, setResult] = useState<'survive' | 'lost' | 'other' | ''>('')
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null))
+  }, [])
 
   // 他の画面で入力したコードを ?code= で引き継ぐ
   useEffect(() => {
@@ -83,7 +89,8 @@ export default function JoinSessionPage() {
       const { error } = await supabase.rpc('join_report_by_share_code', {
         code: shareCode,
         p_role: role,
-        p_character_name: characterName,
+        p_character_name: character.character_name,
+        p_investigator_id: character.investigator_id,
         p_handout: handout,
         p_result: result,
       })
@@ -212,11 +219,11 @@ export default function JoinSessionPage() {
                 <>
                   <div className="space-y-2">
                     <Label htmlFor="characterName">PC名</Label>
-                    <Input
+                    <InvestigatorSelect
                       id="characterName"
-                      value={characterName}
-                      onChange={(e) => setCharacterName(e.target.value)}
-                      placeholder="探索者名"
+                      userId={userId}
+                      value={character}
+                      onChange={setCharacter}
                       disabled={joining}
                     />
                   </div>

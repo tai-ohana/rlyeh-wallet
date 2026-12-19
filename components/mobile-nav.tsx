@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, BookOpen, Crown, Home, LogOut, Menu, Plus, Search, Settings, User, Users, Wallet } from 'lucide-react'
+import { Bell, BookOpen, Contact, Crown, Home, LogOut, Menu, Plus, Search, Settings, User, Users, Wallet } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { isActivePath, profileHref } from '@/lib/sidebar'
 import type { Profile } from '@/lib/types'
@@ -23,6 +23,7 @@ export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
 
   const menuItems = [
     { label: '通知', href: '/notifications', icon: Bell, badge: unreadCount },
+    { label: '探索者', href: '/investigators', icon: Contact },
     { label: 'シナリオDB', href: '/scenarios', icon: BookOpen },
     { label: 'ソーシャル', href: '/social', icon: Users },
     { label: 'プロフィール', href: profileHref(profile?.username), icon: User },

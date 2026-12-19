@@ -166,11 +166,16 @@ CREATE POLICY play_reports_select_visible ON public.play_reports
 CREATE TABLE IF NOT EXISTS public.play_report_private_notes (
   play_report_id UUID NOT NULL REFERENCES public.play_reports(id)
     ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
-  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL,
   content TEXT NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (play_report_id, user_id)
 );
+
+-- user_id には外部キーを付けない。付けると play_reports と profiles の関係が2通りになり、
+-- API が記録の作成者を読み込めなくなる。記録が消えればノートも消えるので、なくても残らない。
+ALTER TABLE public.play_report_private_notes
+  DROP CONSTRAINT IF EXISTS play_report_private_notes_user_id_fkey;
 
 ALTER TABLE public.play_report_private_notes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS private_notes_own ON public.play_report_private_notes;

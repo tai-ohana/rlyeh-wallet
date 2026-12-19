@@ -12,7 +12,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { toast } from 'sonner'
 import { BookOpen, Users, Trophy, Clock, Percent, UserCheck, UserPlus, Loader2, Download, ImageDown } from 'lucide-react'
-import type { Profile, PlayReport, ScenarioPreference } from '@/lib/types'
+import { InvestigatorCard } from '@/components/investigator-card'
+import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
+import type { Investigator, Profile, PlayReport, ScenarioPreference } from '@/lib/types'
 import { TierBadge } from '@/components/tier-badge'
 import StatCard from '@/components/stat-card'
 import { TrpgPreferenceDisplay } from '@/components/trpg-preference-display'
@@ -169,7 +171,8 @@ export function UserProfilePageClient() {
     totalHours: 0,
     survivalRate: 0,
   })
-  const [statsTab, setStatsTab] = useState<'wallet' | 'stats' | 'profile'>('wallet')
+  const [statsTab, setStatsTab] = useState<'wallet' | 'investigators' | 'stats' | 'profile'>('wallet')
+  const [investigators, setInvestigators] = useState<Investigator[]>([])
   const [favoriteReports, setFavoriteReports] = useState<PlayReport[]>([])
   const [wantToPlayScenarios, setWantToPlayScenarios] = useState<ScenarioPreference[]>([])
   const [exportOpen, setExportOpen] = useState(false)
@@ -450,6 +453,14 @@ export function UserProfilePageClient() {
           )
         }
       }
+
+      const { data: investigatorsData } = await supabase
+        .from('investigators')
+        .select(INVESTIGATOR_WITH_SESSIONS)
+        .eq('user_id', profileData.id)
+        .order('display_order', { ascending: true })
+        .order('created_at', { ascending: false })
+      setInvestigators((investigatorsData ?? []) as unknown as Investigator[])
 
       // Fetch want_to_play scenario preferences
       const { data: scenarioPrefs } = await supabase
@@ -737,6 +748,16 @@ export function UserProfilePageClient() {
           </button>
           <button
             type="button"
+            onClick={() => setStatsTab('investigators')}
+            className={`px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'investigators'
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+              }`}
+          >
+            探索者{investigators.length > 0 && ` ${investigators.length}`}
+          </button>
+          <button
+            type="button"
             onClick={() => setStatsTab('stats')}
             className={`px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'stats'
               ? 'bg-primary text-primary-foreground'
@@ -759,6 +780,10 @@ export function UserProfilePageClient() {
 
         {statsTab === 'wallet' && (
           <WalletTab reports={reports} isOwnProfile={isOwnProfile} />
+        )}
+
+        {statsTab === 'investigators' && (
+          <InvestigatorsTab investigators={investigators} isOwnProfile={isOwnProfile} />
         )}
 
         {statsTab === 'stats' && (
@@ -854,6 +879,35 @@ export function UserProfilePageClient() {
           </div>
         </DialogContent>
       </Dialog>
+    </div>
+  )
+}
+
+// ─── 探索者タブ ──────────────────────────────────────────────
+function InvestigatorsTab({ investigators, isOwnProfile }: { investigators: Investigator[]; isOwnProfile: boolean }) {
+  return (
+    <div className="space-y-4">
+      {isOwnProfile && (
+        <div className="flex justify-end gap-2">
+          <Button asChild variant="outline" size="sm" className="bg-transparent">
+            <Link href="/investigators">探索者を管理</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/investigators/new">探索者を追加</Link>
+          </Button>
+        </div>
+      )}
+      {investigators.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border/50 glass px-6 py-12 text-center">
+          <p className="text-sm text-muted-foreground">まだ探索者が登録されていません</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {investigators.map(investigator => (
+            <InvestigatorCard key={investigator.id} investigator={investigator} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

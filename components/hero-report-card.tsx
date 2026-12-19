@@ -1,9 +1,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
+import { BookOpen, Contact, Sparkles } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import type { HeroSource } from '@/lib/latest-report'
-import type { PlayReport } from '@/lib/types'
+import type { PlayReport, PlayReportParticipant } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const EYEBROWS: Record<HeroSource, string> = {
@@ -24,9 +24,11 @@ function formatDate(value?: string | null) {
   return value ? new Date(value).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : null
 }
 
+const MAX_INVESTIGATORS = 3
+
 /**
- * ホーム先頭の「最新の通過」。画像の横に、投稿者とセッションのステータスを並べる。
- * 表示幅が狭いときだけ縦に積む。
+ * ホーム先頭の「最新の通過」。ほかの一覧と同じ大きさのカード・セッションの情報・探索者を横に並べる。
+ * 幅が足りないときは探索者を下に回す。
  */
 export function HeroReportCard({ report, source }: { report: PlayReport; source: HeroSource }) {
   const { profile } = report
@@ -34,11 +36,9 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
   const participants = report.participants ?? []
   const keepers = participants.filter((p) => p.role === 'KP')
   const players = participants.filter((p) => p.role === 'PL')
-  const participantName = (p: (typeof participants)[number]) =>
-    p.profile?.display_name || p.username.replace(/^@/, '')
 
   const status = [
-    { label: '結果', value: report.end_type ? END_TYPE_LABELS[report.end_type] : report.result && RESULT_LABELS[report.result] },
+    { label: '結果', value: report.end_type ? END_TYPE_LABELS[report.end_type] ?? report.end_type : report.result && RESULT_LABELS[report.result] },
     { label: 'プレイ日', value: formatDate(report.play_date_start) },
     { label: '時間', value: report.play_duration ? `${report.play_duration}時間` : null },
     { label: 'KP', value: keepers.map(participantName).join('、') },
@@ -52,54 +52,48 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
         {EYEBROWS[source]}
       </h2>
 
-      <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card transition-colors hover:border-primary/30 @lg:flex-row">
-        {/* カード全体を記録へのリンクにする */}
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 @2xl:grid-cols-[200px_minmax(0,1fr)_210px] @2xl:gap-5">
         <Link
           href={`/reports/${report.id}`}
-          aria-label={`${report.scenario_name}の記録を見る`}
-          className="absolute inset-0 z-10 rounded-2xl"
-        />
+          className="self-start overflow-hidden rounded-2xl border border-border/50 bg-card shadow-depth-1 transition-colors hover:border-primary/30"
+        >
+          <div className="relative aspect-square bg-muted">
+            {report.cover_image_url ? (
+              <Image
+                src={report.cover_image_url}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 640px) 40vw, 200px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-600 to-zinc-900">
+                <BookOpen className="h-8 w-8 text-white/40" />
+              </div>
+            )}
+          </div>
+          <div className="p-3">
+            <h3 className="line-clamp-2 text-sm font-bold leading-snug">{report.scenario_name}</h3>
+            {report.scenario_author && (
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">{report.scenario_author}</p>
+            )}
+          </div>
+        </Link>
 
-        <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-muted @lg:aspect-auto @lg:min-h-[220px] @lg:w-[44%] @lg:max-w-[380px]">
-          {report.cover_image_url ? (
-            <Image
-              src={report.cover_image_url}
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 640px) 100vw, 380px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-600 to-zinc-900 px-5">
-              <span className="line-clamp-3 text-center text-lg font-bold text-white/90">{report.scenario_name}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+        <div className="flex min-w-0 flex-col gap-3 py-1">
           {profile && (
             <Link
               href={`/user/${profile.username}`}
-              className="relative z-20 flex min-w-0 max-w-full items-center gap-2 self-start text-sm hover:underline"
+              className="flex min-w-0 max-w-full items-center gap-2 self-start text-sm hover:underline"
             >
               <Avatar className="h-7 w-7">
                 <AvatarImage src={profile.avatar_url || undefined} alt="" />
                 <AvatarFallback className="text-xs">{name?.charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
               <span className="truncate font-semibold">{name}</span>
-              <span className="truncate text-xs text-muted-foreground">@{profile.username}</span>
             </Link>
           )}
-
-          <div>
-            <h3 className="line-clamp-2 text-lg font-bold leading-snug">{report.scenario_name}</h3>
-            {report.scenario_author && (
-              <p className="truncate text-xs text-muted-foreground">
-                {report.scenario_author}
-              </p>
-            )}
-          </div>
 
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {status.map(({ label, value, wide }) => (
@@ -111,13 +105,79 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
           </dl>
 
           {report.impression && (
-            <p className="line-clamp-2 border-t border-border/40 pt-2.5 text-sm leading-relaxed text-muted-foreground">
+            <p className="line-clamp-3 border-t border-border/40 pt-2.5 text-sm leading-relaxed text-muted-foreground">
               {report.impression}
             </p>
           )}
         </div>
-      </article>
+
+        <HeroInvestigators
+          players={players}
+          editHref={source === 'self' ? `/reports/${report.id}/edit` : undefined}
+        />
+      </div>
     </section>
+  )
+}
+
+function participantName(participant: PlayReportParticipant) {
+  return participant.profile?.display_name || participant.username.replace(/^@/, '')
+}
+
+/** このセッションの探索者。登録済みなら探索者のページへ移動できる。 */
+function HeroInvestigators({ players, editHref }: { players: PlayReportParticipant[]; editHref?: string }) {
+  const characters = players.filter((p) => p.character_name)
+  const hiddenCount = characters.length - MAX_INVESTIGATORS
+
+  return (
+    <div className="col-span-2 min-w-0 rounded-2xl border border-border/50 bg-card/50 p-3 @2xl:col-span-1">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <Contact className="h-3.5 w-3.5" />
+        探索者
+      </h3>
+      {characters.length === 0 ? (
+        <div className="space-y-2 py-4 text-center text-xs text-muted-foreground">
+          <p>探索者はまだ登録されていません</p>
+          {editHref && (
+            <Link href={editHref} className="inline-block font-medium text-foreground underline underline-offset-4">
+              探索者を追加する
+            </Link>
+          )}
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-1 @md:grid-cols-2 @2xl:grid-cols-1">
+          {characters.slice(0, MAX_INVESTIGATORS).map((p) => {
+            const content = (
+              <>
+                <Avatar className="h-11 w-9 shrink-0 rounded-lg">
+                  <AvatarImage src={p.investigator?.avatar_url || undefined} alt="" className="rounded-lg object-cover" />
+                  <AvatarFallback className="rounded-lg text-sm">{p.character_name!.slice(0, 1)}</AvatarFallback>
+                </Avatar>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{p.character_name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{participantName(p)}</span>
+                </span>
+              </>
+            )
+            return (
+              <li key={p.id} className="min-w-0">
+                {p.investigator ? (
+                  <Link
+                    href={`/investigators/${p.investigator.id}`}
+                    className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-accent/50"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-2.5 p-1.5">{content}</div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {hiddenCount > 0 && <p className="mt-1 px-1.5 text-xs text-muted-foreground">ほか{hiddenCount}人</p>}
+    </div>
   )
 }
 

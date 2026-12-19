@@ -4,19 +4,18 @@ import type { Investigator, InvestigatorStatus } from '@/lib/types'
 
 interface InvestigatorCardProps {
   investigator: Investigator
-  sessionCount?: number
   href?: string
 }
 
 const STATUS_CONFIG: Record<InvestigatorStatus, { label: string; dot: string; pill: string }> = {
-  active:  { label: '生存', dot: 'bg-emerald-400', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
-  lost:    { label: 'ロスト', dot: 'bg-red-400',   pill: 'bg-red-500/20 text-red-300 border-red-500/30' },
-  retired: { label: '引退', dot: 'bg-zinc-400',    pill: 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30' },
+  active:  { label: '生存', dot: 'bg-emerald-400', pill: 'bg-black/65 text-emerald-300 border-emerald-400/40' },
+  lost:    { label: 'ロスト', dot: 'bg-red-400',   pill: 'bg-black/65 text-red-300 border-red-400/40' },
+  retired: { label: '引退', dot: 'bg-zinc-400',    pill: 'bg-black/65 text-zinc-300 border-zinc-400/40' },
 }
 
-export function InvestigatorCard({ investigator, sessionCount, href }: InvestigatorCardProps) {
+export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) {
   const status = STATUS_CONFIG[investigator.status]
-  const count = sessionCount ?? investigator.session_count ?? 0
+  const count = investigator.sessions?.length ?? 0
   const dest = href ?? `/investigators/${investigator.id}`
 
   return (

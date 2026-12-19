@@ -93,6 +93,7 @@ NEXT_PUBLIC_APP_URL=
 - **notifications** - User notifications
 - **report_folders** - Custom folders
 - **report_tags** - Report tags
+- **investigators** - 探索者（PC）。記録との紐付けは `play_report_participants.investigator_id`（`investigator_sessions` は未使用）
 
 Schema files: `scripts/001_create_schema.sql`, `scripts/002_create_folders.sql`, `scripts/003_create_report_tags.sql`
 

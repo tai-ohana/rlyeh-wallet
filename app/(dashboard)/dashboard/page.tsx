@@ -62,7 +62,7 @@ export default async function DashboardPage() {
     .select(`
       *,
       profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
-      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
       likes:likes(id)
     `)
     .eq('user_id', user.id)
@@ -507,7 +507,7 @@ export default async function DashboardPage() {
     .select(`
       *,
       profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
-      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
       likes:likes(id)
     `)
     .eq('privacy_setting', 'public')
@@ -553,7 +553,7 @@ export default async function DashboardPage() {
       .select(`
         *,
         profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
-        participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+        participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
         likes:likes(id)
       `)
       .in('user_id', friendIds)
@@ -586,7 +586,7 @@ export default async function DashboardPage() {
         .select(`
           *,
           profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url, tier),
-          participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+          participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
           likes:likes(id)
         `)
         .in('user_id', streamerIds)
