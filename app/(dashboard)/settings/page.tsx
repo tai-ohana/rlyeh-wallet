@@ -33,9 +33,6 @@ import {
   Tag,
   Folder,
   Download,
-  Link2,
-  ImageIcon,
-  MessageSquare
 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { Profile, NotificationSettings, ScenarioPreference, PlayReport } from '@/lib/types'
@@ -48,8 +45,8 @@ import { ScenarioPreferenceManager } from '@/components/scenario-preference-mana
 import { XShareButton } from '@/components/x-share-button'
 import { TagToggleGroup } from '@/components/tag-toggle-group'
 import { FavoriteScenarioPicker } from '@/components/favorite-scenario-picker'
-import { CustomThemeEditor } from '@/components/custom-theme-editor'
-import { MentionApprovalList } from '@/components/mention-approval'
+import { StreamerSettings } from '@/components/streamer-settings'
+import { isActiveStreamer } from '@/lib/streamer-page'
 import { ROLE_PREFERENCE_OPTIONS, SCENARIO_TENDENCY_TAGS, PLAY_STYLE_OPTIONS } from '@/lib/trpg-preferences'
 import { Heart, EyeOff } from 'lucide-react'
 
@@ -85,14 +82,6 @@ export default function SettingsPage() {
   const [likeNotification, setLikeNotification] = useState(true)
   const [emailWeeklySummary, setEmailWeeklySummary] = useState(false)
 
-  // Streamer settings state
-  const [customUrlSlug, setCustomUrlSlug] = useState('')
-  const [headerImageUrl, setHeaderImageUrl] = useState<string | null>(null)
-  const [miniCharacterUrl, setMiniCharacterUrl] = useState<string | null>(null)
-  const [acceptViewerComments, setAcceptViewerComments] = useState(false)
-  const [acceptFusetter, setAcceptFusetter] = useState(false)
-  const [requireMentionApproval, setRequireMentionApproval] = useState(false)
-
   // Pro settings state
   const [hideStreamerAds, setHideStreamerAds] = useState(false)
   const [scenarioPreferences, setScenarioPreferences] = useState<ScenarioPreference[]>([])
@@ -104,8 +93,6 @@ export default function SettingsPage() {
   const [playStyleTags, setPlayStyleTags] = useState<string[]>([])
   const [playStyleOther, setPlayStyleOther] = useState('')
   const [userReports, setUserReports] = useState<PlayReport[]>([])
-  const [customTheme, setCustomTheme] = useState<Record<string, string> | null>(null)
-  const [mentionApprovals, setMentionApprovals] = useState<any[]>([])
 
   useEffect(() => {
     async function loadData() {
@@ -132,14 +119,6 @@ export default function SettingsPage() {
         setAvatarUrl(profileData.avatar_url || null)
         setBio(profileData.bio || '')
         setPrivacySetting(profileData.privacy_setting || 'followers')
-        // Streamer settings
-        setCustomUrlSlug(profileData.custom_url_slug || '')
-        setHeaderImageUrl(profileData.header_image_url || null)
-        setMiniCharacterUrl(profileData.mini_character_url || null)
-        setAcceptViewerComments(profileData.accept_viewer_comments || false)
-        setAcceptFusetter(profileData.accept_fusetter || false)
-        setRequireMentionApproval(profileData.require_mention_approval || false)
-        setCustomTheme(profileData.custom_theme || null)
         // TRPG preferences
         setRolePreference(profileData.role_preference || '')
         setFavoriteReportIds(profileData.favorite_report_ids || [])
@@ -179,20 +158,6 @@ export default function SettingsPage() {
 
       if (scenarioPrefs) {
         setScenarioPreferences(scenarioPrefs)
-      }
-
-      // Load mention approvals (Streamer feature)
-      if (profileData?.require_mention_approval) {
-        const { data: approvals } = await supabase
-          .from('mention_approvals')
-          .select('*, mentioned_by_user:profiles!mention_approvals_mentioned_by_user_id_fkey(id, username, display_name, avatar_url), play_report:play_reports(scenario_name)')
-          .eq('mentioned_user_id', user.id)
-          .eq('status', 'pending')
-          .order('created_at', { ascending: false })
-
-        if (approvals) {
-          setMentionApprovals(approvals)
-        }
       }
 
       // Load notification settings
@@ -342,38 +307,6 @@ export default function SettingsPage() {
     setSaving(false)
   }
 
-  async function saveStreamerSettings() {
-    if (!profile) return
-    setSaving(true)
-
-    const supabase = createClient()
-
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        custom_url_slug: customUrlSlug || null,
-        header_image_url: headerImageUrl,
-        mini_character_url: miniCharacterUrl,
-        custom_theme: customTheme,
-        accept_viewer_comments: acceptViewerComments,
-        accept_fusetter: acceptFusetter,
-        require_mention_approval: requireMentionApproval,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', profile.id)
-
-    if (error) {
-      if (error.code === '23505') {
-        toast.error('このカスタムURLは既に使用されています')
-      } else {
-        toast.error('保存に失敗しました')
-      }
-    } else {
-      toast.success('配信者設定を更新しました')
-    }
-    setSaving(false)
-  }
-
   async function handleSignOut() {
     const supabase = createClient()
     await supabase.auth.signOut()
@@ -389,6 +322,10 @@ export default function SettingsPage() {
     )
   }
 
+  const isStreamer = isActiveStreamer(profile)
+  // /settings?tab=streamer で配信者ページの設定を直接開く（読み込み後にだけ描画される）
+  const opensStreamerTab = isStreamer && new URLSearchParams(window.location.search).get('tab') === 'streamer'
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
@@ -400,7 +337,7 @@ export default function SettingsPage() {
         <p className="text-muted-foreground">プロフィールと通知の設定</p>
       </div>
 
-      <Tabs defaultValue="profile" className="space-y-6">
+      <Tabs defaultValue={opensStreamerTab ? 'streamer' : 'profile'} className="space-y-6">
         <TabsList className="bg-card/50 flex-wrap h-auto">
           <TabsTrigger value="profile" className="gap-2">
             <User className="w-4 h-4" />
@@ -418,7 +355,12 @@ export default function SettingsPage() {
             <Shield className="w-4 h-4" />
             プライバシー
           </TabsTrigger>
-          {/* Pro機能・配信者設定タブは将来の有料プラン導入時に再表示 */}
+          {isStreamer && (
+            <TabsTrigger value="streamer" className="gap-2">
+              <Video className="w-4 h-4" />
+              配信者ページ
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* Appearance Tab */}
@@ -922,204 +864,14 @@ export default function SettingsPage() {
           )}
         </TabsContent>}
 
-        {/* Streamer Features Tab — 将来の配信者プランで再導入予定 */}
-        {false && canUseFeature(profile, 'canUseCustomUrl') && (
-          <TabsContent value="streamer" className="space-y-6">
-            <Card className="bg-card/50 border-border/50">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <Link2 className="w-5 h-5" />
-                      カスタムURL
-                    </CardTitle>
-                    <CardDescription>
-                      あなた専用のプロフィールURL
-                    </CardDescription>
-                  </div>
-                  <TierBadge profile={profile} size="sm" />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label>カスタムURL</Label>
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground text-sm">rlyeh-wallet.com/u/</span>
-                    <Input
-                      value={customUrlSlug}
-                      onChange={(e) => setCustomUrlSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                      placeholder="your-name"
-                      className="max-w-xs"
-                      disabled={saving}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    英数字とハイフンのみ使用可能
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card/50 border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ImageIcon className="w-5 h-5" />
-                  プロフィールカスタマイズ
-                </CardTitle>
-                <CardDescription>
-                  ヘッダー画像とミニキャラアイコン
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-2">
-                  <Label>ヘッダー画像</Label>
-                  <ImageUpload
-                    value={headerImageUrl}
-                    onChange={setHeaderImageUrl}
-                    disabled={saving}
-                    className="w-full h-32 rounded-lg"
-                    aspectRatio="wide"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    推奨サイズ: 1500x500px
-                  </p>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-2">
-                  <Label>ミニキャラアイコン</Label>
-                  <ImageUpload
-                    value={miniCharacterUrl}
-                    onChange={setMiniCharacterUrl}
-                    disabled={saving}
-                    className="w-24 h-24 rounded-lg"
-                    aspectRatio="square"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    透過PNG推奨。プロフィールの装飾に使用されます。
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Custom Theme */}
-            {canUseFeature(profile, 'canUseCustomTheme') && (
-              <Card className="bg-card/50 border-border/50">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Palette className="w-5 h-5" />
-                    カスタムカラーテーマ
-                  </CardTitle>
-                  <CardDescription>
-                    プロフィールページの配色をカスタマイズ
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <CustomThemeEditor
-                    value={customTheme}
-                    onChange={setCustomTheme}
-                    disabled={saving}
-                  />
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Mention Approvals */}
-            {requireMentionApproval && (
-              <Card className="bg-card/50 border-border/50">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <AtSign className="w-5 h-5" />
-                    メンション承認
-                  </CardTitle>
-                  <CardDescription>
-                    承認待ちのメンションリクエスト
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <MentionApprovalList
-                    approvals={mentionApprovals}
-                    onApprovalChange={async () => {
-                      // Reload mention approvals
-                      const supabase = createClient()
-                      const { data } = await supabase
-                        .from('mention_approvals')
-                        .select('*, mentioned_by_user:profiles!mention_approvals_mentioned_by_user_id_fkey(id, username, display_name, avatar_url), play_report:play_reports(scenario_name)')
-                        .eq('mentioned_user_id', profile?.id)
-                        .eq('status', 'pending')
-                        .order('created_at', { ascending: false })
-                      setMentionApprovals(data || [])
-                    }}
-                  />
-                </CardContent>
-              </Card>
-            )}
-
-            <Card className="bg-card/50 border-border/50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5" />
-                  視聴者インタラクション
-                </CardTitle>
-                <CardDescription>
-                  視聴者からのコメントやふせったーを受け付ける
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">視聴者コメント受付</p>
-                    <p className="text-sm text-muted-foreground">
-                      セッション記録への視聴者コメントを許可
-                    </p>
-                  </div>
-                  <Switch
-                    checked={acceptViewerComments}
-                    onCheckedChange={setAcceptViewerComments}
-                    disabled={saving}
-                  />
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">ふせったー受付</p>
-                    <p className="text-sm text-muted-foreground">
-                      視聴者からのふせったー投稿を許可
-                    </p>
-                  </div>
-                  <Switch
-                    checked={acceptFusetter}
-                    onCheckedChange={setAcceptFusetter}
-                    disabled={saving}
-                  />
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">メンション承認制</p>
-                    <p className="text-sm text-muted-foreground">
-                      他のユーザーからのメンションを承認制にする
-                    </p>
-                  </div>
-                  <Switch
-                    checked={requireMentionApproval}
-                    onCheckedChange={setRequireMentionApproval}
-                    disabled={saving}
-                  />
-                </div>
-
-                <Button onClick={saveStreamerSettings} disabled={saving} className="gap-2">
-                  {saving ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Save className="w-4 h-4" />
-                  )}
-                  保存
-                </Button>
-              </CardContent>
-            </Card>
-          </TabsContent>)}
+        {isStreamer && profile && (
+          <TabsContent value="streamer">
+            <StreamerSettings
+              profile={profile}
+              onSaved={(changes) => setProfile((current) => current && { ...current, ...changes })}
+            />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   )

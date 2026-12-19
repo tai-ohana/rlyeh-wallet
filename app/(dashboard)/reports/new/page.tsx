@@ -17,6 +17,9 @@ import { MultiImageUpload } from '@/components/multi-image-upload'
 import { SuccessAnimation } from '@/components/success-animation'
 import { LinkManager, type ReportLink } from '@/components/link-manager'
 import { InvestigatorSelect } from '@/components/investigator-select'
+import { YouTubeLinksEditor } from '@/components/youtube-embed'
+import { isActiveStreamer } from '@/lib/streamer-page'
+import { hasInvalidYouTubeLink, saveYouTubeLinks, type YouTubeLinkInput } from '@/lib/youtube'
 import { UserAutocomplete } from '@/components/user-autocomplete'
 import { ScenarioAuthorSuggest } from '@/components/scenario-author-suggest'
 import {
@@ -51,6 +54,7 @@ export default function NewReportPage() {
   const [showSuccess, setShowSuccess] = useState(false)
   const [createdReportId, setCreatedReportId] = useState<string | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [youtubeLinks, setYoutubeLinks] = useState<YouTubeLinkInput[]>([])
   const [showCanRunPrompt, setShowCanRunPrompt] = useState(false)
   const [canRunAdding, setCanRunAdding] = useState(false)
 
@@ -188,6 +192,13 @@ export default function NewReportPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+
+    const canAddYouTube = isActiveStreamer(profile)
+    if (canAddYouTube && hasInvalidYouTubeLink(youtubeLinks)) {
+      toast.error('YouTube動画のURLを確認してください')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -287,6 +298,16 @@ export default function NewReportPage() {
         if (linksError) {
           console.error('Links creation error:', linksError)
           throw linksError
+        }
+      }
+
+      // 記録はもう保存できているので、動画だけ失敗しても中断しない（再送信すると記録が重複する）
+      if (canAddYouTube && youtubeLinks.length > 0) {
+        try {
+          await saveYouTubeLinks(supabase, report.id, youtubeLinks)
+        } catch (error) {
+          console.error('YouTube links creation error:', error)
+          toast.error('YouTube動画を保存できませんでした', { description: '記録の編集画面から追加し直してください' })
         }
       }
 
@@ -763,6 +784,19 @@ export default function NewReportPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* YouTube — streamers only */}
+          {isActiveStreamer(profile) && (
+            <Card className="bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle>YouTube動画</CardTitle>
+                <CardDescription>セッション動画や切り抜きを埋め込み</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <YouTubeLinksEditor values={youtubeLinks} onChange={setYoutubeLinks} disabled={loading} />
+              </CardContent>
+            </Card>
+          )}
 
           {/* Tags — wallet users only */}
           {(profile?.tier === 'pro' || profile?.tier === 'streamer') && (

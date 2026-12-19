@@ -107,6 +107,7 @@ Schema files: `scripts/001_create_schema.sql`, `scripts/002_create_folders.sql`,
 | `streamer`（配信者プラン） | 有料・価格未定・準備中 | ウォレットの全機能 + YouTube embed など |
 
 - UIの文言は、ウォレットは「取得」、配信者プランは「購入」
+- 配信者ページ（`custom_url_slug`・`header_image_url`・`mini_character_url`・`custom_theme`）は有効な `streamer` だけが設定でき、表示の判定は `lib/streamer-page.ts` の `isActiveStreamer` を使う。公開URLは `/u/[slug]`
 - `tier` や Stripe の列は利用者の権限では更新できない。`acquire_wallet()` か service role を使う
 
 Limits defined in: `lib/tier-limits.ts`

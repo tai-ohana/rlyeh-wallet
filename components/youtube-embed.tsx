@@ -2,30 +2,13 @@
 
 import { cn } from '@/lib/utils'
 import type { YouTubeLink } from '@/lib/types'
+import { parseYouTubeUrl, type YouTubeLinkInput } from '@/lib/youtube'
 import { Play, ExternalLink, X, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useState } from 'react'
-
-/**
- * Extract YouTube video ID from various URL formats
- */
-export function extractYouTubeId(url: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
-    /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-    /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-    /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-  ]
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern)
-    if (match?.[1]) return match[1]
-  }
-  return null
-}
 
 /**
  * Get YouTube thumbnail URL from video ID
@@ -56,8 +39,12 @@ export function YouTubeEmbed({ youtubeLinks, className }: YouTubeEmbedProps) {
       </h3>
       <div className="space-y-3">
         {youtubeLinks.map((link) => {
-          const videoId = extractYouTubeId(link.youtube_url)
-          if (!videoId) return null
+          const parsed = parseYouTubeUrl(link.youtube_url)
+          if (!parsed) return null
+          const { videoId, playlistId } = parsed
+          const embedPath = videoId ?? 'videoseries'
+          const listParam = playlistId ? `&list=${playlistId}` : ''
+          const thumbnail = link.thumbnail_url || (videoId && getYouTubeThumbnail(videoId))
 
           const isPlaying = playingId === link.id
 
@@ -67,7 +54,7 @@ export function YouTubeEmbed({ youtubeLinks, className }: YouTubeEmbedProps) {
                 <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
                   <iframe
                     className="absolute inset-0 w-full h-full"
-                    src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                    src={`https://www.youtube.com/embed/${embedPath}?autoplay=1${listParam}`}
                     title={link.title || 'YouTube動画'}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -75,15 +62,17 @@ export function YouTubeEmbed({ youtubeLinks, className }: YouTubeEmbedProps) {
                 </div>
               ) : (
                 <button
+                  type="button"
+                  aria-label={`${link.title || 'YouTube動画'}を再生`}
                   onClick={() => setPlayingId(link.id)}
                   className="relative w-full group cursor-pointer"
                 >
                   <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-                    <img
-                      src={link.thumbnail_url || getYouTubeThumbnail(videoId)}
-                      alt={link.title || 'YouTube動画'}
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
+                    {thumbnail ? (
+                      <img src={thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <div className="absolute inset-0 bg-zinc-800" />
+                    )}
                     <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex items-center justify-center">
                       <div className="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                         <Play className="w-7 h-7 text-white ml-1" fill="currentColor" />
@@ -103,7 +92,8 @@ export function YouTubeEmbed({ youtubeLinks, className }: YouTubeEmbedProps) {
                       <span className="bg-muted px-1.5 py-0.5 rounded">プレイリスト</span>
                     )}
                     <a
-                      href={link.youtube_url}
+                      href={parsed.url}
+                      aria-label="YouTubeで開く"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="hover:text-foreground transition-colors"
@@ -125,12 +115,6 @@ export function YouTubeEmbed({ youtubeLinks, className }: YouTubeEmbedProps) {
 // ================================
 // Edit Component (for report edit form)
 // ================================
-
-interface YouTubeLinkInput {
-  youtube_url: string
-  title: string
-  link_type: 'main' | 'clip' | 'playlist'
-}
 
 interface YouTubeLinksEditorProps {
   values: YouTubeLinkInput[]
@@ -157,21 +141,14 @@ export function YouTubeLinksEditor({
     const updated = [...values]
     updated[index] = { ...updated[index], [field]: value }
 
-    // Auto-fill thumbnail preview
-    if (field === 'youtube_url') {
-      const videoId = extractYouTubeId(value)
-      if (videoId && !updated[index].title) {
-        // Title will be fetched or entered manually
-      }
-    }
-
     onChange(updated)
   }
 
   return (
     <div className={cn('space-y-3', className)}>
       {values.map((link, index) => {
-        const videoId = extractYouTubeId(link.youtube_url)
+        const parsed = parseYouTubeUrl(link.youtube_url)
+        const isInvalid = link.youtube_url.trim() !== '' && !parsed
 
         return (
           <div key={index} className="rounded-lg border border-border/50 p-3 space-y-2">
@@ -184,8 +161,12 @@ export function YouTubeLinksEditor({
                     onChange={(e) => updateLink(index, 'youtube_url', e.target.value)}
                     placeholder="https://www.youtube.com/watch?v=..."
                     disabled={disabled}
+                    aria-invalid={isInvalid}
                     className="text-sm"
                   />
+                  {isInvalid && (
+                    <p className="mt-1 text-xs text-destructive">YouTubeの動画・配信・再生リストのURLを入力してください</p>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   <div className="flex-1">
@@ -221,6 +202,7 @@ export function YouTubeLinksEditor({
                 type="button"
                 variant="ghost"
                 size="icon"
+                aria-label="この動画を外す"
                 onClick={() => removeLink(index)}
                 disabled={disabled}
                 className="shrink-0 mt-5"
@@ -228,10 +210,10 @@ export function YouTubeLinksEditor({
                 <X className="w-4 h-4" />
               </Button>
             </div>
-            {videoId && (
+            {parsed?.videoId && (
               <div className="rounded overflow-hidden">
                 <img
-                  src={getYouTubeThumbnail(videoId)}
+                  src={getYouTubeThumbnail(parsed.videoId)}
                   alt="プレビュー"
                   className="w-full max-w-xs h-auto object-cover rounded"
                 />

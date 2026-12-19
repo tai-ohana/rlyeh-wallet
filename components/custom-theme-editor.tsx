@@ -4,16 +4,8 @@ import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { Palette, RotateCcw } from 'lucide-react'
-import { useState, useEffect } from 'react'
-
-export interface CustomTheme {
-  primaryColor: string      // Main accent color
-  backgroundColor: string   // Profile background
-  textColor: string         // Primary text color
-  cardColor: string         // Card background
-  borderColor: string       // Border color
-}
+import { RotateCcw } from 'lucide-react'
+import { type CustomTheme, contrastRatio, isHexColor } from '@/lib/custom-theme'
 
 const DEFAULT_THEME: CustomTheme = {
   primaryColor: '#6366f1',    // Indigo
@@ -25,7 +17,7 @@ const DEFAULT_THEME: CustomTheme = {
 
 const PRESET_THEMES: { name: string; theme: CustomTheme }[] = [
   {
-    name: 'ダーク（デフォルト）',
+    name: 'ダーク',
     theme: DEFAULT_THEME,
   },
   {
@@ -71,8 +63,9 @@ const PRESET_THEMES: { name: string; theme: CustomTheme }[] = [
 ]
 
 interface CustomThemeEditorProps {
-  value: Record<string, string> | null
-  onChange: (theme: Record<string, string> | null) => void
+  /** null はテーマなし（サイトの標準の配色） */
+  value: CustomTheme | null
+  onChange: (theme: CustomTheme | null) => void
   disabled?: boolean
   className?: string
 }
@@ -83,35 +76,16 @@ export function CustomThemeEditor({
   disabled = false,
   className,
 }: CustomThemeEditorProps) {
-  const [theme, setTheme] = useState<CustomTheme>(() => {
-    if (value) {
-      return {
-        primaryColor: value.primaryColor || DEFAULT_THEME.primaryColor,
-        backgroundColor: value.backgroundColor || DEFAULT_THEME.backgroundColor,
-        textColor: value.textColor || DEFAULT_THEME.textColor,
-        cardColor: value.cardColor || DEFAULT_THEME.cardColor,
-        borderColor: value.borderColor || DEFAULT_THEME.borderColor,
-      }
-    }
-    return DEFAULT_THEME
-  })
+  const theme = value ?? DEFAULT_THEME
+  const updateColor = (key: keyof CustomTheme, color: string) => onChange({ ...theme, [key]: color })
 
-  useEffect(() => {
-    onChange(theme as unknown as Record<string, string>)
-  }, [theme]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const updateColor = (key: keyof CustomTheme, color: string) => {
-    setTheme(prev => ({ ...prev, [key]: color }))
-  }
-
-  const applyPreset = (preset: CustomTheme) => {
-    setTheme(preset)
-  }
-
-  const resetToDefault = () => {
-    setTheme(DEFAULT_THEME)
-    onChange(null)
-  }
+  const hasInvalidColor = Object.values(theme).some((color) => !isHexColor(color))
+  const isHardToRead =
+    !hasInvalidColor &&
+    Math.min(
+      contrastRatio(theme.textColor, theme.cardColor),
+      contrastRatio(theme.textColor, theme.backgroundColor),
+    ) < 4.5
 
   const colorFields: { key: keyof CustomTheme; label: string }[] = [
     { key: 'primaryColor', label: 'アクセントカラー' },
@@ -131,7 +105,7 @@ export function CustomThemeEditor({
             <button
               key={preset.name}
               type="button"
-              onClick={() => applyPreset(preset.theme)}
+              onClick={() => onChange(preset.theme)}
               disabled={disabled}
               className={cn(
                 'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
@@ -161,12 +135,15 @@ export function CustomThemeEditor({
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={theme[key]}
+                aria-label={label}
+                value={isHexColor(theme[key]) ? theme[key] : '#000000'}
                 onChange={(e) => updateColor(key, e.target.value)}
                 disabled={disabled}
                 className="w-8 h-8 rounded border border-border cursor-pointer"
               />
               <Input
+                aria-label={`${label}のカラーコード`}
+                aria-invalid={!isHexColor(theme[key])}
                 value={theme[key]}
                 onChange={(e) => updateColor(key, e.target.value)}
                 disabled={disabled}
@@ -178,9 +155,16 @@ export function CustomThemeEditor({
         ))}
       </div>
 
+      {hasInvalidColor && (
+        <p className="text-xs text-destructive">カラーコードは #1a2b3c のように、# と6桁で入力してください。</p>
+      )}
+      {isHardToRead && (
+        <p className="text-xs text-amber-600">文字と背景の色が近く、読みにくい配色です。</p>
+      )}
+
       {/* Preview */}
       <div className="space-y-2">
-        <Label className="text-sm font-medium">プレビュー</Label>
+        <Label className="text-sm font-medium">プレビュー{!value && '（いまはテーマなし。色を選ぶと適用されます）'}</Label>
         <div
           className="rounded-lg p-4 border"
           style={{
@@ -219,28 +203,13 @@ export function CustomThemeEditor({
         type="button"
         variant="ghost"
         size="sm"
-        onClick={resetToDefault}
-        disabled={disabled}
+        onClick={() => onChange(null)}
+        disabled={disabled || !value}
         className="text-muted-foreground"
       >
         <RotateCcw className="w-3.5 h-3.5 mr-1" />
-        デフォルトに戻す
+        テーマを使わない
       </Button>
     </div>
   )
-}
-
-/**
- * Apply custom theme CSS variables to a container
- */
-export function applyCustomTheme(theme: Record<string, string> | null | undefined): React.CSSProperties {
-  if (!theme) return {}
-
-  return {
-    '--custom-primary': theme.primaryColor || '',
-    '--custom-bg': theme.backgroundColor || '',
-    '--custom-text': theme.textColor || '',
-    '--custom-card': theme.cardColor || '',
-    '--custom-border': theme.borderColor || '',
-  } as React.CSSProperties
 }

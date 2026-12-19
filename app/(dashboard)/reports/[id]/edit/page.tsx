@@ -16,6 +16,8 @@ import { InvestigatorSelect } from '@/components/investigator-select'
 import { UserAutocomplete } from '@/components/user-autocomplete'
 import { ReportTagInput } from '@/components/report-tag-input'
 import { YouTubeLinksEditor } from '@/components/youtube-embed'
+import { isActiveStreamer } from '@/lib/streamer-page'
+import { hasInvalidYouTubeLink, saveYouTubeLinks, type YouTubeLinkInput } from '@/lib/youtube'
 import { UpgradeBanner, UpgradeInlineWarning } from '@/components/upgrade-banner'
 import { ScenarioAuthorSuggest } from '@/components/scenario-author-suggest'
 import { getProfileLimits, canUseFeature } from '@/lib/tier-limits'
@@ -81,7 +83,7 @@ export default function EditReportPage() {
   const [tags, setTags] = useState<ReportTag[]>([])
   const [privateNotes, setPrivateNotes] = useState('')
   const [notesLoaded, setNotesLoaded] = useState(false)
-  const [youtubeLinks, setYoutubeLinks] = useState<{ youtube_url: string; title: string; link_type: 'main' | 'clip' | 'playlist' }[]>([])
+  const [youtubeLinks, setYoutubeLinks] = useState<YouTubeLinkInput[]>([])
 
   useEffect(() => {
     async function loadReport() {
@@ -294,6 +296,11 @@ export default function EditReportPage() {
       return
     }
 
+    if (isActiveStreamer(profile) && hasInvalidYouTubeLink(youtubeLinks)) {
+      toast.error('YouTube動画のURLを確認してください')
+      return
+    }
+
     setSaving(true)
 
     try {
@@ -399,24 +406,8 @@ export default function EditReportPage() {
       }
 
       // Save YouTube links (Streamer feature)
-      if (canUseFeature(profile, 'canUseYouTubeEmbed')) {
-        await supabase
-          .from('youtube_links')
-          .delete()
-          .eq('play_report_id', id)
-
-        const validYtLinks = youtubeLinks.filter(yl => yl.youtube_url.trim())
-        if (validYtLinks.length > 0) {
-          await supabase.from('youtube_links').insert(
-            validYtLinks.map((yl, index) => ({
-              play_report_id: id,
-              youtube_url: yl.youtube_url,
-              title: yl.title || null,
-              link_type: yl.link_type,
-              sort_order: index,
-            }))
-          )
-        }
+      if (isActiveStreamer(profile)) {
+        await saveYouTubeLinks(supabase, id, youtubeLinks)
       }
 
       toast.success('更新しました')
@@ -778,7 +769,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* YouTube Links - Streamer feature */}
-        {canUseFeature(profile, 'canUseYouTubeEmbed') && (
+        {isActiveStreamer(profile) && (
           <Card className="bg-card/50 border-border/50">
             <CardHeader>
               <CardTitle>YouTube動画</CardTitle>
