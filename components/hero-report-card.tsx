@@ -1,179 +1,139 @@
-'use client'
-
-import React, { useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion'
-import { Calendar, Sparkles, Users as UsersIcon } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Shimmer } from '@/components/ui/shimmer'
-import { cn } from '@/lib/utils'
+import type { HeroSource } from '@/lib/latest-report'
 import type { PlayReport } from '@/lib/types'
+import { cn } from '@/lib/utils'
 
-interface HeroReportCardProps {
-  report: PlayReport
-  /** Small label shown above the title (e.g. "あなたの最新の通過"). */
-  eyebrow?: string
+const EYEBROWS: Record<HeroSource, string> = {
+  self: 'あなたの最新の通過',
+  friend: 'フレンドの最新の通過',
+  streamer: 'フォロー中の配信者の最新の通過',
+}
+
+const RESULT_LABELS: Record<string, string> = { success: '成功', failure: '失敗', other: 'その他' }
+const END_TYPE_LABELS: Record<string, string> = {
+  clear: 'クリア',
+  bad_end: 'バッドエンド',
+  dead: '全滅',
+  ongoing: '継続中',
+}
+
+function formatDate(value?: string | null) {
+  return value ? new Date(value).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : null
 }
 
 /**
- * Big "wallet" style hero card for the most recent report.
- * Uses parallax tilt + cover image + soft glow to make a single card feel prized.
+ * ホーム先頭の「最新の通過」。画像の横に、投稿者とセッションのステータスを並べる。
+ * 表示幅が狭いときだけ縦に積む。
  */
-export function HeroReportCard({ report, eyebrow = 'あなたの最新の通過' }: HeroReportCardProps) {
-  const prefersReducedMotion = useReducedMotion()
-  const ref = useRef<HTMLAnchorElement>(null)
+export function HeroReportCard({ report, source }: { report: PlayReport; source: HeroSource }) {
+  const { profile } = report
+  const name = profile?.display_name || profile?.username
+  const participants = report.participants ?? []
+  const keepers = participants.filter((p) => p.role === 'KP')
+  const players = participants.filter((p) => p.role === 'PL')
+  const participantName = (p: (typeof participants)[number]) =>
+    p.profile?.display_name || p.username.replace(/^@/, '')
 
-  const mouseX = useMotionValue(0.5)
-  const mouseY = useMotionValue(0.5)
-  const rotateX = useSpring(useTransform(mouseY, [0, 1], [4, -4]), { stiffness: 180, damping: 20 })
-  const rotateY = useSpring(useTransform(mouseX, [0, 1], [-6, 6]), { stiffness: 180, damping: 20 })
-
-  function handleMove(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (prefersReducedMotion || !ref.current) return
-    const rect = ref.current.getBoundingClientRect()
-    mouseX.set((e.clientX - rect.left) / rect.width)
-    mouseY.set((e.clientY - rect.top) / rect.height)
-  }
-
-  function handleLeave() {
-    mouseX.set(0.5)
-    mouseY.set(0.5)
-  }
-
-  const formatDate = (dateString?: string | null) => {
-    if (!dateString) return ''
-    const d = new Date(dateString)
-    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
-  }
-
-  const participantCount = report.participants?.length || 0
+  const status = [
+    { label: '結果', value: report.end_type ? END_TYPE_LABELS[report.end_type] : report.result && RESULT_LABELS[report.result] },
+    { label: 'プレイ日', value: formatDate(report.play_date_start) },
+    { label: '時間', value: report.play_duration ? `${report.play_duration}時間` : null },
+    { label: 'KP', value: keepers.map(participantName).join('、') },
+    { label: 'PL', value: players.map(participantName).join('、'), wide: true },
+  ].filter((item) => item.value)
 
   return (
-    <div className="px-4 py-4 border-b border-border/40" style={{ perspective: 1200 }}>
-      <Link
-        ref={ref}
-        href={`/reports/${report.id}`}
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
-        className="group block"
-      >
-        <motion.div
-          style={{
-            rotateX: prefersReducedMotion ? 0 : rotateX,
-            rotateY: prefersReducedMotion ? 0 : rotateY,
-            transformStyle: 'preserve-3d',
-          }}
-          className={cn(
-            'relative overflow-hidden rounded-3xl border border-border/40 bg-card/80 backdrop-blur-xl glass-sheen',
-            'shadow-depth-2',
-            'transition-[box-shadow,border-color] duration-300',
-            'hover:shadow-depth-3 hover:border-primary/30',
+    <section className="@container border-b border-border/40 py-4">
+      <h2 className="mb-2.5 flex items-center gap-1.5 text-sm font-bold">
+        <Sparkles className="h-4 w-4 text-amber-500" />
+        {EYEBROWS[source]}
+      </h2>
+
+      <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card transition-colors hover:border-primary/30 @lg:flex-row">
+        {/* カード全体を記録へのリンクにする */}
+        <Link
+          href={`/reports/${report.id}`}
+          aria-label={`${report.scenario_name}の記録を見る`}
+          className="absolute inset-0 z-10 rounded-2xl"
+        />
+
+        <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-muted @lg:aspect-auto @lg:min-h-[220px] @lg:w-[44%] @lg:max-w-[380px]">
+          {report.cover_image_url ? (
+            <Image
+              src={report.cover_image_url}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 640px) 100vw, 380px"
+              className="object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-600 to-zinc-900 px-5">
+              <span className="line-clamp-3 text-center text-lg font-bold text-white/90">{report.scenario_name}</span>
+            </div>
           )}
-        >
-          {/* Cover image or gradient placeholder */}
-          <div className="relative w-full aspect-[16/10] max-h-[320px] bg-gradient-to-br from-muted/60 via-muted to-background overflow-hidden">
-            {report.cover_image_url ? (
-              <Image
-                src={report.cover_image_url}
-                alt={report.scenario_name}
-                fill
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                sizes="(max-width: 640px) 100vw, 600px"
-                priority
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Sparkles className="w-12 h-12 text-muted-foreground/30" />
-              </div>
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+          {profile && (
+            <Link
+              href={`/user/${profile.username}`}
+              className="relative z-20 flex min-w-0 max-w-full items-center gap-2 self-start text-sm hover:underline"
+            >
+              <Avatar className="h-7 w-7">
+                <AvatarImage src={profile.avatar_url || undefined} alt="" />
+                <AvatarFallback className="text-xs">{name?.charAt(0).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <span className="truncate font-semibold">{name}</span>
+              <span className="truncate text-xs text-muted-foreground">@{profile.username}</span>
+            </Link>
+          )}
+
+          <div>
+            <h3 className="line-clamp-2 text-lg font-bold leading-snug">{report.scenario_name}</h3>
+            {report.scenario_author && (
+              <p className="truncate text-xs text-muted-foreground">
+                {report.scenario_author}
+              </p>
             )}
-
-            {/* Gradient overlay for text readability */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-            {/* Shimmer on hover */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <Shimmer color="rgba(255,255,255,0.18)" duration="2.4s" />
-            </div>
-
-            {/* Eyebrow pill */}
-            <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/70 backdrop-blur-md border border-white/10 text-[11px] font-medium">
-              <Sparkles className="w-3 h-3 text-primary" />
-              <span>{eyebrow}</span>
-            </div>
-
-            {/* Title + meta overlay */}
-            <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-              <h2 className="text-xl sm:text-2xl font-bold leading-snug line-clamp-2 drop-shadow-md">
-                {report.scenario_name}
-              </h2>
-              {report.scenario_author && (
-                <p className="text-xs text-white/80 mt-1 line-clamp-1">
-                  {report.scenario_author}
-                </p>
-              )}
-            </div>
           </div>
 
-          {/* Meta row */}
-          <div className="flex items-center justify-between p-4">
-            <div className="flex items-center gap-3 min-w-0">
-              {report.profile && (
-                <Avatar className="w-8 h-8 rounded-lg shrink-0">
-                  <AvatarImage
-                    src={report.profile.avatar_url || undefined}
-                    className="rounded-lg"
-                  />
-                  <AvatarFallback className="text-xs rounded-lg">
-                    {(report.profile.display_name || report.profile.username)
-                      ?.charAt(0)
-                      .toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              )}
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">
-                  {report.profile?.display_name || report.profile?.username}
-                </p>
-                <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {formatDate(report.play_date_start)}
-                  </span>
-                  {participantCount > 0 && (
-                    <span className="flex items-center gap-1">
-                      <UsersIcon className="w-3 h-3" />
-                      {participantCount}名
-                    </span>
-                  )}
-                </div>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            {status.map(({ label, value, wide }) => (
+              <div key={label} className={cn('min-w-0', wide && 'col-span-2')}>
+                <dt className="text-[11px] text-muted-foreground">{label}</dt>
+                <dd className="truncate font-medium">{value}</dd>
               </div>
-            </div>
-          </div>
-        </motion.div>
-      </Link>
-    </div>
+            ))}
+          </dl>
+
+          {report.impression && (
+            <p className="line-clamp-2 border-t border-border/40 pt-2.5 text-sm leading-relaxed text-muted-foreground">
+              {report.impression}
+            </p>
+          )}
+        </div>
+      </article>
+    </section>
   )
 }
 
-/** Friendly placeholder when the user has no reports yet. */
+/** 自分・フレンド・配信者のどの記録もまだないとき */
 export function HeroReportCardEmpty() {
   return (
-    <div className="px-4 py-4 border-b border-border/50">
-      <Link href="/reports/new" className="group block">
-        <div
-          className={cn(
-            'relative overflow-hidden rounded-2xl border border-dashed border-border bg-card/50',
-            'aspect-[16/9] flex flex-col items-center justify-center gap-2 text-center p-6',
-            'transition-colors duration-300 hover:border-primary/50 hover:bg-card',
-          )}
-        >
-          <Sparkles className="w-8 h-8 text-primary/70" />
-          <p className="text-sm font-medium">最初の通過を記録しよう</p>
-          <p className="text-xs text-muted-foreground max-w-xs">
-            セッションの記憶はあなたの財産。ここに大切に残していきます。
-          </p>
-        </div>
+    <div className="border-b border-border/40 py-4">
+      <Link
+        href="/reports/new"
+        className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-card"
+      >
+        <Sparkles className="h-7 w-7 text-primary/70" />
+        <p className="text-sm font-medium">最初の通過を記録しよう</p>
+        <p className="max-w-xs text-xs text-muted-foreground">
+          セッションの記憶はあなたの財産。ここに大切に残していきます。
+        </p>
       </Link>
     </div>
   )

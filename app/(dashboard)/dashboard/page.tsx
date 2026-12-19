@@ -15,6 +15,7 @@ import {
   MythosTip,
 } from '@/components/dashboard-widgets'
 import { HeroReportCard, HeroReportCardEmpty } from '@/components/hero-report-card'
+import { pickLatestReport } from '@/lib/latest-report'
 import { WalletPurchaseCTA, WalletOwnerBadge } from '@/components/wallet-cta'
 import type { SuggestedUser } from '@/components/dashboard-widgets'
 import { getProfileLimits, canUseFeature } from '@/lib/tier-limits'
@@ -54,8 +55,8 @@ export default async function DashboardPage() {
     .select('scenario_name, scenario_author, created_at')
     .eq('user_id', user.id)
 
-  // Latest own report — used as the "hero" card at the top of the feed
-  const { data: heroReportData } = await supabase
+  // Latest own report — candidate for the "hero" card at the top of the feed
+  const { data: ownLatestData } = await supabase
     .from('play_reports')
     .select(`
       *,
@@ -69,8 +70,8 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  const heroReport: PlayReport | null = heroReportData
-    ? ({ ...heroReportData, likes_count: heroReportData.likes?.length || 0 } as PlayReport)
+  const ownLatest: PlayReport | null = ownLatestData
+    ? ({ ...ownLatestData, likes_count: ownLatestData.likes?.length || 0 } as PlayReport)
     : null
 
   const playedScenarios = new Set(userReports?.map(r => r.scenario_name) || [])
@@ -597,6 +598,14 @@ export default async function DashboardPage() {
     }
   }
 
+  // 自分・フレンド・フォロー中の配信者のうち、最も新しい通過
+  const hero = pickLatestReport([
+    { source: 'self', reports: ownLatest ? [ownLatest] : [] },
+    { source: 'friend', reports: friendsReports },
+    { source: 'streamer', reports: followingReports },
+  ])
+  const visibleAds = streamerAds.filter((ad) => ad.report.id !== hero?.report.id)
+
   return (
     <div className="-my-6 min-h-screen">
       {/* Feed — full width on smaller screens, reserves space for right sidebar at xl */}
@@ -615,9 +624,9 @@ export default async function DashboardPage() {
           sanity={sanity}
         />
 
-        {/* Hero: latest own report as a prized card */}
-        {heroReport ? (
-          <HeroReportCard report={heroReport} />
+        {/* Hero: latest report from self, friends, or followed streamers */}
+        {hero ? (
+          <HeroReportCard report={hero.report} source={hero.source} />
         ) : (
           <HeroReportCardEmpty />
         )}
@@ -626,9 +635,9 @@ export default async function DashboardPage() {
         <MilestoneBanner totalReports={totalReports} />
 
         {/* Streamer Ads (for non-hiding users) - inline */}
-        {streamerAds.length > 0 && (
+        {visibleAds.length > 0 && (
           <div className="p-4 border-b border-border/40">
-            {streamerAds.slice(0, 1).map((ad) => (
+            {visibleAds.slice(0, 1).map((ad) => (
               <StreamerAdCard
                 key={ad.report.id}
                 report={ad.report}
@@ -661,6 +670,7 @@ export default async function DashboardPage() {
           friendIds={friendIds}
           streamerIds={streamerIds}
           userId={user.id}
+          excludeReportId={hero?.report.id}
         />
       </div>
 
