@@ -45,7 +45,7 @@ function shuffleArray<T>(arr: T[]): T[] {
 function buildFeed(
   friendReports: PlayReport[],
   followingReports: PlayReport[],
-  recommended: PlayReport[]
+  recommendedOrdered: PlayReport[]
 ): FeedItem[] {
   // Tag and merge friend + following reports
   const tagged: FeedItem[] = []
@@ -77,8 +77,8 @@ function buildFeed(
     }
   }
 
-  // Shuffle recommended and insert every ~4-5 items
-  const shuffledRec = shuffleArray(recommended.filter(r => !seenIds.has(r.id)))
+  // Use pre-ordered recommended (shuffle is done once in the component, then persisted)
+  const shuffledRec = recommendedOrdered.filter(r => !seenIds.has(r.id))
   let recIdx = 0
   const result: FeedItem[] = []
   let postCount = 0
@@ -114,6 +114,37 @@ function buildFeed(
   return result
 }
 
+const SNAPSHOT_KEY = 'dashboard-feed-snapshot:v1'
+const SNAPSHOT_TTL_MS = 30 * 60 * 1000 // 30 minutes
+
+interface FeedSnapshot {
+  userId: string
+  friendReports: PlayReport[]
+  followingReports: PlayReport[]
+  recommendedOrder: PlayReport[]
+  friendOffset: number
+  followingOffset: number
+  friendExhausted: boolean
+  followingExhausted: boolean
+  hasMore: boolean
+  scrollY: number
+  savedAt: number
+}
+
+function readSnapshot(userId: string): FeedSnapshot | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = sessionStorage.getItem(SNAPSHOT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as FeedSnapshot
+    if (parsed.userId !== userId) return null
+    if (Date.now() - parsed.savedAt > SNAPSHOT_TTL_MS) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
 export function DashboardFeed({
   initialFriendReports,
   initialFollowingReports,
@@ -122,12 +153,16 @@ export function DashboardFeed({
   streamerIds,
   userId,
 }: DashboardFeedProps) {
-  const [allFriendReports, setAllFriendReports] = useState(initialFriendReports)
-  const [allFollowingReports, setAllFollowingReports] = useState(initialFollowingReports)
+  const [allFriendReports, setAllFriendReports] = useState<PlayReport[]>(initialFriendReports)
+  const [allFollowingReports, setAllFollowingReports] = useState<PlayReport[]>(initialFollowingReports)
+  // Shuffle recommended once. Initial render uses unshuffled order (matches SSR);
+  // shuffle is applied on mount along with snapshot restoration.
+  const [recommendedOrder, setRecommendedOrder] = useState<PlayReport[]>(recommendedReports)
   const [loading, setLoading] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [friendOffset, setFriendOffset] = useState(initialFriendReports.length)
   const [followingOffset, setFollowingOffset] = useState(initialFollowingReports.length)
+  const [hydrated, setHydrated] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   // Check if there could be more data
@@ -138,9 +173,92 @@ export function DashboardFeed({
     initialFollowingReports.length < PAGE_SIZE || streamerIds.length === 0
   )
 
+  // After mount: try to restore snapshot. If absent, just shuffle recommended once.
+  useEffect(() => {
+    const snapshot = readSnapshot(userId)
+    if (snapshot) {
+      setAllFriendReports(snapshot.friendReports)
+      setAllFollowingReports(snapshot.followingReports)
+      setRecommendedOrder(snapshot.recommendedOrder)
+      setFriendOffset(snapshot.friendOffset)
+      setFollowingOffset(snapshot.followingOffset)
+      setFriendExhausted(snapshot.friendExhausted)
+      setFollowingExhausted(snapshot.followingExhausted)
+      setHasMore(snapshot.hasMore)
+      if (snapshot.scrollY > 0) {
+        requestAnimationFrame(() => {
+          window.scrollTo(0, snapshot.scrollY)
+        })
+      }
+    } else {
+      setRecommendedOrder(shuffleArray(recommendedReports))
+    }
+    setHydrated(true)
+    // Only on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Persist snapshot whenever feed data changes, plus on scroll (throttled) and on pagehide
+  useEffect(() => {
+    if (!hydrated) return
+
+    let scrollSaveTimer: number | null = null
+
+    const save = () => {
+      try {
+        const snap: FeedSnapshot = {
+          userId,
+          friendReports: allFriendReports,
+          followingReports: allFollowingReports,
+          recommendedOrder,
+          friendOffset,
+          followingOffset,
+          friendExhausted,
+          followingExhausted,
+          hasMore,
+          scrollY: window.scrollY,
+          savedAt: Date.now(),
+        }
+        sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap))
+      } catch {
+        // Quota errors etc. — ignore
+      }
+    }
+
+    save() // save when data deps change
+
+    const onScroll = () => {
+      if (scrollSaveTimer != null) return
+      scrollSaveTimer = window.setTimeout(() => {
+        scrollSaveTimer = null
+        save()
+      }, 250)
+    }
+    const onPageHide = () => save()
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pagehide', onPageHide)
+      if (scrollSaveTimer != null) window.clearTimeout(scrollSaveTimer)
+    }
+  }, [
+    userId,
+    allFriendReports,
+    allFollowingReports,
+    recommendedOrder,
+    friendOffset,
+    followingOffset,
+    friendExhausted,
+    followingExhausted,
+    hasMore,
+    hydrated,
+  ])
+
   const feedItems = useMemo(
-    () => buildFeed(allFriendReports, allFollowingReports, recommendedReports),
-    [allFriendReports, allFollowingReports, recommendedReports]
+    () => buildFeed(allFriendReports, allFollowingReports, recommendedOrder),
+    [allFriendReports, allFollowingReports, recommendedOrder]
   )
 
   const loadMore = useCallback(async () => {
@@ -267,22 +385,24 @@ export function DashboardFeed({
   }
 
   return (
-    <div className="border-x border-border/50 overflow-hidden">
-      {feedItems.map((item, idx) => {
-        if (item.type === 'ad-slot') {
-          return <div key={`ad-${idx}`} data-slot="ad" className="hidden" />
-        }
-        if (item.type === 'post' && item.report) {
-          return (
-            <FeedCard
-              key={item.report.id}
-              report={item.report}
-              source={item.source}
-            />
-          )
-        }
-        return null
-      })}
+    <div className="overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {feedItems.map((item, idx) => {
+          if (item.type === 'ad-slot') {
+            return <div key={`ad-${idx}`} data-slot="ad" className="hidden" />
+          }
+          if (item.type === 'post' && item.report) {
+            return (
+              <FeedCard
+                key={item.report.id}
+                report={item.report}
+                source={item.source}
+              />
+            )
+          }
+          return null
+        })}
+      </div>
 
       {/* Infinite scroll sentinel */}
       <div ref={sentinelRef} className="h-1" />

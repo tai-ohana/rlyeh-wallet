@@ -71,19 +71,31 @@ export default async function ReportDetailPage({ params }: PageProps) {
   if (!uuidRegex.test(id)) notFound()
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
 
-  const { data: report } = await supabase
-    .from('play_reports')
-    .select(`
-      *,
-      profile:profiles(id, username, display_name, avatar_url),
-      participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
-      images:play_report_images(*),
-      tags:report_tags(*)
-    `)
-    .eq('id', id)
-    .single()
+  // Run independent queries in parallel
+  const [userResult, reportResult, youtubeLinksResult] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase
+      .from('play_reports')
+      .select(`
+        *,
+        profile:profiles(id, username, display_name, avatar_url),
+        participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url)),
+        images:play_report_images(*),
+        tags:report_tags(*)
+      `)
+      .eq('id', id)
+      .single(),
+    supabase
+      .from('youtube_links')
+      .select('*')
+      .eq('play_report_id', id)
+      .order('sort_order', { ascending: true }),
+  ])
+
+  const user = userResult.data.user
+  const report = reportResult.data
+  const youtubeLinks = youtubeLinksResult.data
 
   if (!report) notFound()
 
@@ -91,12 +103,6 @@ export default async function ReportDetailPage({ params }: PageProps) {
   if (report.privacy_setting === 'private' && user?.id !== report.user_id) {
     notFound()
   }
-
-  const { data: youtubeLinks } = await supabase
-    .from('youtube_links')
-    .select('*')
-    .eq('play_report_id', id)
-    .order('sort_order', { ascending: true })
 
   const { data: ownerProfile } = await supabase
     .from('profiles')

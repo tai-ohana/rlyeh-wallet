@@ -599,11 +599,8 @@ export default async function DashboardPage() {
 
   return (
     <div className="-my-6 min-h-screen">
-      {/* Feed — viewport absolute center: left = 50vw - 300px */}
-      <div
-        className="max-w-[600px] min-h-screen border-x border-border/40"
-        style={{ width: '600px', marginLeft: 'max(0px, calc(50vw - 392px))' }}
-      >
+      {/* Feed — full width on smaller screens, reserves space for right sidebar at xl */}
+      <div className="min-h-screen xl:mr-[316px]">
         {/* Header */}
         <div className="sticky top-0 z-10 glass-strong border-b border-border/40 px-5 py-3.5">
           <h1 className="text-xl font-bold tracking-tight">ホーム</h1>
@@ -722,8 +719,8 @@ function RightSidebarContent({
 }) {
   return (
     <aside
-      className="hidden xl:block fixed top-0 h-screen overflow-y-auto pl-6 pr-4 py-6 border-l border-border/40 glass-strong"
-      style={{ left: 'calc(50vw + 316px)', width: '300px', scrollbarWidth: 'thin' }}
+      className="hidden xl:block fixed top-0 right-0 h-screen overflow-y-auto pl-6 pr-4 py-6 border-l border-border/40 glass-strong"
+      style={{ width: '300px', scrollbarWidth: 'thin' }}
     >
       {/* Search */}
       <div className="relative mb-4">
