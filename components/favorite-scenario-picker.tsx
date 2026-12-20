@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { X, Plus, Star, Search } from 'lucide-react'
+import { X, Plus, Search, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
@@ -47,9 +47,9 @@ export function FavoriteScenarioPicker({
       {selectedReports.map((report, index) => (
         <div
           key={report.id}
-          className="flex items-center gap-3 p-2.5 rounded-lg border border-amber-400/40 bg-amber-500/5"
+          className="flex items-center gap-3 p-2.5 rounded-lg border border-brass/40 bg-brass/5"
         >
-          <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
+          <Bookmark className="w-4 h-4 text-primary fill-primary shrink-0" />
           <div className="w-10 h-10 rounded-md overflow-hidden bg-muted shrink-0">
             {report.cover_image_url ? (
               <Image

@@ -8,7 +8,6 @@ import {
   Bell,
   BookOpen,
   Contact,
-  Crown,
   Home,
   LogOut,
   MoreHorizontal,
@@ -21,6 +20,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -112,7 +112,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
                 <span className="relative shrink-0">
                   <Icon className="h-[22px] w-[22px]" />
                   {!!badge && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-2xs font-bold text-destructive-foreground">
                       {badge > 9 ? '9+' : badge}
                     </span>
                   )}
@@ -164,7 +164,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
           {(!profile?.tier || profile.tier === 'free') && (
             <DropdownMenuItem asChild>
               <Link href="/pricing" className="cursor-pointer">
-                <Crown className="mr-2 h-4 w-4" />
+                <Clasp className="mr-2 h-4 w-4" />
                 ウォレットを取得
               </Link>
             </DropdownMenuItem>

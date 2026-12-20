@@ -165,8 +165,27 @@ export interface PlayReportImage {
   id: string
   play_report_id: string
   image_url: string
-  image_type: 'cover' | 'character' | 'scene' | 'other' | null
+  image_type: string | null
+  caption: string | null
+  investigator_id: string | null
+  /** 探索者の持ち主の判断。approved だけが探索者のページに載る */
+  investigator_status: 'pending' | 'approved' | 'rejected' | null
   sort_order: number
+  created_at: string
+  // Joined data
+  investigator?: Pick<Investigator, 'id' | 'name'> | null
+}
+
+export type ImageType = 'still' | 'portrait' | 'sheet' | 'scene' | 'other'
+
+/** 探索者に直接追加した画像。is_public でなければ本人だけに見える */
+export interface InvestigatorImage {
+  id: string
+  investigator_id: string
+  image_url: string
+  image_type: string
+  caption: string | null
+  is_public: boolean
   created_at: string
 }
 
@@ -194,7 +213,7 @@ export interface FriendRequest {
 export interface Notification {
   id: string
   user_id: string
-  type: 'mention' | 'share_code' | 'follow' | 'like' | 'friend_request' | 'system'
+  type: 'mention' | 'share_code' | 'follow' | 'like' | 'friend_request' | 'image_tag' | 'system'
   from_user_id: string | null
   play_report_id: string | null
   is_read: boolean

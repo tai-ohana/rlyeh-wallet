@@ -176,7 +176,7 @@ export function InvestigatorAvatar({ name, url }: { name: string; url?: string |
   return (
     <Avatar className="h-6 w-6 shrink-0 rounded-md">
       <AvatarImage src={url || undefined} className="rounded-md object-cover" />
-      <AvatarFallback className="rounded-md text-[10px]">{name.slice(0, 1)}</AvatarFallback>
+      <AvatarFallback className="rounded-md text-2xs">{name.slice(0, 1)}</AvatarFallback>
     </Avatar>
   )
 }

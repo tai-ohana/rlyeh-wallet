@@ -51,9 +51,9 @@ export function AppShell({ user, profile, initialCollapsed, children }: AppShell
   )
 
   return (
-    <div className="min-h-screen bg-background bg-ambient flex">
+    <div className="min-h-screen bg-background flex">
       <div className={cn('hidden sm:block shrink-0', widthClass)} aria-hidden />
-      <aside className={cn('hidden sm:block fixed left-0 top-0 h-dvh z-40 border-r border-border/40 glass-strong', widthClass)}>
+      <aside className={cn('hidden sm:block fixed left-0 top-0 h-dvh z-40 leather border-r', widthClass)}>
         <SidebarNav
           profile={profile}
           unreadCount={unreadCount}

@@ -730,12 +730,12 @@ function RightSidebarContent({
 }) {
   return (
     <aside
-      className="hidden xl:block fixed top-0 right-0 h-screen overflow-y-auto pl-6 pr-4 py-6 border-l border-border/40 glass-strong"
+      className="hidden xl:block fixed top-0 right-0 h-screen overflow-y-auto pl-6 pr-4 py-6 border-l border-border/40 border bg-card"
       style={{ width: '300px', scrollbarWidth: 'thin' }}
     >
       {/* Search */}
       <Form action="/search" className="relative mb-4">
-        <svg aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg aria-hidden className="absolute z-10 left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.35-4.35" />
         </svg>
@@ -745,7 +745,7 @@ function RightSidebarContent({
           required
           aria-label="シナリオやユーザーを検索"
           placeholder="検索"
-          className="w-full pl-10 pr-4 py-2.5 rounded-full glass border border-border/30 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none text-sm transition-colors"
+          className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border/30 focus:ring-2 focus:ring-primary/30 focus:border-primary/40 outline-none text-sm transition-colors"
         />
       </Form>
 

@@ -106,7 +106,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">ログイン</CardTitle>
             <CardDescription>

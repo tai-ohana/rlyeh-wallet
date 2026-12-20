@@ -192,14 +192,14 @@ export const TIER_BADGE_COLORS: Record<UserTier, { bg: string; text: string; bor
     border: 'border-border',
   },
   pro: {
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-600',
-    border: 'border-amber-500/30',
+    bg: 'leather',
+    text: 'text-foreground',
+    border: 'border-brass/60',
   },
   streamer: {
-    bg: 'bg-purple-500/10',
-    text: 'text-purple-600',
-    border: 'border-purple-500/30',
+    bg: 'leather',
+    text: 'text-foreground',
+    border: 'border-brass/60',
   },
 }
 

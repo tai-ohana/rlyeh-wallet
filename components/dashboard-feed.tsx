@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import Link from 'next/link'
-import { Loader2, Users, Star, TrendingUp } from 'lucide-react'
+import { Loader2, Users, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/client'
@@ -361,7 +361,7 @@ export function DashboardFeed({
   // Empty state
   if (feedItems.length === 0 && !loading) {
     return (
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardContent className="py-12 text-center space-y-4">
           <Users className="w-12 h-12 mx-auto text-muted-foreground/40" />
           <div>

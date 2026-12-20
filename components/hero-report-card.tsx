@@ -1,7 +1,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { BookOpen, Contact, Sparkles } from 'lucide-react'
+import { BookOpen, Contact, DoorOpen } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Medal } from '@/components/medal'
+import { Tilt } from '@/components/tilt'
 import type { HeroSource } from '@/lib/latest-report'
 import type { PlayReport, PlayReportParticipant } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -46,16 +48,17 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
   ].filter((item) => item.value)
 
   return (
-    <section className="@container border-b border-border/40 py-4">
-      <h2 className="mb-2.5 flex items-center gap-1.5 text-sm font-bold">
-        <Sparkles className="h-4 w-4 text-amber-500" />
+    <section className="leather stitched @container my-4 rounded-3xl p-5 sm:p-6">
+      <h2 className="mb-4 flex items-center gap-1.5 text-sm font-bold">
+        <DoorOpen className="h-4 w-4 text-primary" />
         {EYEBROWS[source]}
       </h2>
 
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 @2xl:grid-cols-[200px_minmax(0,1fr)_210px] @2xl:gap-5">
+        <Tilt max={10} glare className="self-start" innerClassName="rounded-2xl">
         <Link
           href={`/reports/${report.id}`}
-          className="self-start overflow-hidden rounded-2xl border border-border/50 bg-card shadow-depth-1 transition-colors hover:border-primary/30"
+          className="thick-stacked block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-brass/60"
         >
           <div className="relative aspect-square bg-muted">
             {report.cover_image_url ? (
@@ -68,8 +71,8 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
                 className="object-cover"
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-600 to-zinc-900">
-                <BookOpen className="h-8 w-8 text-white/40" />
+              <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                <BookOpen className="h-8 w-8 text-foreground/20" />
               </div>
             )}
           </div>
@@ -80,6 +83,7 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
             )}
           </div>
         </Link>
+        </Tilt>
 
         <div className="flex min-w-0 flex-col gap-3 py-1">
           {profile && (
@@ -98,7 +102,7 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {status.map(({ label, value, wide }) => (
               <div key={label} className={cn('min-w-0', wide && 'col-span-2')}>
-                <dt className="text-[11px] text-muted-foreground">{label}</dt>
+                <dt className="text-2xs text-muted-foreground">{label}</dt>
                 <dd className="truncate font-medium">{value}</dd>
               </div>
             ))}
@@ -130,7 +134,7 @@ function HeroInvestigators({ players, editHref }: { players: PlayReportParticipa
   const hiddenCount = characters.length - MAX_INVESTIGATORS
 
   return (
-    <div className="col-span-2 min-w-0 rounded-2xl border border-border/50 bg-card/50 p-3 @2xl:col-span-1">
+    <div className="col-span-2 min-w-0 rounded-2xl border border-border/60 bg-card p-3 @2xl:col-span-1">
       <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         <Contact className="h-3.5 w-3.5" />
         探索者
@@ -187,9 +191,9 @@ export function HeroReportCardEmpty() {
     <div className="border-b border-border/40 py-4">
       <Link
         href="/reports/new"
-        className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-card"
+        className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-card"
       >
-        <Sparkles className="h-7 w-7 text-primary/70" />
+        <Medal icon={DoorOpen} size="lg" />
         <p className="text-sm font-medium">最初の通過を記録しよう</p>
         <p className="max-w-xs text-xs text-muted-foreground">
           セッションの記憶はあなたの財産。ここに大切に残していきます。

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { Tilt } from '@/components/tilt'
 import type { Investigator, InvestigatorStatus } from '@/lib/types'
 
 interface InvestigatorCardProps {
@@ -19,9 +20,10 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
   const dest = href ?? `/investigators/${investigator.id}`
 
   return (
-    <Link href={dest} className="group block">
+    <Tilt max={9} glare className="group" innerClassName="rounded-2xl">
+    <Link href={dest} className="block">
       {/* Aspect ratio: 2/3 (TCGカード縦型) */}
-      <div className="relative aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 bg-zinc-900 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:shadow-black/40 group-hover:border-white/20">
+      <div className="relative aspect-[2/3] rounded-2xl overflow-hidden border border-brass/40 bg-zinc-900 thick transition-[box-shadow,border-color] duration-300 group-hover:thick-raised group-hover:border-brass/70">
 
         {/* Character image */}
         {investigator.avatar_url ? (
@@ -33,7 +35,7 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/30 via-zinc-800 to-zinc-900">
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2b3d5c] via-[#1a2740] to-[#101a2b]">
             <span className="text-5xl font-bold text-white/20 select-none">
               {investigator.name.slice(0, 1)}
             </span>
@@ -45,14 +47,14 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
 
         {/* Status pill — top right */}
         <div className="absolute top-2.5 right-2.5">
-          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border backdrop-blur-sm ${status.pill}`}>
+          <span className={`inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full border backdrop-blur-sm ${status.pill}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
             {status.label}
           </span>
         </div>
 
         {/* Bottom info */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 space-y-1">
+        <div className="tilt-lift absolute bottom-0 left-0 right-0 p-3 space-y-1">
           {/* Name */}
           <p className="font-bold text-white text-sm leading-snug line-clamp-1 drop-shadow-md">
             {investigator.name}
@@ -69,13 +71,13 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
           <div className="flex items-end justify-between gap-1 pt-0.5">
             <div className="flex flex-wrap gap-1 min-w-0">
               {investigator.tags?.slice(0, 2).map(tag => (
-                <span key={tag} className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/10 text-white/60 leading-none whitespace-nowrap">
+                <span key={tag} className="text-2xs px-1.5 py-0.5 rounded-md bg-white/10 text-white/60 leading-none whitespace-nowrap">
                   {tag}
                 </span>
               ))}
             </div>
             {count > 0 && (
-              <span className="text-[10px] text-white/35 shrink-0 whitespace-nowrap">
+              <span className="text-2xs text-white/35 shrink-0 whitespace-nowrap">
                 {count}本
               </span>
             )}
@@ -83,5 +85,6 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
         </div>
       </div>
     </Link>
+    </Tilt>
   )
 }

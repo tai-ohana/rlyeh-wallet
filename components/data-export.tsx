@@ -174,7 +174,7 @@ export function DataExport({ userId, disabled }: DataExportProps) {
   }
 
   return (
-    <Card className="bg-card/50 border-border/50">
+    <Card className="bg-card border-border/50">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Download className="w-5 h-5" />

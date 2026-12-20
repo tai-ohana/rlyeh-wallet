@@ -14,16 +14,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { 
-  Wallet, 
+import {
+  Wallet,
   Users,
   Settings,
   LogOut,
   Plus,
   Bell,
-  Crown,
-  Search
+  Search,
 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { cn } from '@/lib/utils'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 import type { Profile } from '@/lib/types'
@@ -67,7 +67,7 @@ function NavItem({
       <button
         type="button"
         className={cn(
-          'relative flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-150',
+          'relative flex items-center justify-center w-9 h-9 rounded-lg transition duration-150',
           'hover:bg-accent active:scale-95',
           active
             ? 'text-primary bg-primary/15 ring-1 ring-primary/20'
@@ -186,7 +186,7 @@ export function DashboardNav({ user, profile }: DashboardNavProps) {
           <Link href="/reports/new">
             <button
               type="button"
-              className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-150 active:scale-95"
+              className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition duration-150 active:scale-95"
             >
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">記録</span>
@@ -233,7 +233,7 @@ export function DashboardNav({ user, profile }: DashboardNavProps) {
             <div className="relative">
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 shadow-sm">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 bg-red-500 text-white text-2xs font-bold rounded-full flex items-center justify-center px-0.5 shadow-sm">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -251,7 +251,7 @@ export function DashboardNav({ user, profile }: DashboardNavProps) {
               >
                 <Avatar className="w-7 h-7 rounded-lg">
                   <AvatarImage src={profile?.avatar_url || undefined} alt={displayName} className="rounded-lg" />
-                  <AvatarFallback className="bg-primary/10 text-primary text-[11px] rounded-lg font-semibold">
+                  <AvatarFallback className="bg-primary/10 text-primary text-2xs rounded-lg font-semibold">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
@@ -275,7 +275,7 @@ export function DashboardNav({ user, profile }: DashboardNavProps) {
               {(!profile?.tier || profile.tier === 'free') && (
                 <DropdownMenuItem asChild>
                   <Link href="/pricing" className="cursor-pointer">
-                    <Crown className="w-4 h-4 mr-2" />
+                    <Clasp className="w-4 h-4 mr-2" />
                     ウォレットを取得
                   </Link>
                 </DropdownMenuItem>

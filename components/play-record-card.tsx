@@ -43,7 +43,7 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
   if (viewMode === 'list') {
     return (
       <Link href={`/reports/${report.id}`}>
-        <div className="flex items-center gap-4 p-3 rounded-lg bg-card/50 border border-border/50 hover:bg-card/80 transition-colors">
+        <div className="flex items-center gap-4 p-3 rounded-lg bg-card border border-border/50 hover:bg-card/80 transition-colors">
           {report.cover_image_url && (
             <div className="relative w-16 h-20 rounded overflow-hidden bg-muted shrink-0">
               <Image
@@ -65,7 +65,7 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
               {report.play_duration && <span>{report.play_duration}h</span>}
               {getResultLabel(report.result) && (
                 <span className={cn(
-                  'px-1.5 py-0.5 rounded text-[10px] font-medium',
+                  'px-1.5 py-0.5 rounded text-2xs font-medium',
                   report.result === 'success' ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-600'
                 )}>
                   {getResultLabel(report.result)}

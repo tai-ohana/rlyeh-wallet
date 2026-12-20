@@ -6,7 +6,9 @@ import { createClient } from '@/lib/supabase/client'
 import { InvestigatorCard } from '@/components/investigator-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Plus, Search } from 'lucide-react'
+import { Contact, Plus, Search } from 'lucide-react'
+import { PendingImageTags } from '@/components/pending-image-tags'
+import { Medal } from '@/components/medal'
 import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import type { Investigator, InvestigatorStatus } from '@/lib/types'
 
@@ -68,6 +70,8 @@ export default function InvestigatorsPage() {
         </Link>
       </div>
 
+      <PendingImageTags />
+
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">
         {/* Status tabs */}
@@ -76,7 +80,7 @@ export default function InvestigatorsPage() {
             <button
               key={tab.value}
               onClick={() => setFilter(tab.value)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                 filter === tab.value
                   ? 'bg-background text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -115,7 +119,7 @@ export default function InvestigatorsPage() {
         <div className="flex flex-col items-center justify-center py-24 text-center space-y-4">
           {investigators.length === 0 ? (
             <>
-              <div className="text-5xl">🕵️</div>
+              <Medal icon={Contact} size="xl" />
               <p className="font-semibold">まだ探索者がいません</p>
               <p className="text-sm text-muted-foreground max-w-xs">
                 探索者を登録すると、通過したシナリオを探索者ごとに残せます

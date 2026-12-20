@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
+import { FormSkeleton } from '@/components/page-skeletons'
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,7 +12,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ImageUpload, MultiImageUpload } from '@/components/image-upload'
+import { ImageUpload } from '@/components/image-upload'
+import { ReportImagesEditor } from '@/components/report-images-editor'
 import { LinkManager, type ReportLink } from '@/components/link-manager'
 import { InvestigatorSelect } from '@/components/investigator-select'
 import { UserAutocomplete } from '@/components/user-autocomplete'
@@ -21,6 +24,7 @@ import { hasInvalidYouTubeLink, saveYouTubeLinks, type YouTubeLinkInput } from '
 import { UpgradeBanner, UpgradeInlineWarning } from '@/components/upgrade-banner'
 import { ScenarioAuthorSuggest } from '@/components/scenario-author-suggest'
 import { getProfileLimits, canUseFeature } from '@/lib/tier-limits'
+import { saveReportImages, toImageDrafts, type ReportImageDraft } from '@/lib/images'
 import type { Profile, ReportTag } from '@/lib/types'
 import {
   ArrowLeft,
@@ -69,7 +73,7 @@ export default function EditReportPage() {
   const [scenarioAuthor, setScenarioAuthor] = useState('')
   const [edition, setEdition] = useState('')
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null)
-  const [additionalImages, setAdditionalImages] = useState<string[]>([])
+  const [additionalImages, setAdditionalImages] = useState<ReportImageDraft[]>([])
   const [playDateStart, setPlayDateStart] = useState('')
   const [playDateEnd, setPlayDateEnd] = useState('')
   const [playDuration, setPlayDuration] = useState('')
@@ -142,12 +146,7 @@ export default function EditReportPage() {
       setCoverImageUrl(reportData.cover_image_url)
 
       // Load additional images
-      if (reportData.images && reportData.images.length > 0) {
-        const sortedImages = [...reportData.images]
-          .sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order)
-          .map((img: { image_url: string }) => img.image_url)
-        setAdditionalImages(sortedImages)
-      }
+      setAdditionalImages(toImageDrafts(reportData.images ?? []))
 
       // Format dates for input[type="date"] (YYYY-MM-DD)
       setPlayDateStart(reportData.play_date_start ? reportData.play_date_start.split('T')[0] : '')
@@ -215,6 +214,10 @@ export default function EditReportPage() {
 
     loadReport()
   }, [id, router])
+
+  const linkedInvestigators = participants
+    .filter((p) => p.role === 'PL' && p.username.trim() && p.investigator_id)
+    .map((p) => ({ id: p.investigator_id!, name: p.character_name }))
 
   function addParticipant() {
     setParticipants([...participants, { username: '', user_id: null, role: 'PL', character_name: '', investigator_id: null, handout: '', result: '' }])
@@ -388,22 +391,13 @@ export default function EditReportPage() {
         )
       }
 
-      // Delete existing images and insert new ones
-      await supabase
-        .from('play_report_images')
-        .delete()
-        .eq('play_report_id', id)
-
-      if (additionalImages.length > 0) {
-        await supabase.from('play_report_images').insert(
-          additionalImages.map((url, index) => ({
-            play_report_id: id,
-            image_url: url,
-            image_type: 'other' as const,
-            sort_order: index,
-          }))
-        )
-      }
+      await saveReportImages(
+        supabase,
+        id,
+        additionalImages,
+        report!.images ?? [],
+        linkedInvestigators.map((i) => i.id),
+      )
 
       // Save YouTube links (Streamer feature)
       if (isActiveStreamer(profile)) {
@@ -411,7 +405,7 @@ export default function EditReportPage() {
       }
 
       toast.success('更新しました')
-      router.push(`/reports/${id}`)
+      router.replace(`/reports/${id}`)
     } catch (error) {
       console.error('Update error:', error)
       toast.error('更新に失敗しました')
@@ -421,15 +415,19 @@ export default function EditReportPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
-    )
+    return <FormSkeleton />
   }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      <UnsavedChangesGuard
+        enabled={!loading && !saving && !deleting}
+        values={[
+          scenarioName, scenarioAuthor, edition, coverImageUrl, additionalImages, playDateStart, playDateEnd,
+          playDuration, endType, endDescription, impression, privacySetting, links, participants, youtubeLinks,
+          privateNotes,
+        ]}
+      />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -477,7 +475,7 @@ export default function EditReportPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Info */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>基本情報</CardTitle>
             <CardDescription>シナリオと日時の情報</CardDescription>
@@ -494,13 +492,13 @@ export default function EditReportPage() {
 
             <div className="space-y-2">
               <Label>追加画像</Label>
-              <MultiImageUpload
-                values={additionalImages}
+              <ReportImagesEditor
+                images={additionalImages}
                 onChange={setAdditionalImages}
-                maxImages={profile ? getProfileLimits(profile).maxImages : 3}
-                maxImageSize={profile ? getProfileLimits(profile).maxImageSize : 2}
+                investigators={linkedInvestigators}
+                maxImages={getProfileLimits(profile).maxImages}
+                maxDimension={getProfileLimits(profile).maxImageSize}
                 disabled={saving}
-                showLimitWarning={profile?.tier === 'free'}
               />
             </div>
 
@@ -583,7 +581,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Participants */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -694,7 +692,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Ending */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>エンディング</CardTitle>
             <CardDescription>セッションの結末を記録</CardDescription>
@@ -770,7 +768,7 @@ export default function EditReportPage() {
 
         {/* YouTube Links - Streamer feature */}
         {isActiveStreamer(profile) && (
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>YouTube動画</CardTitle>
               <CardDescription>セッション動画や切り抜きを埋め込み</CardDescription>
@@ -786,7 +784,7 @@ export default function EditReportPage() {
         )}
 
         {/* Links */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>関連リンク</CardTitle>
             <CardDescription>シナリオ、リプレイ、キャラシなどのリンクを追加</CardDescription>
@@ -803,7 +801,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Tags */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>タグ</CardTitle>
             <CardDescription>卓名、何陣目、シナリオ略称などを追加</CardDescription>
@@ -820,7 +818,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Privacy */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>公開設定</CardTitle>
             <CardDescription>この記録の公開範囲を設定</CardDescription>

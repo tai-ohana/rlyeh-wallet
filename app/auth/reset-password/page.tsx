@@ -74,7 +74,7 @@ export default function ResetPasswordPage() {
             </Link>
           </div>
 
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader className="text-center">
               <div className="mx-auto w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-8 h-8 text-green-500" />
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
           </Link>
         </div>
 
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">新しいパスワードを設定</CardTitle>
             <CardDescription>

@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, useState } from 'react'
+import { BookOpen, ChartNoAxesColumn, Check, Dices, Heart, User, Users, type LucideIcon } from 'lucide-react'
 import type { Profile, PlayReport, ScenarioPreference } from '@/lib/types'
 import { getRolePreferenceLabel, SCENARIO_TENDENCY_TAGS } from '@/lib/trpg-preferences'
 
@@ -43,7 +44,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
           padding: 40,
           fontFamily:
             '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif',
-          color: '#1f2937',
+          color: '#1f1f1f',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
@@ -63,14 +64,14 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
               </div>
               {profile.tier === 'streamer' && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                  <TierPill label="配信者" color="#9333ea" />
+                  <TierPill label="配信者" color="#171717" />
                 </div>
               )}
             </div>
           </Section>
 
           <Section style={{ flex: 1, minWidth: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="👤" title="自己紹介" />
+            <SectionTitle icon={User} title="自己紹介" />
             <div
               style={{
                 fontSize: 17,
@@ -89,7 +90,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
         {/* ─── Row 2: Stats | GM/PL ─── */}
         <div style={{ display: 'flex', gap: 20, height: 190, flexShrink: 0 }}>
           <Section style={{ flex: 1, minWidth: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="📊" title="統計" />
+            <SectionTitle icon={ChartNoAxesColumn} title="統計" />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 10, flex: 1, alignContent: 'center' }}>
               <StatBox label="総セッション" value={stats.totalSessions} suffix="回" />
               <StatBox label="生還率" value={stats.survivalRate} suffix="%" />
@@ -100,7 +101,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
           </Section>
 
           <Section style={{ width: 280, padding: 28, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="👥" title="GM/PL 傾向" />
+            <SectionTitle icon={Users} title="GM/PL 傾向" />
             <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
               <RolePreferenceBar value={profile.role_preference} />
             </div>
@@ -110,7 +111,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
         {/* ─── Row 3: Favorites | Play style ─── */}
         <div style={{ display: 'flex', gap: 20, height: 410, flexShrink: 0 }}>
           <Section style={{ flex: 1, minWidth: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="📖" title="好きなシナリオ" />
+            <SectionTitle icon={BookOpen} title="好きなシナリオ" />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14, flex: 1, minHeight: 0 }}>
               {favoriteSlots.map((report, idx) =>
                 report ? <ScenarioCard key={report.id} report={report} /> : <ScenarioPlaceholder key={`empty-${idx}`} />
@@ -119,7 +120,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
           </Section>
 
           <Section style={{ width: 280, padding: 28, display: 'flex', flexDirection: 'column' }}>
-            <SectionTitle icon="🎲" title="得意な遊び方" />
+            <SectionTitle icon={Dices} title="得意な遊び方" />
             {(profile.play_style_tags?.length ?? 0) > 0 || profile.play_style_other ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -139,7 +140,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
 
         {/* ─── Row 4: 好きなシナリオ傾向（選択肢は設定画面と同じ） ─── */}
         <Section style={{ flex: 1, minHeight: 0, padding: 28, display: 'flex', flexDirection: 'column' }}>
-          <SectionTitle icon="❤" title="好きなシナリオ傾向" />
+          <SectionTitle icon={Heart} title="好きなシナリオ傾向" />
           <div
             style={{
               display: 'grid',
@@ -213,11 +214,11 @@ function Section({ children, style }: { children: React.ReactNode; style?: React
   )
 }
 
-function SectionTitle({ icon, title }: { icon: string; title: string }) {
+function SectionTitle({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexShrink: 0 }}>
-      <span style={{ fontSize: 18 }}>{icon}</span>
-      <span style={{ fontSize: 18, fontWeight: 700, color: '#374151' }}>{title}</span>
+      <Icon size={20} color="#333333" style={{ flexShrink: 0 }} />
+      <span style={{ fontSize: 18, fontWeight: 700, color: '#333333' }}>{title}</span>
     </div>
   )
 }
@@ -294,7 +295,7 @@ function StatBox({ label, value, suffix }: { label: string; value: number; suffi
       }}
     >
       <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 6, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: text.length > 5 ? 21 : 26, whiteSpace: 'nowrap', fontWeight: 800, color: '#111827', lineHeight: '26px' }}>
+      <div style={{ fontSize: text.length > 5 ? 21 : 26, whiteSpace: 'nowrap', fontWeight: 800, color: '#171717', lineHeight: '26px' }}>
         {text}
         <span style={{ fontSize: 13, fontWeight: 600, color: '#6b7280', marginLeft: 2 }}>{suffix}</span>
       </div>
@@ -304,7 +305,7 @@ function StatBox({ label, value, suffix }: { label: string; value: number; suffi
 
 function Tag({ label }: { label: string }) {
   return (
-    <div style={{ fontSize: 15, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', color: '#374151' }}>
+    <div style={{ fontSize: 15, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', color: '#333333' }}>
       {label}
     </div>
   )
@@ -367,7 +368,7 @@ function ScenarioCard({ report }: { report: PlayReport }) {
         {/* 余白のある要素を行数で切ると次の行がはみ出して見えるため、文字だけを包む */}
         <div
           style={{
-            color: hasCover ? '#ffffff' : '#1f2937',
+            color: hasCover ? '#ffffff' : '#1f1f1f',
             textAlign: hasCover ? 'left' : 'center',
             fontSize: 15,
             fontWeight: 700,
@@ -391,8 +392,8 @@ function Checkbox({ label, checked }: { label: string; checked: boolean }) {
           width: 24,
           height: 24,
           borderRadius: 4,
-          border: checked ? '2px solid #111827' : '1.5px solid #d1d5db',
-          background: checked ? '#111827' : '#ffffff',
+          border: checked ? '2px solid #171717' : '1.5px solid #d1d5db',
+          background: checked ? '#171717' : '#ffffff',
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
@@ -403,14 +404,14 @@ function Checkbox({ label, checked }: { label: string; checked: boolean }) {
           lineHeight: 1,
         }}
       >
-        {checked && '✓'}
+        {checked && <Check size={18} strokeWidth={3.5} />}
       </div>
       <span
         style={{
           fontSize: 18,
           lineHeight: 1.4,
           fontWeight: checked ? 700 : 500,
-          color: checked ? '#111827' : '#9ca3af',
+          color: checked ? '#171717' : '#9ca3af',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -456,9 +457,9 @@ function RolePreferenceBar({ value }: { value: 'pl_main' | 'gm_main' | 'both' | 
           marginBottom: 14,
         }}
       >
-        <span style={{ color: '#374151' }}>GM</span>
+        <span style={{ color: '#333333' }}>GM</span>
         <span style={{ color: '#9ca3af', fontWeight: 600 }}>{label}</span>
-        <span style={{ color: '#374151' }}>PL</span>
+        <span style={{ color: '#333333' }}>PL</span>
       </div>
       <div
         style={{
@@ -476,7 +477,7 @@ function RolePreferenceBar({ value }: { value: 'pl_main' | 'gm_main' | 'both' | 
             width: 20,
             height: 20,
             borderRadius: '50%',
-            background: '#111827',
+            background: '#171717',
             border: '3px solid #fff',
             boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
           }}

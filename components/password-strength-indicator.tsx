@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Check, Circle } from 'lucide-react'
 
 interface PasswordStrengthIndicatorProps {
   password: string
@@ -34,21 +35,25 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
       </div>
       <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
         <div
-          className={`h-full ${strength.color} transition-all duration-300`}
+          className={`h-full ${strength.color}`}
           style={{ width: `${(strength.score / 3) * 100}%` }}
         />
       </div>
       <ul className="text-xs text-muted-foreground space-y-1">
-        <li className={password.length >= 8 ? 'text-primary' : ''}>
-          ✓ 8文字以上
-        </li>
-        <li className={/\d/.test(password) ? 'text-primary' : ''}>
-          ✓ 数字を含む
-        </li>
-        <li className={/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password) ? 'text-primary' : ''}>
-          ✓ 特殊文字を含む
-        </li>
+        <Requirement met={password.length >= 8}>8文字以上</Requirement>
+        <Requirement met={/\d/.test(password)}>数字を含む</Requirement>
+        <Requirement met={/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)}>特殊文字を含む</Requirement>
       </ul>
     </div>
+  )
+}
+
+function Requirement({ met, children }: { met: boolean; children: string }) {
+  const Icon = met ? Check : Circle
+  return (
+    <li className={`flex items-center gap-1.5 ${met ? 'text-primary' : ''}`}>
+      <Icon className="h-3 w-3 shrink-0" aria-label={met ? '達成' : '未達成'} />
+      {children}
+    </li>
   )
 }

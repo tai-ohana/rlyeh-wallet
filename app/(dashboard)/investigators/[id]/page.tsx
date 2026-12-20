@@ -16,6 +16,7 @@ import {
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import type { Investigator, InvestigatorSession, InvestigatorStatus } from '@/lib/types'
+import { InvestigatorGallery } from '@/components/investigator-gallery'
 import { LinkSessionDialog } from '@/components/link-session-dialog'
 import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import { formatDate } from '@/lib/utils'
@@ -166,7 +167,7 @@ export default function InvestigatorDetailPage() {
               <Link href={`/user/${owner.username}`} className="flex w-fit items-center gap-1.5 text-sm text-white/70 hover:text-white">
                 <Avatar className="h-5 w-5 rounded-md">
                   <AvatarImage src={owner.avatar_url || undefined} className="rounded-md" />
-                  <AvatarFallback className="rounded-md text-[10px] text-foreground">{(owner.display_name || owner.username).slice(0, 1)}</AvatarFallback>
+                  <AvatarFallback className="rounded-md text-2xs text-foreground">{(owner.display_name || owner.username).slice(0, 1)}</AvatarFallback>
                 </Avatar>
                 {owner.display_name || owner.username}
               </Link>
@@ -194,7 +195,7 @@ export default function InvestigatorDetailPage() {
             {investigator.tags?.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {investigator.tags.map(tag => (
-                  <span key={tag} className="text-[11px] px-2 py-0.5 rounded-md bg-white/10 text-white/60">{tag}</span>
+                  <span key={tag} className="text-2xs px-2 py-0.5 rounded-md bg-white/10 text-white/60">{tag}</span>
                 ))}
               </div>
             )}
@@ -204,13 +205,20 @@ export default function InvestigatorDetailPage() {
 
       {/* Backstory */}
       {investigator.backstory && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="p-5">
             <p className="text-sm font-semibold text-muted-foreground mb-2">バックストーリー</p>
             <p className="text-sm leading-relaxed whitespace-pre-wrap">{investigator.backstory}</p>
           </CardContent>
         </Card>
       )}
+
+      <InvestigatorGallery
+        investigatorId={id}
+        name={investigator.name}
+        isOwn={isOwn}
+        onAvatarChanged={load}
+      />
 
       {/* Session history */}
       <div className="space-y-3">
@@ -235,7 +243,7 @@ export default function InvestigatorDetailPage() {
               const result = s.result ? RESULT_LABELS[s.result] : null
               return (
                 <div key={s.id} className="flex items-center gap-1">
-                  <Link href={`/reports/${s.play_report_id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/40 hover:border-border/70 transition-colors">
+                  <Link href={`/reports/${s.play_report_id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 rounded-xl bg-card border border-border/40 hover:border-border/70 transition-colors">
                     {/* Cover */}
                     <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-muted/30">
                       {report.cover_image_url ? (

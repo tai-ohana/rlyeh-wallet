@@ -148,7 +148,7 @@ export function MentionApprovalBadge({ count, className }: MentionApprovalBadgeP
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center min-w-[18px] h-[18px] text-[10px] font-bold',
+        'inline-flex items-center justify-center min-w-[18px] h-[18px] text-2xs font-bold',
         'bg-amber-500 text-white rounded-full px-1',
         className
       )}

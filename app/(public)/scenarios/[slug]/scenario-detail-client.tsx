@@ -36,7 +36,7 @@ const RESULT_CONFIG: Record<string, { label: string; icon: React.ReactNode; styl
 
 function StatBlock({ label, value, icon }: { label: string; value: React.ReactNode; icon: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1 p-4 rounded-xl bg-card/60 border border-border/40">
+    <div className="flex flex-col items-center justify-center gap-1 p-4 rounded-xl bg-card border border-border/40">
       <div className="text-muted-foreground/60">{icon}</div>
       <div className="text-xl font-bold">{value}</div>
       <div className="text-xs text-muted-foreground">{label}</div>
@@ -133,7 +133,7 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
 
       {/* KP 一覧 */}
       {kpStats.length > 0 && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="p-5">
             <h2 className="font-semibold text-sm mb-3 flex items-center gap-2">
               <User2 className="w-4 h-4 text-muted-foreground" />
@@ -146,24 +146,24 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
                     <div className="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-accent transition-colors">
                       <Avatar className="w-8 h-8 rounded-lg shrink-0">
                         <AvatarImage src={kp.avatar_url || undefined} className="rounded-lg" />
-                        <AvatarFallback className="rounded-lg text-[11px]">
+                        <AvatarFallback className="rounded-lg text-2xs">
                           {(kp.display_name || kp.username).slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
                         <p className="text-xs font-medium truncate">{kp.display_name || kp.username}</p>
-                        <p className="text-[11px] text-muted-foreground">{kp.run_count}回開催</p>
+                        <p className="text-2xs text-muted-foreground">{kp.run_count}回開催</p>
                       </div>
                     </div>
                   </Link>
                 ) : (
                   <div key={`anon-${kp.run_count}`} className="flex items-center gap-2.5 p-2.5">
                     <Avatar className="w-8 h-8 rounded-lg shrink-0">
-                      <AvatarFallback className="rounded-lg text-[11px]">?</AvatarFallback>
+                      <AvatarFallback className="rounded-lg text-2xs">?</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
                       <p className="text-xs font-medium truncate text-muted-foreground">未登録ユーザー</p>
-                      <p className="text-[11px] text-muted-foreground">{kp.run_count}回</p>
+                      <p className="text-2xs text-muted-foreground">{kp.run_count}回</p>
                     </div>
                   </div>
                 )
@@ -192,7 +192,7 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
 
               return (
                 <Link key={report.id} href={`/reports/${report.id}`}>
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/40 hover:border-border/70 transition-colors">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border/40 hover:border-border/70 transition-colors">
                     {/* Cover */}
                     <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-muted/30">
                       {report.cover_image_url ? (
@@ -211,7 +211,7 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
                         <div className="flex items-center gap-1.5 mb-0.5">
                           <Avatar className="w-4 h-4 rounded-sm">
                             <AvatarImage src={author.avatar_url || undefined} className="rounded-sm" />
-                            <AvatarFallback className="text-[9px] rounded-sm">
+                            <AvatarFallback className="text-2xs rounded-sm">
                               {(author.display_name || author.username).slice(0, 1).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
@@ -224,7 +224,7 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
                         <p className="text-xs text-muted-foreground/70 line-clamp-1">{report.impression}</p>
                       )}
                       {report.play_date_start && (
-                        <p className="text-[11px] text-muted-foreground/50 mt-0.5">
+                        <p className="text-2xs text-muted-foreground/50 mt-0.5">
                           {formatDate(report.play_date_start)}
                         </p>
                       )}
@@ -246,7 +246,7 @@ export function ScenarioDetailClient({ stats, kpStats, recentReports }: Props) {
       </div>
 
       {/* CTA for non-logged-in */}
-      <div className="rounded-2xl border border-border/50 bg-card/40 p-6 text-center space-y-3">
+      <div className="rounded-2xl border border-border/50 bg-card p-6 text-center space-y-3">
         <p className="text-sm font-medium">このシナリオを通過した？記録を残してみよう</p>
         <p className="text-xs text-muted-foreground">R&apos;lyeh Wallet に記録すると、シナリオDBの統計に貢献できます。</p>
         <Link href="/auth/sign-up">

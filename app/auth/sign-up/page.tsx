@@ -130,7 +130,7 @@ export default function SignUpPage() {
           </Link>
         </div>
 
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">新規登録</CardTitle>
             <CardDescription>

@@ -94,7 +94,7 @@ export function StreamerSettings({
 
   return (
     <div className="space-y-6">
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Link2 className="w-5 h-5" />
@@ -140,7 +140,7 @@ export function StreamerSettings({
         </CardContent>
       </Card>
 
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ImageIcon className="w-5 h-5" />
@@ -177,7 +177,7 @@ export function StreamerSettings({
         </CardContent>
       </Card>
 
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Palette className="w-5 h-5" />

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { Check, Sparkles } from 'lucide-react'
+import { Check } from 'lucide-react'
 
 interface SuccessAnimationProps {
   show: boolean
@@ -25,7 +25,7 @@ export function SuccessAnimation({
     Array.from({ length: 20 }).map((_, i) => ({
       left: Math.random() * 100,
       top: Math.random() * 100,
-      color: ['#8B5CF6', '#EC4899', '#10B981', '#F59E0B', '#3B82F6'][i % 5],
+      color: ['#c9b07a', '#e9dfc8', '#3c5278'][i % 3],
       delay: Math.random() * 0.5,
       duration: 1 + Math.random()
     }))
@@ -60,7 +60,7 @@ export function SuccessAnimation({
     >
       <div 
         className={cn(
-          'flex flex-col items-center gap-6 transition-all duration-500',
+          'flex flex-col items-center gap-6 transition duration-500',
           isAnimating ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
         )}
       >
@@ -75,11 +75,6 @@ export function SuccessAnimation({
           <div className="relative w-24 h-24 rounded-full bg-primary flex items-center justify-center animate-scale-in">
             <Check className="w-12 h-12 text-primary-foreground animate-draw-check" />
           </div>
-
-          {/* Sparkles */}
-          <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-yellow-400 animate-sparkle-1" />
-          <Sparkles className="absolute -bottom-1 -left-3 w-5 h-5 text-yellow-400 animate-sparkle-2" />
-          <Sparkles className="absolute top-0 -left-4 w-4 h-4 text-yellow-400 animate-sparkle-3" />
         </div>
 
         {/* Message */}

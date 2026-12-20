@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'
-import { Trophy, ChevronDown, ChevronRight, Clock, Calendar } from 'lucide-react'
+import { ChevronDown, ChevronRight, Clock, Calendar, Footprints } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { PlayReport, Profile } from '@/lib/types'
 
@@ -232,7 +232,7 @@ function TimelineEntry({
                 key={role}
                 variant="secondary"
                 className={cn(
-                  'text-[10px] px-1.5 py-0',
+                  'text-2xs px-1.5 py-0',
                   role === 'KP'
                     ? 'bg-blue-500/10 text-blue-600 border-blue-500/20'
                     : 'bg-green-500/10 text-green-600 border-green-500/20'
@@ -244,7 +244,7 @@ function TimelineEntry({
             {resultInfo && (
               <span
                 className={cn(
-                  'text-[10px] px-1.5 py-0.5 rounded-md',
+                  'text-2xs px-1.5 py-0.5 rounded-md',
                   resultInfo.className
                 )}
               >
@@ -279,7 +279,7 @@ function MilestoneEntry({ milestone }: { milestone: Milestone }) {
       <div className="absolute left-[7px] top-3 w-3 h-3 rotate-45 bg-primary/80 border border-primary" />
 
       <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20">
-        <Trophy className="w-4 h-4 text-primary shrink-0" />
+        <Footprints className="w-4 h-4 text-primary shrink-0" />
         <span className="text-sm font-medium text-primary">
           {milestone.label}
         </span>
@@ -360,7 +360,7 @@ export function ActivityTimeline({
 
   if (reports.length === 0) {
     return (
-      <div className="text-center py-12 bg-card/50 rounded-lg border border-border/50">
+      <div className="text-center py-12 bg-card rounded-lg border border-border/50">
         <p className="text-muted-foreground">まだセッション記録がありません</p>
       </div>
     )

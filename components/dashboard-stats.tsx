@@ -4,12 +4,12 @@ import React from 'react'
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import {
-    Gamepad2,
-    Calendar,
-    Users,
-    BookOpen,
-    Trophy,
-    TrendingUp
+  Gamepad2,
+  Calendar,
+  Users,
+  BookOpen,
+  TrendingUp,
+  Dices,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -43,7 +43,7 @@ export function DashboardStats({
             value: totalReports,
             icon: <Gamepad2 className="w-5 h-5" />,
             href: '/mypage',
-            color: 'text-purple-500',
+            color: 'text-primary',
             subtext: 'シナリオ',
         },
         {
@@ -51,7 +51,7 @@ export function DashboardStats({
             value: thisMonthReports,
             icon: <Calendar className="w-5 h-5" />,
             href: '/mypage',
-            color: 'text-blue-500',
+            color: 'text-primary',
             subtext: '卓',
         },
         {
@@ -59,21 +59,21 @@ export function DashboardStats({
             value: friendsCount,
             icon: <Users className="w-5 h-5" />,
             href: '/friends',
-            color: 'text-green-500',
+            color: 'text-primary',
             subtext: '人',
         },
         {
             label: '作者',
             value: uniqueAuthors,
             icon: <BookOpen className="w-5 h-5" />,
-            color: 'text-amber-500',
+            color: 'text-primary',
             subtext: '人の作品',
         },
         {
             label: 'シナリオ',
             value: uniqueScenarios,
-            icon: <Trophy className="w-5 h-5" />,
-            color: 'text-pink-500',
+            icon: <Dices className="w-5 h-5" />,
+            color: 'text-primary',
             subtext: '種類',
         },
     ]
@@ -88,9 +88,9 @@ export function DashboardStats({
                     const content = (
                         <Card
                             className={cn(
-                                'flex-shrink-0 p-4 min-w-[120px] bg-card/60 backdrop-blur-sm',
+                                'flex-shrink-0 p-4 min-w-[120px] bg-card',
                                 'border-border/50 hover:border-border hover:bg-card/80',
-                                'transition-all duration-200 cursor-pointer',
+                                'transition duration-200 cursor-pointer',
                                 'group'
                             )}
                         >

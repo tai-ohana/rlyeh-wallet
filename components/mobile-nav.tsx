@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, BookOpen, Contact, Crown, Home, LogOut, Menu, Plus, Search, Settings, User, Users, Wallet } from 'lucide-react'
+import { Bell, BookOpen, Contact, Home, LogOut, Menu, Plus, Search, Settings, User, Users, Wallet } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { isActivePath, profileHref } from '@/lib/sidebar'
 import type { Profile } from '@/lib/types'
@@ -15,7 +16,7 @@ interface MobileNavProps {
   onSignOut: () => void
 }
 
-const tabClass = 'relative flex h-14 flex-col items-center justify-center gap-0.5 text-[10px]'
+const tabClass = 'relative flex h-14 flex-col items-center justify-center gap-0.5 text-2xs'
 
 export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
   const pathname = usePathname()
@@ -28,7 +29,7 @@ export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
     { label: 'ソーシャル', href: '/social', icon: Users },
     { label: 'プロフィール', href: profileHref(profile?.username), icon: User },
     ...(!profile?.tier || profile.tier === 'free'
-      ? [{ label: 'ウォレットを取得', href: '/pricing', icon: Crown }]
+      ? [{ label: 'ウォレットを取得', href: '/pricing', icon: Clasp }]
       : []),
     { label: '設定', href: '/settings', icon: Settings },
   ]
@@ -51,7 +52,7 @@ export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
   return (
     <nav
       aria-label="メインメニュー"
-      className="sm:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border/40 glass-strong pb-[env(safe-area-inset-bottom)]"
+      className="sm:hidden fixed inset-x-0 bottom-0 z-40 glass-strong border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-5">
         {renderTab('ホーム', '/dashboard', Home)}

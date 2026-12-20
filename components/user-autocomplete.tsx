@@ -286,7 +286,7 @@ export function UserAutocomplete({
                     {suggestion.profile.display_name || suggestion.profile.username}
                   </span>
                   {suggestion.isFriend && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-medium bg-primary/10 text-primary rounded">
+                    <span className="px-1.5 py-0.5 text-2xs font-medium bg-primary/10 text-primary rounded">
                       フレンド
                     </span>
                   )}

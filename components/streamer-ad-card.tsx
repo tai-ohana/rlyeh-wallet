@@ -7,7 +7,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Video, X, ExternalLink } from 'lucide-react'
+import { X, ExternalLink } from 'lucide-react'
+import { Lighthouse } from '@/components/icons'
 import type { PlayReport, Profile } from '@/lib/types'
 import { createClient } from '@/lib/supabase/client'
 
@@ -51,11 +52,11 @@ export function StreamerAdCard({
     }
 
     return (
-        <Card className="relative overflow-hidden border-purple-500/30 bg-gradient-to-br from-purple-500/5 to-transparent">
+        <Card className="relative overflow-hidden bg-card">
             {/* Ad Label */}
             <div className="absolute top-2 left-2 z-10">
-                <Badge variant="secondary" className="text-xs bg-purple-500/20 text-purple-600">
-                    <Video className="w-3 h-3 mr-1" />
+                <Badge variant="secondary" className="text-xs bg-secondary text-foreground">
+                    <Lighthouse className="w-3 h-3 mr-1" />
                     配信者のおすすめ
                 </Badge>
             </div>
@@ -116,8 +117,8 @@ export function StreamerAdCard({
                                     @{streamer.username}
                                 </p>
                             </div>
-                            <Badge variant="outline" className="text-purple-600 border-purple-500/30">
-                                <Video className="w-3 h-3 mr-1" />
+                            <Badge variant="outline" className="text-brass border-brass/30">
+                                <Lighthouse className="w-3 h-3 mr-1" />
                                 配信者
                             </Badge>
                         </div>

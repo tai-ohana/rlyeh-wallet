@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { ListSkeleton } from '@/components/page-skeletons'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,6 @@ import { Input } from '@/components/ui/input'
 import {
   Users,
   UserPlus,
-  Star,
   Loader2,
   UserCheck,
   Search,
@@ -19,6 +19,7 @@ import {
   X,
   Clock,
 } from 'lucide-react'
+import { Lighthouse } from '@/components/icons'
 import { TierBadge } from '@/components/tier-badge'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -274,9 +275,7 @@ export default function SocialPage() {
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border/50 px-4 py-3">
           <h1 className="text-xl font-bold">ソーシャル</h1>
         </div>
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
+        <ListSkeleton />
       </div>
     )
   }
@@ -304,7 +303,7 @@ export default function SocialPage() {
             onClick={() => setActiveTab('following')}
             count={following.length}
           >
-            <Star className="w-3.5 h-3.5" />
+            <Lighthouse className="w-3.5 h-3.5" />
             フォロー中
           </TabButton>
           {pendingRequests.length > 0 && (
@@ -377,7 +376,7 @@ export default function SocialPage() {
             ))
           ) : following.length === 0 ? (
             <EmptyState
-              icon={<Star className="w-8 h-8" />}
+              icon={<Lighthouse className="w-8 h-8" />}
               title="フォロー中のユーザーがいません"
               description="配信者をフォローして最新セッションをチェック"
               actionLabel="配信者を探す"
@@ -443,7 +442,7 @@ function TabButton({
     >
       {children}
       <span className={cn(
-        'text-[11px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1',
+        'text-2xs min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1',
         highlight && !active
           ? 'bg-primary text-primary-foreground font-bold'
           : active

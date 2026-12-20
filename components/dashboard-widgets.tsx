@@ -8,21 +8,23 @@ import {
   Flame,
   BookOpen,
   Calendar,
-  Star,
+  Footprints,
+  Stamp,
   TrendingUp,
   Users,
   Skull,
   Moon,
   Eye,
-  Crown,
+  Feather,
+  Landmark,
   Compass,
   Scroll,
   Shield,
   Swords,
   UserPlus,
 } from 'lucide-react'
+import { Medal } from '@/components/medal'
 import type { Profile } from '@/lib/types'
-import { NumberTicker } from '@/components/ui/number-ticker'
 
 // =============================================
 // 1. Welcome Header — Greeting + quick stats in feed column
@@ -61,13 +63,10 @@ export function WelcomeHeader({
           <h2 className="text-lg font-bold">{firstName}さん</h2>
         </div>
         {streak > 0 && (
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 shadow-depth-1">
-            <Flame className="w-3.5 h-3.5 text-orange-500" />
-            <NumberTicker
-              value={streak}
-              className="text-sm font-bold text-foreground"
-            />
-            <span className="text-[11px] text-muted-foreground">週連続</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/30 shadow-depth-1">
+            <Flame className="w-3.5 h-3.5 text-primary" />
+            <span className="text-sm font-bold text-foreground tabular-nums">{streak}</span>
+            <span className="text-2xs text-muted-foreground">週連続</span>
           </div>
         )}
       </div>
@@ -78,13 +77,11 @@ export function WelcomeHeader({
           icon={<BookOpen className="w-3.5 h-3.5" />}
           value={totalReports}
           label="通過"
-          color="blue"
         />
         <QuickStatPill
           icon={<Calendar className="w-3.5 h-3.5" />}
           value={thisMonthReports}
           label="今月"
-          color="green"
         />
         <SanityPill sanity={sanity} />
       </div>
@@ -96,33 +93,25 @@ function QuickStatPill({
   icon,
   value,
   label,
-  color,
 }: {
   icon: React.ReactNode
   value: number
   label: string
-  color: 'blue' | 'green' | 'orange' | 'purple'
 }) {
-  const iconColorMap = {
-    blue: 'text-sky-500',
-    green: 'text-emerald-500',
-    orange: 'text-orange-500',
-    purple: 'text-violet-500',
-  }
-
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 shadow-depth-1 shrink-0">
-      <span className={iconColorMap[color]}>{icon}</span>
-      <NumberTicker value={value} className="text-sm font-bold text-foreground" />
-      <span className="text-[11px] text-muted-foreground">{label}</span>
+    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/30 shadow-depth-1 shrink-0">
+      <span className="text-primary">{icon}</span>
+      <span className="text-sm font-bold text-foreground tabular-nums">{value}</span>
+      <span className="text-2xs text-muted-foreground">{label}</span>
     </div>
   )
 }
 
 // SAN値 pill — fun CoC gamification
 function SanityPill({ sanity }: { sanity: number }) {
+  // 下がったときだけ色で知らせる
   const iconColor = sanity >= 70
-    ? 'text-emerald-500'
+    ? 'text-primary'
     : sanity >= 40
       ? 'text-amber-500'
       : 'text-rose-500'
@@ -134,10 +123,10 @@ function SanityPill({ sanity }: { sanity: number }) {
       : <Skull className="w-3.5 h-3.5" />
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 shadow-depth-1 shrink-0">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/30 shadow-depth-1 shrink-0">
       <span className={iconColor}>{sanityIcon}</span>
-      <span className="text-[11px] font-medium text-muted-foreground">SAN</span>
-      <NumberTicker value={sanity} className="text-sm font-bold text-foreground" />
+      <span className="text-2xs font-medium text-muted-foreground">SAN</span>
+      <span className="text-sm font-bold text-foreground tabular-nums">{sanity}</span>
     </div>
   )
 }
@@ -156,54 +145,54 @@ export function RoleStats({ plCount, kpCount, totalReports }: RoleStatsProps) {
   const kpRatio = totalReports > 0 ? Math.round((kpCount / totalReports) * 100) : 0
 
   return (
-    <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
+    <div className="rounded-2xl border bg-card shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Swords className="w-4 h-4 text-violet-500" />
+        <Swords className="w-4 h-4 text-primary" />
         探索スタイル
       </h3>
       <div className="grid grid-cols-2 gap-3">
         {/* PL */}
-        <div className="rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 text-center">
+        <div className="rounded-2xl bg-background border border-border/30 p-3 text-center">
           <div className="flex items-center justify-center gap-1.5 mb-1">
-            <Shield className="w-3.5 h-3.5 text-sky-500" />
-            <span className="text-[11px] font-medium text-muted-foreground">PL（探索者）</span>
+            <Shield className="w-3.5 h-3.5 text-primary" />
+            <span className="text-2xs font-medium text-muted-foreground">PL（探索者）</span>
           </div>
-          <p className="text-2xl font-semibold tracking-tight text-foreground">{plCount}<span className="text-[10px] text-muted-foreground ml-1 font-normal">回</span></p>
+          <p className="text-2xl font-semibold tracking-tight text-foreground">{plCount}<span className="text-2xs text-muted-foreground ml-1 font-normal">回</span></p>
           {totalReports > 0 && (
             <div className="mt-2">
               <div className="h-1 bg-muted/60 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-sky-400 to-sky-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-primary/60 to-primary rounded-full"
                   style={{ width: `${plRatio}%` }}
                 />
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">{plRatio}%</p>
+              <p className="text-2xs text-muted-foreground mt-1">{plRatio}%</p>
             </div>
           )}
         </div>
         {/* KP */}
-        <div className="rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 text-center">
+        <div className="rounded-2xl bg-background border border-border/30 p-3 text-center">
           <div className="flex items-center justify-center gap-1.5 mb-1">
-            <Crown className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-[11px] font-medium text-muted-foreground">KP（進行役）</span>
+            <Feather className="w-3.5 h-3.5 text-primary" />
+            <span className="text-2xs font-medium text-muted-foreground">KP（進行役）</span>
           </div>
-          <p className="text-2xl font-semibold tracking-tight text-foreground">{kpCount}<span className="text-[10px] text-muted-foreground ml-1 font-normal">回</span></p>
+          <p className="text-2xl font-semibold tracking-tight text-foreground">{kpCount}<span className="text-2xs text-muted-foreground ml-1 font-normal">回</span></p>
           {totalReports > 0 && (
             <div className="mt-2">
               <div className="h-1 bg-muted/60 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-brass/70 to-brass rounded-full"
                   style={{ width: `${kpRatio}%` }}
                 />
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">{kpRatio}%</p>
+              <p className="text-2xs text-muted-foreground mt-1">{kpRatio}%</p>
             </div>
           )}
         </div>
       </div>
       {/* Style label */}
       {totalReports > 0 && (
-        <p className="text-[11px] text-muted-foreground text-center mt-2.5">
+        <p className="text-2xs text-muted-foreground text-center mt-2.5">
           {plCount === 0 && kpCount === 0
             ? 'まだ記録がありません'
             : plCount > kpCount * 2
@@ -234,9 +223,9 @@ export function ActiveFriends({ friends }: ActiveFriendsProps) {
   if (friends.length === 0) return null
 
   return (
-    <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
+    <div className="rounded-2xl border bg-card shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Users className="w-4 h-4 text-sky-500" />
+        <Users className="w-4 h-4 text-primary" />
         アクティブなフレンド
       </h3>
       <div className="space-y-1">
@@ -270,12 +259,12 @@ export function ActiveFriends({ friends }: ActiveFriendsProps) {
                   {friend.profile.display_name || friend.profile.username}
                 </p>
                 {friend.recentScenario && (
-                  <p className="text-[11px] text-muted-foreground truncate">
+                  <p className="text-2xs text-muted-foreground truncate">
                     {friend.recentScenario}
                   </p>
                 )}
               </div>
-              <span className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
+              <span className="text-2xs text-muted-foreground shrink-0 tabular-nums">
                 {timeAgo}
               </span>
             </Link>
@@ -333,9 +322,9 @@ export function SuggestedUsers({ users }: SuggestedUsersProps) {
   }
 
   return (
-    <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
+    <div className="rounded-2xl border bg-card shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <UserPlus className="w-4 h-4 text-emerald-500" />
+        <UserPlus className="w-4 h-4 text-primary" />
         おすすめユーザー
       </h3>
       <div className="space-y-3">
@@ -356,13 +345,13 @@ export function SuggestedUsers({ users }: SuggestedUsersProps) {
               >
                 {u.profile.display_name || u.profile.username}
               </Link>
-              <p className="text-[10px] text-muted-foreground truncate">
+              <p className="text-2xs text-muted-foreground truncate">
                 {reasonLabel(u)}
               </p>
             </div>
             <Link
               href={`/user/${u.profile.username}`}
-              className="shrink-0 text-[11px] text-primary hover:underline font-medium"
+              className="shrink-0 text-2xs text-primary hover:underline font-medium"
             >
               見る
             </Link>
@@ -383,12 +372,12 @@ interface InvestigatorRankProps {
 }
 
 const RANKS = [
-  { min: 0, title: '見習い探索者', icon: Compass, color: 'text-muted-foreground' },
-  { min: 5, title: '新米探索者', icon: Scroll, color: 'text-emerald-500' },
-  { min: 15, title: '一般探索者', icon: BookOpen, color: 'text-sky-500' },
-  { min: 30, title: 'ベテラン探索者', icon: Star, color: 'text-amber-500' },
-  { min: 50, title: '上級探索者', icon: Crown, color: 'text-violet-500' },
-  { min: 100, title: '伝説の探索者', icon: Eye, color: 'text-rose-500' },
+  { min: 0, title: '見習い探索者', icon: Compass },
+  { min: 5, title: '新米探索者', icon: Scroll },
+  { min: 15, title: '一般探索者', icon: BookOpen },
+  { min: 30, title: 'ベテラン探索者', icon: Footprints },
+  { min: 50, title: '上級探索者', icon: Landmark },
+  { min: 100, title: '伝説の探索者', icon: Eye },
 ]
 
 export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }: InvestigatorRankProps) {
@@ -412,20 +401,18 @@ export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }
   const Icon = rank.icon
 
   return (
-    <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
+    <div className="rounded-2xl border bg-card shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Compass className="w-4 h-4 text-violet-500" />
+        <Compass className="w-4 h-4 text-primary" />
         探索者ランク
       </h3>
 
       {/* Rank hero — glass badge with icon */}
-      <div className="flex items-center gap-3 rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 mb-3">
-        <div className="w-11 h-11 rounded-xl glass border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
-          <Icon className={`w-5 h-5 ${rank.color}`} />
-        </div>
+      <div className="flex items-center gap-3 rounded-2xl bg-background border border-border/30 p-3 mb-3">
+        <Medal icon={Icon} className="h-11 w-11" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground leading-tight">{rank.title}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <p className="text-2xs text-muted-foreground mt-0.5">
             {totalReports}回の通過 · 生還率 {survivalRate}%
           </p>
         </div>
@@ -434,17 +421,17 @@ export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }
       {/* Progress bar to next rank */}
       {nextRank && (
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[10px] text-muted-foreground">
+          <div className="flex justify-between text-2xs text-muted-foreground">
             <span>{rank.title}</span>
             <span>{nextRank.title}</span>
           </div>
           <div className="h-1 bg-muted/60 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-violet-400 to-violet-500 rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-brass/70 to-brass rounded-full"
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground text-center">
+          <p className="text-2xs text-muted-foreground text-center">
             あと{nextRank.min - totalReports}回で昇格
           </p>
         </div>
@@ -454,15 +441,15 @@ export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }
       <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/40">
         <div className="text-center">
           <p className="text-sm font-semibold tracking-tight text-foreground">{totalReports}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">通過数</p>
+          <p className="text-2xs text-muted-foreground mt-0.5">通過数</p>
         </div>
         <div className="text-center">
-          <p className="text-sm font-semibold tracking-tight text-foreground">{survivalRate}<span className="text-[10px] text-muted-foreground ml-0.5 font-normal">%</span></p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">生還率</p>
+          <p className="text-sm font-semibold tracking-tight text-foreground">{survivalRate}<span className="text-2xs text-muted-foreground ml-0.5 font-normal">%</span></p>
+          <p className="text-2xs text-muted-foreground mt-0.5">生還率</p>
         </div>
         <div className="text-center">
           <p className="text-sm font-semibold tracking-tight text-foreground">{uniqueScenarios}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">シナリオ</p>
+          <p className="text-2xs text-muted-foreground mt-0.5">シナリオ</p>
         </div>
       </div>
     </div>
@@ -497,7 +484,7 @@ export function MythosTip() {
   }, [])
 
   return (
-    <div className="rounded-2xl glass glass-sheen shadow-depth-1 bg-gradient-to-br from-transparent to-primary/5 p-4 mb-4">
+    <div className="rounded-2xl border bg-card shadow-depth-1 bg-gradient-to-br from-transparent to-primary/5 p-4 mb-4">
       <div className="flex items-start gap-2.5">
         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <Scroll className="w-4 h-4 text-primary" />
@@ -505,7 +492,7 @@ export function MythosTip() {
         <div className="flex-1 min-w-0">
           <p className="text-xs font-medium text-muted-foreground mb-1">今日の神話知識</p>
           <p className="text-sm leading-relaxed">{tip.text}</p>
-          <p className="text-[10px] text-muted-foreground mt-1.5">— {tip.source}</p>
+          <p className="text-2xs text-muted-foreground mt-1.5">— {tip.source}</p>
         </div>
       </div>
     </div>
@@ -536,10 +523,8 @@ export function MilestoneBanner({ totalReports }: MilestoneProps) {
 
   return (
     <div className="px-4 py-3 border-b border-border/40">
-      <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 border border-amber-500/25 backdrop-blur-md shadow-depth-1 glass-sheen">
-        <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-          <Star className="w-5 h-5 text-amber-500" />
-        </div>
+      <div className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-brass/30 thick">
+        <Medal icon={Stamp} />
         <div>
           <p className="text-sm font-bold">
             {milestone}回通過達成！

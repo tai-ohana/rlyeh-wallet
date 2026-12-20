@@ -55,19 +55,19 @@ export function UpgradeBanner({
   return (
     <div
       className={cn(
-        'rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 sm:p-4',
+        'rounded-lg border border-brass/30 bg-brass/5 p-3 sm:p-4',
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+        <AlertTriangle className="w-5 h-5 text-brass shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-amber-700 dark:text-amber-400">
+          <p className="text-sm text-brass">
             {bannerMessage}
           </p>
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-1.5 mt-2 text-sm font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition-colors"
+            className="inline-flex items-center gap-1.5 mt-2 text-sm font-medium text-brass hover:text-brass transition-colors"
           >
             <ArrowUpCircle className="w-4 h-4" />
             ウォレットを取得する
@@ -96,7 +96,7 @@ export function UpgradeInlineWarning({
   if (typeof limit !== 'number' || limit === Infinity || currentCount <= limit) return null
 
   return (
-    <p className={cn('text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1', className)}>
+    <p className={cn('text-xs text-brass flex items-center gap-1', className)}>
       <AlertTriangle className="w-3 h-3" />
       {featureName || limitKey}の上限（{limit}件）超過中 —
       <Link href="/pricing" className="underline hover:no-underline">

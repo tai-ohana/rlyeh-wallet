@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Heart, Calendar, Clock, BookOpen, Loader2, Sparkles, Users, MessageCircle, Share, Bookmark } from 'lucide-react'
+import { Heart, Calendar, Clock, BookOpen, Loader2, Users, MessageCircle, Share, Bookmark, Compass } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -45,7 +45,7 @@ const GRADIENTS = [
   'from-violet-900/80 via-indigo-900/60 to-slate-900',
   'from-rose-900/80 via-pink-900/60 to-slate-900',
   'from-emerald-900/80 via-teal-900/60 to-slate-900',
-  'from-amber-900/80 via-orange-900/60 to-slate-900',
+  'from-brass/80 via-orange-900/60 to-slate-900',
   'from-sky-900/80 via-blue-900/60 to-slate-900',
   'from-fuchsia-900/80 via-purple-900/60 to-slate-900',
 ]
@@ -132,7 +132,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
                   e.stopPropagation()
                   router.push(`/user/${profile.username}`)
                 }}
-                className="shrink-0"
+                className="relative tap shrink-0"
               >
                 <Avatar className="w-8 h-8 rounded-full hover:opacity-80 transition-opacity">
                   <AvatarImage src={profile.avatar_url || undefined} />
@@ -149,7 +149,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
                     e.stopPropagation()
                     router.push(`/user/${profile.username}`)
                   }}
-                  className="font-semibold truncate hover:underline"
+                  className="min-h-6 font-semibold truncate hover:underline"
                 >
                   {profile.display_name || profile.username}
                 </button>
@@ -165,8 +165,8 @@ export function FeedCard({ report, source }: FeedCardProps) {
           {/* ── Cover image (16:9 に統一し、カードの高さを揃える) ── */}
           <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-muted/20">
             {source === 'recommended' && (
-              <div className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-background/85 px-2 py-1 text-[11px] font-medium">
-                <Sparkles className="h-3 w-3 text-amber-500" />
+              <div className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-background/85 px-2 py-1 text-2xs font-medium">
+                <Compass className="h-3 w-3 text-primary" />
                 おすすめ
               </div>
             )}
@@ -217,7 +217,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
             )}
 
             {/* Meta chips */}
-            <div className="flex items-center gap-2 text-[12px] text-muted-foreground flex-wrap">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
               {report.scenario_author && (
                 <span className="flex items-center gap-1">
                   <BookOpen className="w-3 h-3 shrink-0" />
@@ -225,7 +225,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
                 </span>
               )}
               {report.edition && (
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 font-normal">
+                <Badge variant="outline" className="text-2xs px-1.5 py-0 h-4 font-normal">
                   {report.edition}
                 </Badge>
               )}
@@ -245,7 +245,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
 
             {/* Impression */}
             {report.impression && (
-              <p className="text-[14px] text-foreground/80 line-clamp-2 leading-relaxed">
+              <p className="text-sm text-foreground/80 line-clamp-2 leading-relaxed">
                 {report.impression}
               </p>
             )}
@@ -272,11 +272,11 @@ export function FeedCard({ report, source }: FeedCardProps) {
                             const uname = participantProfile?.username || p.username.slice(1)
                             router.push(`/user/${uname}`)
                           }}
-                          className="inline-flex items-center gap-1 hover:underline"
+                          className="inline-flex min-h-6 items-center gap-1 hover:underline"
                         >
                           <Avatar className="w-4 h-4 rounded-full">
                             <AvatarImage src={participantProfile?.avatar_url || undefined} />
-                            <AvatarFallback className="text-[8px]">
+                            <AvatarFallback className="text-2xs">
                               {displayName.charAt(0).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
@@ -284,7 +284,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
                           <Badge
                             variant="secondary"
                             className={cn(
-                              'text-[9px] px-1 py-0 h-3.5 leading-none',
+                              'text-2xs px-1 py-0 h-4 leading-none',
                               p.role === 'KP' ? 'bg-blue-500/10 text-blue-600' : 'bg-green-500/10 text-green-600'
                             )}
                           >
@@ -297,7 +297,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
                           <Badge
                             variant="secondary"
                             className={cn(
-                              'text-[9px] px-1 py-0 h-3.5 leading-none',
+                              'text-2xs px-1 py-0 h-4 leading-none',
                               p.role === 'KP' ? 'bg-blue-500/10 text-blue-600' : 'bg-green-500/10 text-green-600'
                             )}
                           >
@@ -341,13 +341,13 @@ export function FeedCard({ report, source }: FeedCardProps) {
               ) : (
                 <Heart
                   className={cn(
-                    'h-[17px] w-[17px] transition-all',
+                    'h-[17px] w-[17px] transition',
                     hasLiked ? 'fill-red-500 text-red-500' : 'text-muted-foreground'
                   )}
                 />
               )}
               {likesCount > 0 && (
-                <span className={cn('text-[13px]', hasLiked ? 'text-red-500' : 'text-muted-foreground')}>
+                <span className={cn('text-xs', hasLiked ? 'text-red-500' : 'text-muted-foreground')}>
                   {likesCount}
                 </span>
               )}

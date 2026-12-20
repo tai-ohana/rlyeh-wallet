@@ -1,4 +1,6 @@
-import { Check, Crown, Video } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { Clasp, Lighthouse } from '@/components/icons'
+import { Medal } from '@/components/medal'
 import { AcquireWalletButton } from '@/components/acquire-wallet-button'
 import { SubscriptionCheckout } from '@/components/subscription-checkout'
 import { getProductByTier } from '@/lib/subscription-products'
@@ -54,10 +56,10 @@ export default async function PricingPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-6 rounded-3xl glass-strong border border-amber-400/30 p-6 shadow-depth-2">
+        <section className="flex flex-col gap-6 rounded-3xl bg-card border border-brass/40 p-6 thick">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Crown className="h-5 w-5 text-amber-400" />
+              <Medal icon={Clasp} />
               {wallet.name}
             </h2>
             <p className="mt-3 text-3xl font-semibold tracking-tight">無料</p>
@@ -77,10 +79,10 @@ export default async function PricingPage() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-6 rounded-3xl glass border border-border/40 p-6 shadow-depth-1">
+        <section className="flex flex-col gap-6 rounded-3xl bg-card border border-border/40 p-6 shadow-depth-1">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Video className="h-5 w-5 text-purple-500" />
+              <Medal icon={Lighthouse} />
               {streamer.name}
             </h2>
             <p className="mt-3 text-3xl font-semibold tracking-tight">
@@ -107,7 +109,7 @@ export default async function PricingPage() {
         </section>
       </div>
 
-      <section className="space-y-4 rounded-2xl glass border border-border/40 px-6 py-5">
+      <section className="space-y-4 rounded-2xl bg-card border border-border/40 px-6 py-5">
         <h2 className="text-sm font-semibold">よくある質問</h2>
         <dl className="space-y-4 text-sm">
           {FAQ.map(({ q, a }) => (

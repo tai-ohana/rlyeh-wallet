@@ -4,8 +4,8 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { motion, useReducedMotion } from 'framer-motion'
-import { Heart, Calendar, Edit3, Loader2, Star } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Heart, Calendar, Edit3, Loader2, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
@@ -13,7 +13,8 @@ import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { PlayReport } from '@/lib/types'
 import { ReportTagDisplay } from '@/components/report-tag-input'
-import { fadeInUp, staggerContainer } from '@/lib/motion'
+import { Medal } from '@/components/medal'
+import { Tilt } from '@/components/tilt'
 
 interface SessionCardProps {
   report: PlayReport
@@ -101,47 +102,31 @@ export function SessionCard({
     }
   }
 
-  const prefersReducedMotion = useReducedMotion()
   const characterNames = report.participants
     ?.filter(p => p.role === 'PL' && p.character_name)
     .map(p => p.character_name)
     .join('、')
 
   return (
-    <motion.div
-      className="group break-inside-avoid mb-6"
-      variants={fadeInUp}
-      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-    >
+    <div className="group break-inside-avoid mb-6">
+      <Tilt max={compact ? 0 : 6} glare={!compact} innerClassName="rounded-3xl">
       <Link href={`/reports/${report.id}`} className="block">
         {/* Card Container */}
         <div className={cn(
-          "relative overflow-hidden rounded-3xl glass-sheen",
-          "bg-card/80 backdrop-blur-xl border",
+          "relative overflow-hidden rounded-3xl",
+          "bg-card border",
           isFavorite
-            ? "border-amber-400/60 dark:border-amber-500/40 ring-1 ring-amber-400/20"
+            ? "border-brass/60 ring-1 ring-brass/20"
             : report.is_mini
               ? "border-dashed border-border/60"
               : "border-border/40",
-          "shadow-depth-1",
+          "thick",
           "transition-[transform,box-shadow,border-color] duration-300 ease-out",
-          "hover:shadow-depth-3 hover:border-primary/30"
+          "hover:thick-raised hover:border-brass/50"
         )}>
-          {/* Holofoil sheen — reveals on hover */}
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 group-hover:opacity-100",
-              "transition-opacity duration-500",
-              "bg-gradient-to-b from-primary/10 via-transparent to-transparent",
-            )}
-          />
-          {/* Favorite star badge */}
+          {/* お気に入りのしおり */}
           {isFavorite && (
-            <div className="absolute top-2 left-2 z-10 flex items-center justify-center w-6 h-6 rounded-full glass border border-amber-400/40 shadow-depth-1">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-            </div>
+            <Medal icon={Bookmark} size="sm" className="absolute left-2 top-2 z-10" />
           )}
           {/* Image wrapper — only shown when image exists */}
           {report.cover_image_url && (
@@ -159,12 +144,13 @@ export function SessionCard({
               {showEdit && (
                 <button
                   type="button"
+                  aria-label="記録を編集"
                   onClick={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
                     router.push(`/reports/${report.id}/edit`)
                   }}
-                  className="absolute top-2 right-2 p-2 rounded-full bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+                  className="absolute top-2 right-2 p-2 rounded-full tap bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity hover:bg-background"
                 >
                   <Edit3 className="w-4 h-4 text-muted-foreground" />
                 </button>
@@ -176,12 +162,13 @@ export function SessionCard({
           {!report.cover_image_url && showEdit && (
             <button
               type="button"
+              aria-label="記録を編集"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
                 router.push(`/reports/${report.id}/edit`)
               }}
-              className="absolute top-2 right-2 p-2 rounded-full bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background z-10"
+              className="absolute top-2 right-2 p-2 rounded-full tap bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity hover:bg-background z-10"
             >
               <Edit3 className="w-4 h-4 text-muted-foreground" />
             </button>
@@ -191,7 +178,7 @@ export function SessionCard({
           <div className="p-4 space-y-2.5">
             {/* Mini badge */}
             {report.is_mini && (
-              <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full glass border border-border/40 text-muted-foreground tracking-wide">
+              <span className="inline-flex items-center text-2xs font-medium px-2 py-0.5 rounded-full bg-card border border-border/40 text-muted-foreground tracking-wide">
                 ミニ
               </span>
             )}
@@ -219,16 +206,16 @@ export function SessionCard({
                     return isTagged && pProfile ? (
                       <Avatar key={p.id || idx} className="w-5 h-5 rounded-full border-2 border-card">
                         <AvatarImage src={pProfile.avatar_url || undefined} />
-                        <AvatarFallback className="text-[8px]">{displayChar}</AvatarFallback>
+                        <AvatarFallback className="text-2xs">{displayChar}</AvatarFallback>
                       </Avatar>
                     ) : (
                       <Avatar key={p.id || idx} className="w-5 h-5 rounded-full border-2 border-card">
-                        <AvatarFallback className="text-[8px] bg-muted">{displayChar}</AvatarFallback>
+                        <AvatarFallback className="text-2xs bg-muted">{displayChar}</AvatarFallback>
                       </Avatar>
                     )
                   })}
                 </div>
-                <span className="text-[10px] text-muted-foreground truncate">
+                <span className="text-2xs text-muted-foreground truncate">
                   {report.participants.map(p => {
                     const isTagged = p.user_id && p.username?.startsWith('@')
                     const pProfile = p.profile
@@ -242,7 +229,7 @@ export function SessionCard({
 
             {/* PC */}
             {characterNames && (
-              <p className="truncate text-[11px] text-muted-foreground">PC: {characterNames}</p>
+              <p className="truncate text-2xs text-muted-foreground">PC: {characterNames}</p>
             )}
 
             {/* Author / Profile */}
@@ -254,11 +241,11 @@ export function SessionCard({
                   e.stopPropagation()
                   router.push(`/user/${report.profile!.username}`)
                 }}
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity text-left"
+                className="relative tap-y flex items-center gap-2 hover:opacity-80 transition-opacity text-left"
               >
                 <Avatar className="w-5 h-5 rounded-md">
                   <AvatarImage src={report.profile.avatar_url || undefined} className="rounded-md" />
-                  <AvatarFallback className="text-[10px] rounded-md">
+                  <AvatarFallback className="text-2xs rounded-md">
                     {(report.profile.display_name || report.profile.username)?.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
@@ -270,7 +257,7 @@ export function SessionCard({
 
             {/* Meta row */}
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] text-muted-foreground/60 flex items-center gap-1.5">
+              <span className="text-2xs text-muted-foreground/60 flex items-center gap-1.5">
                 <Calendar className="w-3 h-3" />
                 {formatDate(report.play_date_start)}
               </span>
@@ -316,7 +303,8 @@ export function SessionCard({
           </div>
         </div>
       </Link>
-    </motion.div>
+      </Tilt>
+    </div>
   )
 }
 
@@ -330,10 +318,7 @@ export function SessionCardGrid({
 }) {
   return (
     <div className="@container">
-    <motion.div
-      variants={staggerContainer(0.035)}
-      initial="hidden"
-      animate="visible"
+    <div
       className={cn(
         "gap-6",
         columns === 4
@@ -342,7 +327,7 @@ export function SessionCardGrid({
       )}
     >
       {children}
-    </motion.div>
+    </div>
     </div>
   )
 }

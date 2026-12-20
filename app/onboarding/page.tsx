@@ -14,9 +14,16 @@ import { Textarea } from '@/components/ui/textarea'
 import { ImageUpload } from '@/components/image-upload'
 import { AcquireWalletButton } from '@/components/acquire-wallet-button'
 import {
-  Loader2, CheckCircle2, XCircle, AtSign,
-  BookOpen, Users, Search, Star, Crown, ArrowRight,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  AtSign,
+  BookOpen,
+  Users,
+  Search,
+  ArrowRight,
 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { toast } from 'sonner'
 
 type Step = 'profile' | 'welcome'
@@ -25,7 +32,7 @@ const FREE_HIGHLIGHTS = [
   { icon: BookOpen, text: 'セッションレポートを記録・管理' },
   { icon: Users,    text: 'フレンドとシナリオをシェア' },
   { icon: Search,   text: 'コミュニティのレポートを探索' },
-  { icon: Star,     text: 'ウォレットでシナリオを整理' },
+  { icon: Clasp,     text: 'ウォレットでシナリオを整理' },
 ]
 
 export default function OnboardingPage() {
@@ -165,14 +172,14 @@ export default function OnboardingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-ambient flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-ambient flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Logo */}
         <div className="flex justify-center mb-8">
@@ -193,7 +200,7 @@ export default function OnboardingPage() {
 
         {step === 'profile' ? (
           /* ── Step 1: Profile setup ── */
-          <div className="rounded-3xl glass-strong glass-sheen shadow-depth-3 border border-border/40 overflow-hidden">
+          <div className="rounded-3xl bg-card shadow-depth-3 border border-border/40 overflow-hidden">
             <div className="px-8 pt-8 pb-6 border-b border-border/30">
               <h1 className="text-2xl font-semibold tracking-tight text-center">プロフィール設定</h1>
               <p className="text-sm text-muted-foreground text-center mt-1.5">
@@ -229,7 +236,7 @@ export default function OnboardingPage() {
                       value={username}
                       onChange={(e) => setUsername(e.target.value.toLowerCase())}
                       placeholder="your_account_id"
-                      className="pl-9 pr-10 rounded-xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
+                      className="pl-9 pr-10 rounded-xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
                       disabled={saving}
                       required
                     />
@@ -267,7 +274,7 @@ export default function OnboardingPage() {
                     disabled={saving}
                     required
                     maxLength={50}
-                    className="rounded-xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
+                    className="rounded-xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
                   />
                   <p className="text-xs text-muted-foreground">他のユーザーに表示される名前です</p>
                 </div>
@@ -286,7 +293,7 @@ export default function OnboardingPage() {
                     rows={3}
                     disabled={saving}
                     maxLength={500}
-                    className="rounded-xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30 resize-none"
+                    className="rounded-xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30 resize-none"
                   />
                 </div>
 
@@ -324,11 +331,11 @@ export default function OnboardingPage() {
 // ─────────────────────────────────────────
 function WelcomeStep({ onStart }: { onStart: () => void }) {
   return (
-    <div className="rounded-3xl glass-strong glass-sheen shadow-depth-3 border border-border/40 overflow-hidden">
+    <div className="rounded-3xl bg-card shadow-depth-3 border border-border/40 overflow-hidden">
       {/* Hero */}
       <div className="px-8 pt-8 pb-6 text-center border-b border-border/30">
-        <div className="w-14 h-14 rounded-2xl glass border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
-          <Star className="w-6 h-6 text-amber-400 fill-amber-400/50" />
+        <div className="w-14 h-14 rounded-2xl bg-card border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
+          <Clasp className="w-6 h-6 text-primary" />
         </div>
         <h2 className="text-2xl font-semibold tracking-tight">はじめる準備ができました</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
@@ -345,7 +352,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
         <ul className="space-y-3">
           {FREE_HIGHLIGHTS.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl glass border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-card border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4 text-foreground/70" />
               </div>
               <span className="text-sm text-foreground/80">{text}</span>
@@ -359,7 +366,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
           className="w-full rounded-full h-11 text-sm font-medium gap-2"
           onAcquired={onStart}
         >
-          <Crown className="w-4 h-4 text-amber-400" />
+          <Clasp className="w-4 h-4 text-primary" />
           ウォレットを無料で取得
         </AcquireWalletButton>
         <Button

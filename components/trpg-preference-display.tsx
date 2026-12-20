@@ -24,7 +24,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
 
   if (!hasAnyPreferences) {
     return (
-      <div className="text-center py-8 bg-card/50 rounded-lg border border-border/50">
+      <div className="text-center py-8 bg-card rounded-lg border border-border/50">
         <p className="text-muted-foreground text-sm">TRPG設定はまだ登録されていません</p>
       </div>
     )
@@ -34,7 +34,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
       {/* Role Preference */}
       {profile.role_preference && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="pt-4 pb-4 px-4">
             <p className="text-xs text-muted-foreground mb-1">プレイスタイル</p>
             <p className="text-lg font-bold">
@@ -65,7 +65,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
                 href={`/reports/${report.id}`}
                 className="group block mb-3 break-inside-avoid"
               >
-                <div className="relative overflow-hidden rounded-xl border border-border/40 transition-all duration-300 hover:shadow-lg hover:shadow-black/[0.08] dark:hover:shadow-black/30 hover:-translate-y-0.5 hover:border-border/60">
+                <div className="relative overflow-hidden rounded-xl border border-border/40 transition duration-300 hover:shadow-lg hover:shadow-black/[0.08] dark:hover:shadow-black/30 hover:-translate-y-0.5 hover:border-border/60">
                   {report.cover_image_url ? (
                     <div className="relative bg-muted/30">
                       <Image
@@ -103,7 +103,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
 
       {/* Scenario Tags */}
       {(profile.scenario_tags?.length ?? 0) > 0 && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="pt-4 pb-4 px-4">
             <p className="text-xs text-muted-foreground mb-2">シナリオ傾向</p>
             <div className="flex flex-wrap gap-1.5">
@@ -119,7 +119,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
 
       {/* Play Style */}
       {((profile.play_style_tags?.length ?? 0) > 0 || profile.play_style_other) && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="pt-4 pb-4 px-4">
             <p className="text-xs text-muted-foreground mb-2">得意な遊び方</p>
             <div className="flex flex-wrap gap-1.5">
@@ -141,7 +141,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
       {/* Want to Play Scenarios */}
       {wantToPlayScenarios.length > 0 && (
         <div className="md:col-span-2">
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardContent className="pt-4 pb-4 px-4">
               <p className="text-xs text-muted-foreground mb-3 flex items-center gap-1.5">
                 <svg className="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -158,7 +158,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
                   >
                     <span className="text-sm font-medium text-foreground/90">{pref.scenario_name}</span>
                     {pref.scenario_author && (
-                      <span className="text-[11px] text-muted-foreground">/ {pref.scenario_author}</span>
+                      <span className="text-2xs text-muted-foreground">/ {pref.scenario_author}</span>
                     )}
                   </div>
                 ))}

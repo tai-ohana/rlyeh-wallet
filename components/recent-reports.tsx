@@ -15,7 +15,7 @@ interface RecentReportsProps {
 export function RecentReports({ reports }: RecentReportsProps) {
   if (reports.length === 0) {
     return (
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardContent className="py-12 text-center">
           <p className="text-muted-foreground">まだセッション記録がありません</p>
           <p className="text-sm text-muted-foreground mt-1">
@@ -42,7 +42,7 @@ function ReportCard({ report }: { report: PlayReport }) {
 
   return (
     <Link href={`/reports/${report.id}`}>
-      <Card className="bg-card/50 border-border/50 hover:border-primary/30 transition-colors">
+      <Card className="bg-card border-border/50 hover:border-primary/30 transition-colors">
         <CardContent className="p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">

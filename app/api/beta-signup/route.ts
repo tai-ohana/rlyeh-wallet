@@ -35,7 +35,7 @@ export async function POST(request: Request) {
             if (error.code === '23505') {
                 // Unique violation — already registered
                 return NextResponse.json(
-                    { message: 'すでに登録済みです！ベータ版の公開をお待ちください 🐙' },
+                    { message: 'すでに登録済みです！ベータ版の公開をお待ちください' },
                     { status: 200 }
                 )
             }
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json(
-            { message: '登録完了！ベータ版の公開時にご連絡いたします 🐙' },
+            { message: '登録完了！ベータ版の公開時にご連絡いたします' },
             { status: 200 }
         )
     } catch {
