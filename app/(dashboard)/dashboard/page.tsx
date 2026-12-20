@@ -1,5 +1,6 @@
 import React from "react"
 import { createClient } from '@/lib/supabase/server'
+import { jstMidnight, jstParts } from '@/lib/date'
 import { DashboardFeed } from '@/components/dashboard-feed'
 import { MatchingRecommendations } from '@/components/matching-recommendations'
 import Form from 'next/form'
@@ -84,8 +85,8 @@ export default async function DashboardPage() {
   const uniqueAuthors = playedAuthors.size
 
   // This month's reports
-  const now = new Date()
-  const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const today = jstParts()
+  const thisMonthStart = jstMidnight(today.year, today.month, 1)
   const thisMonthReports = userReports?.filter(r =>
     new Date(r.created_at) >= thisMonthStart
   ).length || 0
@@ -95,9 +96,8 @@ export default async function DashboardPage() {
   // =============================================
   let streak = 0
   for (let w = 0; w < 52; w++) {
-    const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - w * 7)
-    const weekStart = new Date(weekEnd)
-    weekStart.setDate(weekStart.getDate() - 7)
+    const weekEnd = jstMidnight(today.year, today.month, today.day - w * 7)
+    const weekStart = jstMidnight(today.year, today.month, today.day - (w + 1) * 7)
     const hasActivity = userReports?.some(r => {
       const d = new Date(r.created_at)
       return d >= weekStart && d < weekEnd
@@ -327,10 +327,10 @@ export default async function DashboardPage() {
   // =============================================
   // Trending Scenarios (this month)
   // =============================================
-  const currentDay = now.getDate()
+  const currentDay = today.day
   const isMeasuring = currentDay <= 3
 
-  const thisMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
+  const thisMonthStr = `${today.year}-${String(today.month).padStart(2, '0')}-01`
 
   const { data: trendingData } = await supabase
     .from('play_reports')

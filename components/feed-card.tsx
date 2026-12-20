@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
+import { formatShortDate } from '@/lib/date'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { PlayReport } from '@/lib/types'
@@ -36,8 +37,7 @@ function formatRelativeTime(dateString: string): string {
   if (diffWeek < 5) return `${diffWeek}週間前`
   if (diffMonth < 12) return `${diffMonth}ヶ月前`
 
-  const d = new Date(dateString)
-  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`
+  return formatShortDate(dateString)
 }
 
 // Gradient placeholders for reports without a cover image
@@ -155,7 +155,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
                 </button>
                 <span className="text-muted-foreground truncate text-xs">@{profile.username}</span>
                 <span className="text-muted-foreground text-xs shrink-0">·</span>
-                <span className="text-muted-foreground text-xs shrink-0">
+                <span suppressHydrationWarning className="text-muted-foreground text-xs shrink-0">
                   {formatRelativeTime(report.created_at)}
                 </span>
               </div>
@@ -238,7 +238,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
               {report.play_date_start && (
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3 h-3 shrink-0" />
-                  {new Date(report.play_date_start).toLocaleDateString('ja-JP')}
+                  {formatShortDate(report.play_date_start)}
                 </span>
               )}
             </div>

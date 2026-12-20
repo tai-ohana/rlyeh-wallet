@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'
 import { ChevronDown, ChevronRight, Clock, Calendar, Footprints } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { jstParts } from '@/lib/date'
 import type { PlayReport, Profile } from '@/lib/types'
 
 interface ActivityTimelineProps {
@@ -146,9 +147,9 @@ function buildTimeline(
   let lastMonth: number | null = null
 
   for (const report of sorted) {
-    const date = new Date(report.play_date_start || report.created_at)
-    const year = date.getFullYear()
-    const month = date.getMonth()
+    const jst = jstParts(report.play_date_start || report.created_at)
+    const year = jst.year
+    const month = jst.month - 1
 
     if (year !== lastYear) {
       lastYear = year
@@ -178,8 +179,8 @@ function buildTimeline(
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return ''
-  const d = new Date(dateStr)
-  return `${d.getFullYear()}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}`
+  const { year, month, day } = jstParts(dateStr)
+  return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
 }
 
 function TimelineEntry({

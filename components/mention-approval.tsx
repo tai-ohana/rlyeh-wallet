@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { formatShortDate } from '@/lib/date'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Check, X, Clock, AtSign } from 'lucide-react'
@@ -103,7 +104,7 @@ export function MentionApprovalList({
                   <>「{approval.play_report.scenario_name}」のレポート • </>
                 )}
                 <Clock className="w-3 h-3 inline" />{' '}
-                {new Date(approval.created_at).toLocaleDateString('ja-JP')}
+                {formatShortDate(approval.created_at)}
               </p>
             </div>
 

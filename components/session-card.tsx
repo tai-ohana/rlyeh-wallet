@@ -9,6 +9,7 @@ import { Heart, Calendar, Edit3, Loader2, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
+import { formatShortDate } from '@/lib/date'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { PlayReport } from '@/lib/types'
@@ -35,11 +36,6 @@ export function SessionCard({
   const [likesCount, setLikesCount] = useState(report.likes_count || 0)
   const [hasLiked, setHasLiked] = useState(report.user_has_liked || false)
   const [isLiking, setIsLiking] = useState(false)
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
-  }
 
   async function handleLike(e: React.MouseEvent) {
     e.preventDefault()
@@ -259,7 +255,7 @@ export function SessionCard({
             <div className="flex items-center justify-between pt-1">
               <span className="text-2xs text-muted-foreground/60 flex items-center gap-1.5">
                 <Calendar className="w-3 h-3" />
-                {formatDate(report.play_date_start)}
+                {formatShortDate(report.play_date_start)}
               </span>
 
               {/* Like button */}
