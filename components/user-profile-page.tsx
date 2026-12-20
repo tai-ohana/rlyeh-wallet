@@ -22,6 +22,11 @@ import { InvestigatorRank } from '@/components/dashboard-widgets'
 import { SessionCard, SessionCardGrid } from '@/components/session-card'
 import { CARD_H, CARD_W, ProfileCardExport } from '@/components/profile-card-export'
 import { exportProfileCardAsPng } from '@/lib/export-card'
+import { FollowButton } from '@/components/follow-button'
+import { StreamerHeader } from '@/components/streamer-header'
+import { customThemeStyle, parseCustomTheme } from '@/lib/custom-theme'
+import { isActiveStreamer } from '@/lib/streamer-page'
+import { cn } from '@/lib/utils'
 import { FolderCard, calculateFolderStats } from '@/components/folder-card'
 
 interface UserStats {
@@ -149,9 +154,10 @@ function FriendsDialog({
   )
 }
 
-export function UserProfilePageClient() {
+/** username を渡さないときは URL（/user/[username]）から読む */
+export function UserProfilePageClient({ username: usernameProp }: { username?: string }) {
   const params = useParams()
-  const username = params.username as string
+  const username = usernameProp ?? (params.username as string)
   const router = useRouter()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [reports, setReports] = useState<PlayReport[]>([])
@@ -244,7 +250,7 @@ export function UserProfilePageClient() {
         if (iFollow && theyFollow) {
           setFriendRequestStatus('friends')
           setIsFriend(true)
-        } else if (iFollow) {
+        } else if (iFollow && !isActiveStreamer(profileData)) {
           setFriendRequestStatus('pending')
         } else {
           // Check friend requests
@@ -618,8 +624,20 @@ export function UserProfilePageClient() {
     )
   }
 
+  // 配信者ページの設定は、プランが有効な間だけ反映する
+  const isStreamer = isActiveStreamer(profile)
+  const customTheme = isStreamer ? parseCustomTheme(profile.custom_theme) : null
+
   return (
-    <div className="max-w-5xl mx-auto space-y-10">
+    <div
+      className={cn('max-w-5xl mx-auto space-y-10', customTheme && 'rounded-3xl p-3 sm:p-6')}
+      style={customTheme ? customThemeStyle(customTheme) : undefined}
+    >
+      <div className="space-y-4">
+      {isStreamer && (
+        <StreamerHeader headerImageUrl={profile.header_image_url} miniCharacterUrl={profile.mini_character_url} />
+      )}
+
       {/* Profile Header — visionOS hero card */}
       <div className="flex items-start gap-6 rounded-3xl glass glass-sheen shadow-depth-2 px-6 py-6 sm:px-8 sm:py-7">
         <Avatar className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-2 border-border/40 shadow-depth-1">
@@ -671,6 +689,13 @@ export function UserProfilePageClient() {
                     プロフィールを編集
                   </Button>
                 </Link>
+                {isStreamer && (
+                  <Link href="/settings?tab=streamer">
+                    <Button variant="outline" size="sm" className="bg-transparent">
+                      配信者ページを編集
+                    </Button>
+                  </Link>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -683,7 +708,9 @@ export function UserProfilePageClient() {
               </>
             ) : (
               <>
-                {friendRequestStatus === 'none' && (
+                {/* フレンドのフォローを外すとフレンドでなくなるので、ここでは出さない */}
+                {isStreamer && friendRequestStatus !== 'friends' && <FollowButton userId={profile.id} />}
+                {currentUserId && friendRequestStatus === 'none' && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -732,14 +759,15 @@ export function UserProfilePageClient() {
           </div>
         </div>
       </div>
+      </div>
 
       {/* Wallet / Stats / Profile Tab Switcher */}
       <div className="space-y-4">
-        <div className="flex gap-2">
+        <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] sm:gap-2">
           <button
             type="button"
             onClick={() => setStatsTab('wallet')}
-            className={`px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'wallet'
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'wallet'
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted/50 text-muted-foreground hover:bg-muted'
               }`}
@@ -749,7 +777,7 @@ export function UserProfilePageClient() {
           <button
             type="button"
             onClick={() => setStatsTab('investigators')}
-            className={`px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'investigators'
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'investigators'
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted/50 text-muted-foreground hover:bg-muted'
               }`}
@@ -759,7 +787,7 @@ export function UserProfilePageClient() {
           <button
             type="button"
             onClick={() => setStatsTab('stats')}
-            className={`px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'stats'
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'stats'
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted/50 text-muted-foreground hover:bg-muted'
               }`}
@@ -769,7 +797,7 @@ export function UserProfilePageClient() {
           <button
             type="button"
             onClick={() => setStatsTab('profile')}
-            className={`px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'profile'
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-sm rounded-full transition-colors ${statsTab === 'profile'
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted/50 text-muted-foreground hover:bg-muted'
               }`}

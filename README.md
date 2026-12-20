@@ -87,4 +87,5 @@ supabase db dump --linked -f schema.sql
 
 - `scripts/022_wallet_security_search.sql` を、対応するアプリを公開する前に1回実行します。ウォレットの取得、公開範囲の保護、タグとリンクの保存に必要です。
 - 次に `scripts/023_link_investigators.sql` を1回実行します。記録と探索者（PC）の紐付けに必要です。
+- 次に `scripts/024_streamer_page.sql` を1回実行します。配信者ページ（ヘッダー・テーマ・カスタムURL）とYouTube動画の保護に必要です。
 - `scripts/017_monetization_refactor.sql` と `scripts/019_update_server_side_limits.sql` は実行しません。`tier` に `pro` を入れられなくなるためです。

@@ -11,6 +11,7 @@ import { Search, User, BookOpen, Loader2, LayoutGrid, List, UserPlus, UserCheck,
 import { Badge } from '@/components/ui/badge'
 import { SessionCard, SessionCardGrid } from '@/components/session-card'
 import { toast } from 'sonner'
+import { FollowButton } from '@/components/follow-button'
 import type { PlayReport, Profile, ScenarioStats, ScenarioKpStat } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { containsInAny, containsPattern } from '@/lib/search'
@@ -963,95 +964,6 @@ function UserCard({ user }: { user: Profile }) {
 }
 
 function StreamerCard({ user }: { user: Profile }) {
-  const [isFollowing, setIsFollowing] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function checkFollowStatus() {
-      const supabase = createClient()
-      const { data: { user: currentUser } } = await supabase.auth.getUser()
-
-      if (!currentUser || currentUser.id === user.id) {
-        setLoading(false)
-        return
-      }
-
-      setCurrentUserId(currentUser.id)
-
-      const { data } = await supabase
-        .from('follows')
-        .select('id')
-        .eq('follower_id', currentUser.id)
-        .eq('following_id', user.id)
-        .maybeSingle()
-
-      setIsFollowing(!!data)
-      setLoading(false)
-    }
-
-    checkFollowStatus()
-  }, [user.id])
-
-  async function toggleFollow(e: React.MouseEvent) {
-    e.preventDefault()
-    e.stopPropagation()
-
-    if (!currentUserId) return
-
-    setLoading(true)
-    const supabase = createClient()
-
-    if (isFollowing) {
-      // Unfollow
-      await supabase
-        .from('follows')
-        .delete()
-        .eq('follower_id', currentUserId)
-        .eq('following_id', user.id)
-
-      setIsFollowing(false)
-      toast.success('フォローを解除しました')
-    } else {
-      // Check follow limit
-      const { data: currentProfile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', currentUserId)
-        .single()
-
-      const limits = getProfileLimits(currentProfile)
-
-      const { count: followCount } = await supabase
-        .from('follows')
-        .select('*', { count: 'exact', head: true })
-        .eq('follower_id', currentUserId)
-
-      if ((followCount || 0) >= limits.maxFollowing) {
-        toast.error(`フォロー上限（${limits.maxFollowing}人）に達しています。ウォレットを取得すると上限がなくなります。`)
-        setLoading(false)
-        return
-      }
-
-      // Follow
-      const { error } = await supabase
-        .from('follows')
-        .insert({
-          follower_id: currentUserId,
-          following_id: user.id
-        })
-
-      if (error) {
-        toast.error('フォローに失敗しました')
-      } else {
-        setIsFollowing(true)
-        toast.success('フォローしました')
-      }
-    }
-
-    setLoading(false)
-  }
-
   return (
     <Link href={`/user/${user.username}`}>
       <Card className="bg-card/50 border-border/50 hover:border-purple-500/30 transition-colors">
@@ -1078,35 +990,7 @@ function StreamerCard({ user }: { user: Profile }) {
               </div>
             </div>
 
-            {currentUserId && currentUserId !== user.id && (
-              <div onClick={(e) => e.preventDefault()}>
-                {loading ? (
-                  <Button variant="ghost" size="sm" disabled className="bg-transparent">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  </Button>
-                ) : isFollowing ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={toggleFollow}
-                    className="gap-2 text-purple-600 bg-transparent hover:text-purple-700"
-                  >
-                    <UserCheck className="w-4 h-4" />
-                    フォロー中
-                  </Button>
-                ) : (
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={toggleFollow}
-                    className="gap-2 bg-purple-600 hover:bg-purple-700"
-                  >
-                    <UserPlus className="w-4 h-4" />
-                    フォロー
-                  </Button>
-                )}
-              </div>
-            )}
+            <FollowButton userId={user.id} />
           </div>
         </CardContent>
       </Card>

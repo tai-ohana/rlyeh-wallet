@@ -11,11 +11,14 @@ interface ImageUploadProps {
   value?: string | null
   onChange: (url: string | null) => void
   className?: string
-  aspectRatio?: 'square' | 'video' | 'wide'
+  aspectRatio?: 'square' | 'video' | 'wide' | 'banner'
+  fit?: 'cover' | 'contain'
+  /** 「×」でファイル自体は消さない。保存後に呼び出し側で消すときに使う */
+  keepFileOnRemove?: boolean
   disabled?: boolean
 }
 
-export function ImageUpload({ value, onChange, className, aspectRatio = 'video', disabled = false }: ImageUploadProps) {
+export function ImageUpload({ value, onChange, className, aspectRatio = 'video', fit = 'cover', keepFileOnRemove = false, disabled = false }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -23,6 +26,7 @@ export function ImageUpload({ value, onChange, className, aspectRatio = 'video',
     square: 'aspect-square',
     video: 'aspect-video',
     wide: 'aspect-[2/1]',
+    banner: 'aspect-[3/1]',
   }
   
   const isCircular = className?.includes('rounded-full')
@@ -83,6 +87,10 @@ export function ImageUpload({ value, onChange, className, aspectRatio = 'video',
 
   async function handleRemove() {
     if (!value) return
+    if (keepFileOnRemove) {
+      onChange(null)
+      return
+    }
 
     try {
       await fetch('/api/upload/delete', {
@@ -120,7 +128,7 @@ export function ImageUpload({ value, onChange, className, aspectRatio = 'video',
             src={value || "/placeholder.svg"}
             alt="Uploaded image"
             fill
-            className="object-cover"
+            className={fit === 'contain' ? 'object-contain' : 'object-cover'}
           />
           <Button
             type="button"
