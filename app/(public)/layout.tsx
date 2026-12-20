@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
-import { CosmicBackdrop } from '@/components/cosmic-backdrop'
 import { AppShell } from '@/components/app-shell'
 import { SIDEBAR_COOKIE } from '@/lib/sidebar'
 
@@ -31,8 +30,7 @@ export default async function PublicLayout({ children }: { children: React.React
 
   // 未ログインは公開ヘッダーのみ
   return (
-    <div className="relative isolate min-h-screen bg-background text-foreground">
-      <CosmicBackdrop />
+    <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">

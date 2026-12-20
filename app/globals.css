@@ -290,6 +290,7 @@
       radial-gradient(1100px 700px at 8% -10%, var(--ambient-a), transparent 60%),
       radial-gradient(900px 600px at 110% 10%, var(--ambient-b), transparent 55%),
       radial-gradient(800px 600px at 50% 120%, var(--ambient-c), transparent 55%);
+    background-attachment: fixed;
   }
 
   .cosmic {
