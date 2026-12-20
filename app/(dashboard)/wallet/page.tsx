@@ -3,6 +3,7 @@
 import React from "react"
 
 import { useState, useEffect, useMemo, useRef } from 'react'
+import { WalletSkeleton } from '@/components/page-skeletons'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -331,11 +332,7 @@ export default function WalletPage() {
   }, [groupedItems, filteredReports, searchQuery, filterYear, filterResult])
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
-    )
+    return <WalletSkeleton />
   }
 
   return (
@@ -889,7 +886,7 @@ function MiniCardCreator({ userId, onCreated }: { userId?: string; onCreated: ()
         <TooltipTrigger asChild>
           <Button
             variant="outline"
-            className="gap-2 rounded-full glass border-border/40 hover:border-primary/30 hover:bg-background/60"
+            className="gap-2 rounded-full border bg-card border-border/40 hover:border-primary/30 hover:bg-background/60"
             onClick={() => setOpen(true)}
           >
             <FileText className="w-4 h-4" />
@@ -909,7 +906,7 @@ function MiniCardCreator({ userId, onCreated }: { userId?: string; onCreated: ()
       {/* Loading overlay */}
       {creating && (
         <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-md">
-          <div className="w-full max-w-xs mx-4 rounded-3xl glass-strong glass-sheen shadow-depth-3 border border-border/40 p-6 flex flex-col items-center gap-4">
+          <div className="w-full max-w-xs mx-4 rounded-3xl bg-card shadow-depth-3 border border-border/40 p-6 flex flex-col items-center gap-4">
             <Loader2 className="w-10 h-10 animate-spin text-primary" />
             <div className="text-center space-y-1">
               <p className="font-semibold text-sm">ミニカードを作成中...</p>
@@ -924,15 +921,15 @@ function MiniCardCreator({ userId, onCreated }: { userId?: string; onCreated: ()
         </div>
       )}
 
-      <div ref={containerRef} className="w-full max-w-lg mx-4 rounded-3xl glass-strong glass-sheen shadow-depth-3 border border-border/40 p-6 space-y-4">
+      <div ref={containerRef} className="w-full max-w-lg mx-4 rounded-3xl bg-card shadow-depth-3 border border-border/40 p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl glass border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-card border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
               <FileText className="w-4 h-4 text-primary" />
             </div>
             <div className="min-w-0">
               <h3 className="font-semibold text-foreground leading-tight">ミニカード一括作成</h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
+              <p className="text-2xs text-muted-foreground mt-0.5">
                 通過済みシナリオを1行ずつ入力（50件以上もOK）
               </p>
             </div>
@@ -947,7 +944,7 @@ function MiniCardCreator({ userId, onCreated }: { userId?: string; onCreated: ()
           placeholder={`毒入りスープ\n狂気山脈\n水底よりの使者\n深きものの結婚式\nペルソナ\n毒蛇の園\n…`}
           rows={15}
           disabled={creating}
-          className="font-mono text-sm min-h-[200px] max-h-[50vh] resize-y rounded-2xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
+          className="font-mono text-sm min-h-[200px] max-h-[50vh] resize-y rounded-2xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
         />
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -973,7 +970,7 @@ function MiniCardCreator({ userId, onCreated }: { userId?: string; onCreated: ()
 
 function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number }) {
   return (
-    <Card className="glass glass-sheen shadow-depth-1 border-border/30 rounded-2xl">
+    <Card className="border bg-card shadow-depth-1 border-border/30 rounded-2xl">
       <CardContent className="p-4">
         <div className="flex items-center gap-2 text-muted-foreground mb-1">
           {icon}

@@ -18,7 +18,7 @@ function ScenarioCard({ scenario }: { scenario: ScenarioStats }) {
 
   return (
     <Link href={`/scenarios/${slug}`}>
-      <div className="group relative flex flex-col rounded-2xl border border-border/40 bg-card hover:border-border/80 hover:bg-card transition-all duration-200 overflow-hidden hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="group relative flex flex-col rounded-2xl border border-border/40 bg-card hover:border-border/80 hover:bg-card transition duration-200 overflow-hidden hover:-translate-y-0.5 hover:shadow-lg">
         {/* Cover image or placeholder */}
         <div className="relative w-full aspect-[16/9] bg-muted/30 shrink-0">
           {scenario.cover_image_url ? (
@@ -51,7 +51,7 @@ function ScenarioCard({ scenario }: { scenario: ScenarioStats }) {
           )}
 
           {/* Stats row */}
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground mt-1">
+          <div className="flex items-center gap-3 text-2xs text-muted-foreground mt-1">
             <span className="flex items-center gap-1">
               <Users className="w-3 h-3" />
               {scenario.unique_reporters}人

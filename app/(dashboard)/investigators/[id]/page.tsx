@@ -167,7 +167,7 @@ export default function InvestigatorDetailPage() {
               <Link href={`/user/${owner.username}`} className="flex w-fit items-center gap-1.5 text-sm text-white/70 hover:text-white">
                 <Avatar className="h-5 w-5 rounded-md">
                   <AvatarImage src={owner.avatar_url || undefined} className="rounded-md" />
-                  <AvatarFallback className="rounded-md text-[10px] text-foreground">{(owner.display_name || owner.username).slice(0, 1)}</AvatarFallback>
+                  <AvatarFallback className="rounded-md text-2xs text-foreground">{(owner.display_name || owner.username).slice(0, 1)}</AvatarFallback>
                 </Avatar>
                 {owner.display_name || owner.username}
               </Link>
@@ -195,7 +195,7 @@ export default function InvestigatorDetailPage() {
             {investigator.tags?.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {investigator.tags.map(tag => (
-                  <span key={tag} className="text-[11px] px-2 py-0.5 rounded-md bg-white/10 text-white/60">{tag}</span>
+                  <span key={tag} className="text-2xs px-2 py-0.5 rounded-md bg-white/10 text-white/60">{tag}</span>
                 ))}
               </div>
             )}

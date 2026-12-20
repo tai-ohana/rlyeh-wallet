@@ -65,7 +65,7 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
               {report.play_duration && <span>{report.play_duration}h</span>}
               {getResultLabel(report.result) && (
                 <span className={cn(
-                  'px-1.5 py-0.5 rounded text-[10px] font-medium',
+                  'px-1.5 py-0.5 rounded text-2xs font-medium',
                   report.result === 'success' ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-600'
                 )}>
                   {getResultLabel(report.result)}

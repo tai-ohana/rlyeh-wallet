@@ -112,7 +112,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
                 <span className="relative shrink-0">
                   <Icon className="h-[22px] w-[22px]" />
                   {!!badge && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-2xs font-bold text-destructive-foreground">
                       {badge > 9 ? '9+' : badge}
                     </span>
                   )}

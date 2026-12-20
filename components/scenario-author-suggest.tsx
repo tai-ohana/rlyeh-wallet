@@ -211,7 +211,7 @@ export function ScenarioAuthorSuggest({
                                 <>
                                     <Avatar className="w-5 h-5 shrink-0">
                                         <AvatarImage src={suggestion.profile.avatar_url || undefined} />
-                                        <AvatarFallback className="text-[8px]">
+                                        <AvatarFallback className="text-2xs">
                                             {(suggestion.profile.display_name || suggestion.profile.username).charAt(0).toUpperCase()}
                                         </AvatarFallback>
                                     </Avatar>
@@ -226,7 +226,7 @@ export function ScenarioAuthorSuggest({
                                     <Link
                                         href={`/user/${suggestion.profile.username}`}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="text-[10px] text-primary hover:underline shrink-0"
+                                        className="text-2xs text-primary hover:underline shrink-0"
                                     >
                                         プロフィール
                                     </Link>
@@ -240,7 +240,7 @@ export function ScenarioAuthorSuggest({
                                     </span>
                                 </>
                             )}
-                            <span className="text-[10px] text-muted-foreground shrink-0">
+                            <span className="text-2xs text-muted-foreground shrink-0">
                                 {suggestion.count}件
                             </span>
                         </button>

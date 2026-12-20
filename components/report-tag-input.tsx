@@ -227,7 +227,7 @@ export function ReportTagDisplay({ tags, className, maxDisplay = 3 }: ReportTagD
         <Badge
           key={tag.id}
           variant="outline"
-          className="text-[10px] px-1.5 py-0 h-5 font-normal bg-muted/50"
+          className="text-2xs px-1.5 py-0 h-5 font-normal bg-muted/50"
         >
           {tag.tag_name}
         </Badge>
@@ -235,7 +235,7 @@ export function ReportTagDisplay({ tags, className, maxDisplay = 3 }: ReportTagD
       {remainingCount > 0 && (
         <Badge
           variant="outline"
-          className="text-[10px] px-1.5 py-0 h-5 font-normal text-muted-foreground"
+          className="text-2xs px-1.5 py-0 h-5 font-normal text-muted-foreground"
         >
           +{remainingCount}
         </Badge>

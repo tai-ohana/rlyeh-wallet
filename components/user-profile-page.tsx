@@ -643,7 +643,7 @@ export function UserProfilePageClient({ username: usernameProp }: { username?: s
         className={cn(
           'flex items-start gap-4 rounded-3xl px-6 py-6 sm:gap-6 sm:px-8 sm:py-7',
           // 配信者のテーマがあるときは、その色を優先する
-          customTheme ? 'glass glass-sheen shadow-depth-2' : 'leather stitched',
+          customTheme ? 'border bg-card shadow-depth-2' : 'leather stitched',
         )}
       >
         <Avatar className="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl border-2 border-brass/50 thick">
@@ -835,7 +835,7 @@ export function UserProfilePageClient({ username: usernameProp }: { username?: s
               <StatCard icon={<Clock className="w-4 h-4" />} label="総プレイ時間" value={`${stats.totalHours.toFixed(0)}h`} />
               <StatCard icon={<Percent className="w-4 h-4" />} label="生還率" value={`${stats.survivalRate}%`} />
             </div>
-            <div className="mt-6 rounded-2xl border border-dashed border-border/50 glass px-6 py-8 text-center space-y-2">
+            <div className="mt-6 rounded-2xl border border-dashed border-border/50 bg-card px-6 py-8 text-center space-y-2">
               <p className="text-sm font-medium text-muted-foreground">アチーブメント</p>
               <p className="text-xs text-muted-foreground/60">Coming soon — セッション数・生還・KP達成など</p>
             </div>
@@ -932,7 +932,7 @@ function InvestigatorsTab({ investigators, isOwnProfile }: { investigators: Inve
         </div>
       )}
       {investigators.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/50 glass px-6 py-12 text-center">
+        <div className="rounded-2xl border border-dashed border-border/50 bg-card px-6 py-12 text-center">
           <p className="text-sm text-muted-foreground">まだ探索者が登録されていません</p>
         </div>
       ) : (
@@ -952,7 +952,7 @@ function WalletTab({ reports, isOwnProfile }: { reports: PlayReport[]; isOwnProf
 
   if (reports.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border/50 glass px-6 py-12 text-center">
+      <div className="rounded-2xl border border-dashed border-border/50 bg-card px-6 py-12 text-center">
         <p className="text-sm text-muted-foreground">セッション記録がありません</p>
       </div>
     )

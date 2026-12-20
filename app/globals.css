@@ -231,6 +231,9 @@
 
 @theme inline {
   --font-sans: 'Noto Sans JP', 'Geist', sans-serif;
+  /* 最小の文字。これより小さくしない */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   /* LP White-based Achromatic Theme */
   --color-lp-white: #ffffff;
@@ -290,6 +293,19 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* 2回たたいたときに拡大させず、すぐ反応させる */
+  a, button, label, select, summary, [role='button'] {
+    touch-action: manipulation;
+  }
+  /* OSで「視差効果を減らす」にしている人には、動きを止める */
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -370,6 +386,35 @@
 }
 @utility shadow-depth-3 {
   box-shadow: var(--depth-3);
+}
+
+/* 見た目を変えずに、押せる範囲だけを44px以上に広げる（触る端末と狭い画面だけ）。
+ * 位置指定のある要素（relative や absolute）と一緒に使う。tap-y は縦だけ広げる */
+@utility tap {
+  @media (pointer: coarse), (max-width: 639px) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+@utility tap-y {
+  @media (pointer: coarse), (max-width: 639px) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: max(100%, 2rem);
+      transform: translateY(-50%);
+    }
+  }
 }
 
 /* 下辺に厚みのあるカード。stacked は後ろにもう2枚重なって見える */

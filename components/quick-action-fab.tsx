@@ -47,7 +47,7 @@ export function QuickActionFab({ className }: QuickActionFabProps) {
             {/* Action buttons */}
             <div className={cn(
                 'absolute bottom-16 right-0 flex flex-col-reverse gap-3 items-end',
-                'transition-all duration-200',
+                'transition duration-200',
                 isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
             )}>
                 {actions.map((action, index) => (
@@ -57,7 +57,7 @@ export function QuickActionFab({ className }: QuickActionFabProps) {
                         onClick={() => setIsOpen(false)}
                         className={cn(
                             'flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-full text-white shadow-lg',
-                            'transition-all duration-200',
+                            'transition duration-200',
                             action.color,
                             isOpen ? 'animate-in fade-in slide-in-from-bottom-2' : ''
                         )}
@@ -75,7 +75,7 @@ export function QuickActionFab({ className }: QuickActionFabProps) {
                 className={cn(
                     'w-14 h-14 rounded-full shadow-lg',
                     'bg-primary hover:bg-primary/90',
-                    'transition-all duration-200',
+                    'transition duration-200',
                     isOpen && 'rotate-45 bg-muted-foreground hover:bg-muted-foreground/90'
                 )}
                 onClick={() => setIsOpen(!isOpen)}

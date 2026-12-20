@@ -22,7 +22,7 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
     const showMeasuring = isMeasuring || scenarios.length === 0
 
     return (
-        <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
+        <div className="rounded-2xl border bg-card shadow-depth-1 p-4 mb-4">
             <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
                 <Flame className="w-4 h-4 text-primary" />
                 今月のトレンド
@@ -40,7 +40,7 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
                             <div className="space-y-2">
                                 <div className="w-full h-1 bg-muted/60 rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-gradient-to-r from-orange-400 to-amber-400 rounded-full transition-all duration-500"
+                                        className="h-full bg-gradient-to-r from-orange-400 to-amber-400 rounded-full"
                                         style={{ width: `${((measurementDay || 1) / 3) * 100}%` }}
                                     />
                                 </div>
@@ -81,7 +81,7 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
                                 {/* Rank pill — glass with foreground number */}
                                 <span
                                     className={`w-7 h-7 flex items-center justify-center text-xs font-semibold rounded-xl shrink-0 tabular-nums ${isTop3
-                                        ? `glass border border-border/40 shadow-depth-1 ${rankTone}`
+                                        ? `bg-card border border-border/40 shadow-depth-1 ${rankTone}`
                                         : 'text-muted-foreground'}`}
                                 >
                                     {index + 1}
@@ -93,7 +93,7 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
                                         {scenario.name}
                                     </p>
                                     {scenario.author && (
-                                        <p className="text-[11px] text-muted-foreground truncate">
+                                        <p className="text-2xs text-muted-foreground truncate">
                                             {scenario.author}
                                         </p>
                                     )}
@@ -102,14 +102,14 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
                                 {/* Trend indicator */}
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     {scenario.trend === 'new' && (
-                                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-500/30 text-emerald-500 bg-emerald-500/5">
+                                        <Badge variant="outline" className="text-2xs px-1.5 py-0 border-emerald-500/30 text-emerald-500 bg-emerald-500/5">
                                             NEW
                                         </Badge>
                                     )}
                                     {scenario.trend === 'up' && (
                                         <TrendingUp className="w-3.5 h-3.5 text-primary" />
                                     )}
-                                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                                    <span className="text-2xs text-muted-foreground tabular-nums">
                                         {scenario.count}件
                                     </span>
                                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 opacity-0 group-hover:opacity-100 transition-opacity" />

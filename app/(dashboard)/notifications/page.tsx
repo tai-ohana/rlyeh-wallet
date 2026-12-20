@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from "react"
+import { ListSkeleton } from '@/components/page-skeletons'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import {
@@ -58,43 +59,43 @@ const NOTIF_CONFIG: Record<string, {
 }> = {
   like: {
     icon: <Heart className="w-4 h-4 text-primary" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: 'いいね',
   },
   follow: {
     icon: <Users className="w-4 h-4 text-primary" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: 'フレンド',
   },
   friend_request: {
     icon: <UserPlus className="w-4 h-4 text-primary" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: '申請',
   },
   mention: {
     icon: <AtSign className="w-4 h-4 text-primary" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: 'メンション',
   },
   share_code: {
     icon: <Share2 className="w-4 h-4 text-primary" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: '共有',
   },
   image_tag: {
     icon: <ImageIcon className="w-4 h-4 text-primary" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: '探索者の画像',
   },
   system: {
     icon: <Info className="w-4 h-4 text-muted-foreground" />,
-    accentColor: 'glass border border-border/40 shadow-depth-1',
+    accentColor: 'bg-card border border-border/40 shadow-depth-1',
     accentRing: 'ring-border',
     label: 'システム',
   },
@@ -350,9 +351,7 @@ export default function NotificationsPage() {
         <div className="sticky top-0 z-10 glass-strong border-b border-border/40 px-5 py-3.5">
           <h1 className="text-xl font-semibold tracking-tight">通知</h1>
         </div>
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
+        <ListSkeleton />
       </div>
     )
   }
@@ -419,8 +418,8 @@ export default function NotificationsPage() {
           {groupedNotifications.map((group) => (
             <div key={group.label}>
               {/* Date group header */}
-              <div className="px-5 py-2 bg-background/30 backdrop-blur-sm border-b border-border/30">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="px-5 py-2 bg-background border-b border-border/30">
+                <span className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                   {group.label}
                 </span>
               </div>
@@ -483,7 +482,7 @@ function FilterTab({
       {children}
       {count > 0 && (
         <span className={cn(
-          'text-[11px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1',
+          'text-2xs min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1',
           active ? 'bg-primary/10 text-primary font-bold' : 'bg-muted text-muted-foreground',
         )}>
           {count}
@@ -560,7 +559,7 @@ function NotificationRow({
               {/* Text content */}
               <div className="flex-1 min-w-0">
                 <Link href={href} className="block group">
-                  <p className="text-[14px] leading-snug">
+                  <p className="text-sm leading-snug">
                     <span className="font-bold group-hover:underline">{name}</span>
                     <span className="text-muted-foreground">
                       {notification.type === 'like' && 'が'}

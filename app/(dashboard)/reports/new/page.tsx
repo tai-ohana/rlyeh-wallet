@@ -5,6 +5,7 @@ import React from "react"
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -367,12 +368,20 @@ export default function NewReportPage() {
 
   return (
     <>
+      <UnsavedChangesGuard
+        enabled={!loading}
+        values={[
+          scenarioName, scenarioAuthor, edition, coverImageUrl, additionalImages, playDateStart, playDateEnd,
+          playDuration, endType, endDescription, impression, privacySetting, links, participants, youtubeLinks,
+          tagInputValue, pendingTags,
+        ]}
+      />
       <SuccessAnimation
         show={showSuccess}
         onComplete={() => {
           setLoading(false)
           if (createdReportId) {
-            router.push(`/reports/${createdReportId}`)
+            router.replace(`/reports/${createdReportId}`)
           }
         }}
       />

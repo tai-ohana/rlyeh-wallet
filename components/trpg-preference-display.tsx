@@ -65,7 +65,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
                 href={`/reports/${report.id}`}
                 className="group block mb-3 break-inside-avoid"
               >
-                <div className="relative overflow-hidden rounded-xl border border-border/40 transition-all duration-300 hover:shadow-lg hover:shadow-black/[0.08] dark:hover:shadow-black/30 hover:-translate-y-0.5 hover:border-border/60">
+                <div className="relative overflow-hidden rounded-xl border border-border/40 transition duration-300 hover:shadow-lg hover:shadow-black/[0.08] dark:hover:shadow-black/30 hover:-translate-y-0.5 hover:border-border/60">
                   {report.cover_image_url ? (
                     <div className="relative bg-muted/30">
                       <Image
@@ -158,7 +158,7 @@ export function TrpgPreferenceDisplay({ profile, favoriteReports, wantToPlayScen
                   >
                     <span className="text-sm font-medium text-foreground/90">{pref.scenario_name}</span>
                     {pref.scenario_author && (
-                      <span className="text-[11px] text-muted-foreground">/ {pref.scenario_author}</span>
+                      <span className="text-2xs text-muted-foreground">/ {pref.scenario_author}</span>
                     )}
                   </div>
                 ))}

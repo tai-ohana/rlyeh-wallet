@@ -221,7 +221,7 @@ export function InvestigatorForm({ investigator }: { investigator?: Investigator
                   <button
                     key={s}
                     onClick={() => setForm(f => ({ ...f, status: s }))}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
                       form.status === s
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'border-border text-muted-foreground hover:border-foreground/30'
@@ -263,7 +263,7 @@ export function InvestigatorForm({ investigator }: { investigator?: Investigator
                 { key: 'san_max', label: 'SAN最大' },
               ] as const).map(({ key, label }) => (
                 <div key={key} className="space-y-1">
-                  <label className="text-[11px] text-muted-foreground">{label}</label>
+                  <label className="text-2xs text-muted-foreground">{label}</label>
                   <Input
                     type="number"
                     value={form[key]}

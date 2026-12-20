@@ -247,7 +247,7 @@ export function InvestigatorGallery({
                 className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
               />
               {item.image_type !== 'other' && (
-                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white">
+                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/65 px-2 py-0.5 text-2xs font-medium text-white">
                   {imageTypeLabel(item.image_type)}
                 </span>
               )}

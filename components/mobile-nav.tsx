@@ -16,7 +16,7 @@ interface MobileNavProps {
   onSignOut: () => void
 }
 
-const tabClass = 'relative flex h-14 flex-col items-center justify-center gap-0.5 text-[10px]'
+const tabClass = 'relative flex h-14 flex-col items-center justify-center gap-0.5 text-2xs'
 
 export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
   const pathname = usePathname()
@@ -52,7 +52,7 @@ export function MobileNav({ profile, unreadCount, onSignOut }: MobileNavProps) {
   return (
     <nav
       aria-label="メインメニュー"
-      className="sm:hidden fixed inset-x-0 bottom-0 z-40 leather border-t pb-[env(safe-area-inset-bottom)]"
+      className="sm:hidden fixed inset-x-0 bottom-0 z-40 glass-strong border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-5">
         {renderTab('ホーム', '/dashboard', Home)}

@@ -200,7 +200,7 @@ export default function OnboardingPage() {
 
         {step === 'profile' ? (
           /* ── Step 1: Profile setup ── */
-          <div className="rounded-3xl glass-strong glass-sheen shadow-depth-3 border border-border/40 overflow-hidden">
+          <div className="rounded-3xl bg-card shadow-depth-3 border border-border/40 overflow-hidden">
             <div className="px-8 pt-8 pb-6 border-b border-border/30">
               <h1 className="text-2xl font-semibold tracking-tight text-center">プロフィール設定</h1>
               <p className="text-sm text-muted-foreground text-center mt-1.5">
@@ -236,7 +236,7 @@ export default function OnboardingPage() {
                       value={username}
                       onChange={(e) => setUsername(e.target.value.toLowerCase())}
                       placeholder="your_account_id"
-                      className="pl-9 pr-10 rounded-xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
+                      className="pl-9 pr-10 rounded-xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
                       disabled={saving}
                       required
                     />
@@ -274,7 +274,7 @@ export default function OnboardingPage() {
                     disabled={saving}
                     required
                     maxLength={50}
-                    className="rounded-xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
+                    className="rounded-xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30"
                   />
                   <p className="text-xs text-muted-foreground">他のユーザーに表示される名前です</p>
                 </div>
@@ -293,7 +293,7 @@ export default function OnboardingPage() {
                     rows={3}
                     disabled={saving}
                     maxLength={500}
-                    className="rounded-xl bg-background/40 backdrop-blur-sm border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30 resize-none"
+                    className="rounded-xl bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30 resize-none"
                   />
                 </div>
 
@@ -331,10 +331,10 @@ export default function OnboardingPage() {
 // ─────────────────────────────────────────
 function WelcomeStep({ onStart }: { onStart: () => void }) {
   return (
-    <div className="rounded-3xl glass-strong glass-sheen shadow-depth-3 border border-border/40 overflow-hidden">
+    <div className="rounded-3xl bg-card shadow-depth-3 border border-border/40 overflow-hidden">
       {/* Hero */}
       <div className="px-8 pt-8 pb-6 text-center border-b border-border/30">
-        <div className="w-14 h-14 rounded-2xl glass border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
+        <div className="w-14 h-14 rounded-2xl bg-card border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
           <Clasp className="w-6 h-6 text-primary" />
         </div>
         <h2 className="text-2xl font-semibold tracking-tight">はじめる準備ができました</h2>
@@ -352,7 +352,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
         <ul className="space-y-3">
           {FREE_HIGHLIGHTS.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl glass border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-card border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4 text-foreground/70" />
               </div>
               <span className="text-sm text-foreground/80">{text}</span>

@@ -79,7 +79,7 @@ export default async function PricingPage() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-6 rounded-3xl glass border border-border/40 p-6 shadow-depth-1">
+        <section className="flex flex-col gap-6 rounded-3xl bg-card border border-border/40 p-6 shadow-depth-1">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Medal icon={Lighthouse} />
@@ -109,7 +109,7 @@ export default async function PricingPage() {
         </section>
       </div>
 
-      <section className="space-y-4 rounded-2xl glass border border-border/40 px-6 py-5">
+      <section className="space-y-4 rounded-2xl bg-card border border-border/40 px-6 py-5">
         <h2 className="text-sm font-semibold">よくある質問</h2>
         <dl className="space-y-4 text-sm">
           {FAQ.map(({ q, a }) => (

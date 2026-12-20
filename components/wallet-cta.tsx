@@ -30,13 +30,13 @@ export function WalletAcquireCTA() {
         <Medal icon={Clasp} />
         <div className="min-w-0">
           <p className="text-sm font-semibold leading-tight">ウォレット未取得</p>
-          <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">無料ですべての記録機能を使えます</p>
+          <p className="text-2xs text-muted-foreground leading-tight mt-0.5">無料ですべての記録機能を使えます</p>
         </div>
       </div>
 
       <ul className="space-y-1 mb-3">
         {TEASER_FEATURES.map((text) => (
-          <li key={text} className="flex items-center gap-2 text-[11px] text-foreground/70">
+          <li key={text} className="flex items-center gap-2 text-2xs text-foreground/70">
             <Check className="w-3 h-3 shrink-0 text-emerald-500" strokeWidth={3} />
             {text}
           </li>
@@ -53,7 +53,7 @@ export function WalletAcquireCTA() {
 
       <Link
         href="/pricing"
-        className="block text-center text-[10px] text-muted-foreground hover:text-foreground transition-colors mt-1.5"
+        className="block text-center text-2xs text-muted-foreground hover:text-foreground transition-colors mt-1.5"
       >
         詳細を見る
       </Link>
@@ -71,7 +71,7 @@ export function WalletOwnerBadge({ tier }: { tier: 'pro' | 'streamer' }) {
         <Medal icon={tier === 'streamer' ? Lighthouse : Clasp} />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold leading-tight">ウォレット所有者</p>
-          <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
+          <p className="text-2xs text-muted-foreground leading-tight mt-0.5">
             {tier === 'streamer' ? '配信者モード有効' : 'すべての記録機能を利用中'}
           </p>
         </div>

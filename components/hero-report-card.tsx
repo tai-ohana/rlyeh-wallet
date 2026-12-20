@@ -102,7 +102,7 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {status.map(({ label, value, wide }) => (
               <div key={label} className={cn('min-w-0', wide && 'col-span-2')}>
-                <dt className="text-[11px] text-muted-foreground">{label}</dt>
+                <dt className="text-2xs text-muted-foreground">{label}</dt>
                 <dd className="truncate font-medium">{value}</dd>
               </div>
             ))}

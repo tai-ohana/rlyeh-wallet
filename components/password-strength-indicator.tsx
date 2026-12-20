@@ -35,7 +35,7 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
       </div>
       <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
         <div
-          className={`h-full ${strength.color} transition-all duration-300`}
+          className={`h-full ${strength.color}`}
           style={{ width: `${(strength.score / 3) * 100}%` }}
         />
       </div>

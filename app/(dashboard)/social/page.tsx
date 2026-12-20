@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { ListSkeleton } from '@/components/page-skeletons'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -274,9 +275,7 @@ export default function SocialPage() {
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border/50 px-4 py-3">
           <h1 className="text-xl font-bold">ソーシャル</h1>
         </div>
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
+        <ListSkeleton />
       </div>
     )
   }
@@ -443,7 +442,7 @@ function TabButton({
     >
       {children}
       <span className={cn(
-        'text-[11px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1',
+        'text-2xs min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1',
         highlight && !active
           ? 'bg-primary text-primary-foreground font-bold'
           : active

@@ -232,7 +232,7 @@ function TimelineEntry({
                 key={role}
                 variant="secondary"
                 className={cn(
-                  'text-[10px] px-1.5 py-0',
+                  'text-2xs px-1.5 py-0',
                   role === 'KP'
                     ? 'bg-blue-500/10 text-blue-600 border-blue-500/20'
                     : 'bg-green-500/10 text-green-600 border-green-500/20'
@@ -244,7 +244,7 @@ function TimelineEntry({
             {resultInfo && (
               <span
                 className={cn(
-                  'text-[10px] px-1.5 py-0.5 rounded-md',
+                  'text-2xs px-1.5 py-0.5 rounded-md',
                   resultInfo.className
                 )}
               >

@@ -323,7 +323,7 @@ function SearchPageContent() {
   return (
     <div className="space-y-6">
       {/* Header — visionOS hero */}
-      <div className="rounded-3xl glass glass-sheen shadow-depth-1 px-6 py-5">
+      <div className="rounded-3xl border bg-card shadow-depth-1 px-6 py-5">
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight">検索</h1>
         <p className="text-muted-foreground text-sm mt-0.5">シナリオ、ユーザー、配信者を検索</p>
       </div>
@@ -538,12 +538,12 @@ function SearchPageContent() {
                             <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-background border border-border/50 hover:border-primary/40 hover:bg-accent transition-colors">
                               <Avatar className="w-5 h-5">
                                 <AvatarImage src={kp.avatar_url || undefined} />
-                                <AvatarFallback className="text-[9px]">
+                                <AvatarFallback className="text-2xs">
                                   {(kp.display_name || kp.username).charAt(0).toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
                               <span className="text-xs font-medium">{kp.display_name || kp.username}</span>
-                              <span className="text-[10px] text-muted-foreground">{kp.run_count}回</span>
+                              <span className="text-2xs text-muted-foreground">{kp.run_count}回</span>
                             </div>
                           </Link>
                         ))}
@@ -918,7 +918,7 @@ function UserCard({ user }: { user: Profile }) {
                 <div className="flex items-center gap-2">
                   <p className="font-medium">{user.display_name || user.username}</p>
                   {user.tier === 'streamer' && (
-                    <span className="text-[10px] bg-brass/10 text-brass px-1.5 py-0.5 rounded flex items-center gap-1">
+                    <span className="text-2xs bg-brass/10 text-brass px-1.5 py-0.5 rounded flex items-center gap-1">
                       <Lighthouse className="w-3 h-3" />
                       配信者
                     </span>
@@ -1028,7 +1028,7 @@ function ScenarioKpRow({ scenario }: { scenario: ScenarioStats }) {
           {kps.filter(k => k.username).slice(0, 4).map(kp => (
             <Avatar key={kp.username} className="w-6 h-6 border-2 border-background">
               <AvatarImage src={kp.avatar_url || undefined} />
-              <AvatarFallback className="text-[9px]">
+              <AvatarFallback className="text-2xs">
                 {(kp.display_name || kp.username).charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>

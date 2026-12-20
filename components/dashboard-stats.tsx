@@ -88,9 +88,9 @@ export function DashboardStats({
                     const content = (
                         <Card
                             className={cn(
-                                'flex-shrink-0 p-4 min-w-[120px] bg-card backdrop-blur-sm',
+                                'flex-shrink-0 p-4 min-w-[120px] bg-card',
                                 'border-border/50 hover:border-border hover:bg-card/80',
-                                'transition-all duration-200 cursor-pointer',
+                                'transition duration-200 cursor-pointer',
                                 'group'
                             )}
                         >

@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
+import { FormSkeleton } from '@/components/page-skeletons'
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -403,7 +405,7 @@ export default function EditReportPage() {
       }
 
       toast.success('更新しました')
-      router.push(`/reports/${id}`)
+      router.replace(`/reports/${id}`)
     } catch (error) {
       console.error('Update error:', error)
       toast.error('更新に失敗しました')
@@ -413,15 +415,19 @@ export default function EditReportPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
-    )
+    return <FormSkeleton />
   }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      <UnsavedChangesGuard
+        enabled={!loading && !saving && !deleting}
+        values={[
+          scenarioName, scenarioAuthor, edition, coverImageUrl, additionalImages, playDateStart, playDateEnd,
+          playDuration, endType, endDescription, impression, privacySetting, links, participants, youtubeLinks,
+          privateNotes,
+        ]}
+      />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">

@@ -69,7 +69,7 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
             "leather border border-b-0 border-border",
           )}>
             <Folder className="w-3.5 h-3.5 text-primary" />
-            <span className="text-[11px] font-semibold text-foreground tracking-wide">
+            <span className="text-2xs font-semibold text-foreground tracking-wide">
               {stats.report_count}件
             </span>
           </div>
@@ -81,7 +81,7 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
         <div className={cn(
           "relative overflow-hidden rounded-b-xl rounded-tr-xl",
           "leather stitched",
-          "transition-all duration-300 ease-out",
+          "transition duration-300 ease-out",
           "group-hover:-translate-y-1 motion-reduce:transform-none"
         )}>
           {/* Image wrapper with folder stack effect — only shown when image exists */}
@@ -105,7 +105,7 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
               <div className="relative">
                 <FolderOpen className="w-12 h-12 text-primary/40 transition-transform duration-300 group-hover:scale-110" />
                 <div className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full bg-card border border-border">
-                  <span className="text-[10px] font-bold text-foreground">{stats.report_count}</span>
+                  <span className="text-2xs font-bold text-foreground">{stats.report_count}</span>
                 </div>
               </div>
             </div>
@@ -123,7 +123,7 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
               <div className="flex items-center gap-2">
                 <Avatar className="w-5 h-5 rounded-md">
                   <AvatarImage src={stats.kp_info.avatar_url || undefined} className="rounded-md" />
-                  <AvatarFallback className="text-[10px] rounded-md">
+                  <AvatarFallback className="text-2xs rounded-md">
                     {stats.kp_info.username.replace('@', '').charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
@@ -136,14 +136,14 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
             {/* Stats row */}
             <div className="flex items-center gap-4 pt-1">
               {/* Total likes */}
-              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+              <span className="text-2xs text-muted-foreground flex items-center gap-1">
                 <Heart className="w-3 h-3" />
                 {stats.total_likes}
               </span>
 
               {/* Total duration */}
               {stats.total_duration > 0 && (
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <span className="text-2xs text-muted-foreground flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {formatPlayHours(stats.total_duration)}
                 </span>

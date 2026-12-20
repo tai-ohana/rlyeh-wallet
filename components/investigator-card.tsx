@@ -47,7 +47,7 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
 
         {/* Status pill — top right */}
         <div className="absolute top-2.5 right-2.5">
-          <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border backdrop-blur-sm ${status.pill}`}>
+          <span className={`inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full border backdrop-blur-sm ${status.pill}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
             {status.label}
           </span>
@@ -71,13 +71,13 @@ export function InvestigatorCard({ investigator, href }: InvestigatorCardProps) 
           <div className="flex items-end justify-between gap-1 pt-0.5">
             <div className="flex flex-wrap gap-1 min-w-0">
               {investigator.tags?.slice(0, 2).map(tag => (
-                <span key={tag} className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/10 text-white/60 leading-none whitespace-nowrap">
+                <span key={tag} className="text-2xs px-1.5 py-0.5 rounded-md bg-white/10 text-white/60 leading-none whitespace-nowrap">
                   {tag}
                 </span>
               ))}
             </div>
             {count > 0 && (
-              <span className="text-[10px] text-white/35 shrink-0 whitespace-nowrap">
+              <span className="text-2xs text-white/35 shrink-0 whitespace-nowrap">
                 {count}本
               </span>
             )}

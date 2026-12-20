@@ -114,7 +114,7 @@ export function ImageCarousel({ images, className }: ImageCarouselProps) {
               type="button"
               onClick={() => goToIndex(index)}
               className={cn(
-                'relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 transition-all',
+                'relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 transition',
                 index === currentIndex
                   ? 'border-primary ring-2 ring-primary/20'
                   : 'border-border/50 hover:border-border opacity-70 hover:opacity-100'

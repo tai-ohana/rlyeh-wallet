@@ -60,7 +60,7 @@ export function SuccessAnimation({
     >
       <div 
         className={cn(
-          'flex flex-col items-center gap-6 transition-all duration-500',
+          'flex flex-col items-center gap-6 transition duration-500',
           isAnimating ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
         )}
       >
