@@ -4,6 +4,7 @@ import React from "react"
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { WalletSkeleton } from '@/components/page-skeletons'
+import { jstParts } from '@/lib/date'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -266,7 +267,7 @@ export default function WalletPage() {
     const years = new Set<string>()
     myReports.forEach(r => {
       if (r.play_date_start) {
-        years.add(new Date(r.play_date_start).getFullYear().toString())
+        years.add(jstParts(r.play_date_start).year.toString())
       }
     })
     return Array.from(years).sort((a, b) => Number(b) - Number(a))
@@ -293,7 +294,7 @@ export default function WalletPage() {
     // Year filter
     if (filterYear !== 'all') {
       filtered = filtered.filter(r =>
-        r.play_date_start && new Date(r.play_date_start).getFullYear().toString() === filterYear
+        r.play_date_start && jstParts(r.play_date_start).year.toString() === filterYear
       )
     }
 

@@ -7,6 +7,7 @@ import { Tilt } from '@/components/tilt'
 import type { HeroSource } from '@/lib/latest-report'
 import type { PlayReport, PlayReportParticipant } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { formatShortDate } from '@/lib/date'
 
 const EYEBROWS: Record<HeroSource, string> = {
   self: 'あなたの最新の通過',
@@ -20,10 +21,6 @@ const END_TYPE_LABELS: Record<string, string> = {
   bad_end: 'バッドエンド',
   dead: '全滅',
   ongoing: '継続中',
-}
-
-function formatDate(value?: string | null) {
-  return value ? new Date(value).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : null
 }
 
 const MAX_INVESTIGATORS = 3
@@ -41,7 +38,7 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
 
   const status = [
     { label: '結果', value: report.end_type ? END_TYPE_LABELS[report.end_type] ?? report.end_type : report.result && RESULT_LABELS[report.result] },
-    { label: 'プレイ日', value: formatDate(report.play_date_start) },
+    { label: 'プレイ日', value: report.play_date_start ? formatShortDate(report.play_date_start) : null },
     { label: '時間', value: report.play_duration ? `${report.play_duration}時間` : null },
     { label: 'KP', value: keepers.map(participantName).join('、') },
     { label: 'PL', value: players.map(participantName).join('、'), wide: true },

@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { jstMidnight, jstParts } from '@/lib/date'
 import { Badge } from '@/components/ui/badge'
 import {
   Flame,
@@ -37,6 +38,15 @@ interface WelcomeHeaderProps {
   sanity: number // gamified "SAN値" 0-100
 }
 
+const noSubscribe = () => () => {}
+
+function greetingFor(hour: number): string {
+  if (hour < 6) return 'こんな時間まで探索中…'
+  if (hour < 12) return 'おはようございます'
+  if (hour < 18) return 'こんにちは'
+  return 'こんばんは'
+}
+
 export function WelcomeHeader({
   displayName,
   totalReports,
@@ -44,13 +54,9 @@ export function WelcomeHeader({
   streak,
   sanity,
 }: WelcomeHeaderProps) {
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours()
-    if (hour < 6) return 'こんな時間まで探索中…'
-    if (hour < 12) return 'おはようございます'
-    if (hour < 18) return 'こんにちは'
-    return 'こんばんは'
-  }, [])
+  // 最初は日本時間で描き、表示後に見ている人の端末の時刻に合わせる
+  const hour = useSyncExternalStore(noSubscribe, () => new Date().getHours(), () => jstParts().hour)
+  const greeting = greetingFor(hour)
 
   const firstName = displayName?.split(/[\s@]/)[0] || '探索者'
 
@@ -59,7 +65,7 @@ export function WelcomeHeader({
       {/* Greeting */}
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="text-sm text-muted-foreground">{greeting}</p>
+          <p suppressHydrationWarning className="text-sm text-muted-foreground">{greeting}</p>
           <h2 className="text-lg font-bold">{firstName}さん</h2>
         </div>
         {streak > 0 && (
@@ -264,7 +270,7 @@ export function ActiveFriends({ friends }: ActiveFriendsProps) {
                   </p>
                 )}
               </div>
-              <span className="text-2xs text-muted-foreground shrink-0 tabular-nums">
+              <span suppressHydrationWarning className="text-2xs text-muted-foreground shrink-0 tabular-nums">
                 {timeAgo}
               </span>
             </Link>
@@ -476,12 +482,9 @@ const MYTHOS_TIPS = [
 
 export function MythosTip() {
   // Pick based on date so it changes daily
-  const tip = useMemo(() => {
-    const dayOfYear = Math.floor(
-      (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24)
-    )
-    return MYTHOS_TIPS[dayOfYear % MYTHOS_TIPS.length]
-  }, [])
+  const { year, month, day } = jstParts()
+  const dayNumber = jstMidnight(year, month, day).getTime() / (1000 * 60 * 60 * 24)
+  const tip = MYTHOS_TIPS[Math.floor(dayNumber) % MYTHOS_TIPS.length]
 
   return (
     <div className="rounded-2xl border bg-card shadow-depth-1 bg-gradient-to-br from-transparent to-primary/5 p-4 mb-4">

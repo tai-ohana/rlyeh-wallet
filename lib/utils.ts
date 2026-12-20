@@ -11,6 +11,8 @@ export function formatDate(dateString: string): string {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    // サーバーと端末で日付が変わらないようにする
+    timeZone: 'Asia/Tokyo',
   })
 }
 

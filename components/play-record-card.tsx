@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Heart, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { formatShortDate } from '@/lib/date'
 import type { PlayReport } from '@/lib/types'
 
 interface PlayRecordCardProps {
@@ -16,11 +17,6 @@ interface PlayRecordCardProps {
 }
 
 export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, viewMode = 'grid' }: PlayRecordCardProps) {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
-  }
-
   const getResultLabel = (result: string | null) => {
     switch (result) {
       case 'success': return '成功'
@@ -61,7 +57,7 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
               <p className="text-sm text-muted-foreground truncate">{report.scenario_author}</p>
             )}
             <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-              <span>{formatDate(report.play_date_start)}</span>
+              <span>{formatShortDate(report.play_date_start)}</span>
               {report.play_duration && <span>{report.play_duration}h</span>}
               {getResultLabel(report.result) && (
                 <span className={cn(
@@ -121,7 +117,7 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
             </h3>
           </Link>
           <p className="text-xs text-muted-foreground mt-0.5">
-            プレイ日 | {formatDate(report.play_date_start)}
+            プレイ日 | {formatShortDate(report.play_date_start)}
           </p>
         </div>
 
@@ -156,11 +152,6 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
 
 // Featured card variant (larger, horizontal layout)
 export function FeaturedPlayRecordCard({ report }: { report: PlayReport }) {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
-  }
-
   return (
     <Link href={`/reports/${report.id}`} className="block">
       <div className="relative aspect-[3/4] sm:aspect-[4/5] w-40 sm:w-48 rounded-lg overflow-hidden bg-muted group">
@@ -176,7 +167,7 @@ export function FeaturedPlayRecordCard({ report }: { report: PlayReport }) {
         {/* Overlay with info */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3">
           <p className="text-white text-xs opacity-80">{report.profile?.display_name || report.profile?.username}</p>
-          <p className="text-white/70 text-xs">プレイ日 | {formatDate(report.play_date_start)}</p>
+          <p className="text-white/70 text-xs">プレイ日 | {formatShortDate(report.play_date_start)}</p>
         </div>
 
         {/* Expand button */}

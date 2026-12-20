@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { formatShortDate } from '@/lib/date'
 import { InvestigatorSelect, type InvestigatorValue } from '@/components/investigator-select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -182,7 +183,7 @@ export default function JoinSessionPage() {
                 <div>
                   <span className="text-muted-foreground">プレイ日</span>
                   <p className="font-medium">
-                    {new Date(foundReport.play_date_start).toLocaleDateString('ja-JP')}
+                    {formatShortDate(foundReport.play_date_start)}
                   </p>
                 </div>
                 <div>
