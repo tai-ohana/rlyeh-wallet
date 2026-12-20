@@ -11,7 +11,7 @@ import { CalendarDays, Clock, Users, Share2, Edit, BookOpen, Lock } from 'lucide
 import { formatDate } from '@/lib/utils'
 import { InvestigatorAvatar } from '@/components/investigator-select'
 import { ShareCodeButton } from '@/components/share-code-button'
-import { ImageCarousel } from '@/components/image-carousel'
+import { ImageCarousel, type CarouselImage } from '@/components/image-carousel'
 import { YouTubeEmbed } from '@/components/youtube-embed'
 import { SmartContentRenderer } from '@/components/markdown-renderer'
 import { ReportShareButtons } from '@/components/report-share-buttons'
@@ -82,7 +82,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
         *,
         profile:profiles!play_reports_user_id_fkey(id, username, display_name, avatar_url),
         participants:play_report_participants(*, profile:profiles(id, username, display_name, avatar_url), investigator:investigators(id, name, occupation, avatar_url)),
-        images:play_report_images(*),
+        images:play_report_images(*, investigator:investigators(id, name)),
         tags:report_tags(*)
       `)
       .eq('id', id)
@@ -129,11 +129,11 @@ export default async function ReportDetailPage({ params }: PageProps) {
   const participantResultLabels: Record<string, string> = { survive: '生還', lost: 'ロスト', dead: 'ロスト', insane: 'ロスト', other: 'その他' }
   const editionLabels: Record<string, string> = { 'coc6': 'CoC 6版', 'coc7': 'CoC 7版', 'new-cthulhu': '新クトゥルフ神話TRPG', 'delta-green': 'Delta Green', 'other': 'その他' }
 
-  const allImages: string[] = []
-  if (report.cover_image_url) allImages.push(report.cover_image_url)
+  const allImages: CarouselImage[] = []
+  if (report.cover_image_url) allImages.push({ image_url: report.cover_image_url })
   if (report.images?.length > 0) {
     const sorted = [...report.images].sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order)
-    for (const img of sorted) { if (img.image_url) allImages.push(img.image_url) }
+    for (const img of sorted) { if (img.image_url) allImages.push(img) }
   }
 
   return (

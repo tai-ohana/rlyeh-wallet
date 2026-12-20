@@ -32,10 +32,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'File too large. Maximum size is 5MB.' }, { status: 400 })
     }
 
-    // Generate unique filename under user's folder
-    const timestamp = Date.now()
+    // 「自分だけ」の画像もあるので、URLを推測できない名前にする
     const extension = file.name.split('.').pop() || 'jpg'
-    const filePath = `${user.id}/${timestamp}.${extension}`
+    const filePath = `${user.id}/${crypto.randomUUID()}.${extension}`
 
     // Upload to Supabase Storage
     const { data, error } = await supabase.storage

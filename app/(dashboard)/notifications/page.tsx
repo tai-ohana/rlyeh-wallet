@@ -10,6 +10,7 @@ import {
   Users,
   AtSign,
   Share2,
+  Image as ImageIcon,
   Info,
   Check,
   X,
@@ -84,6 +85,12 @@ const NOTIF_CONFIG: Record<string, {
     accentColor: 'glass border border-violet-500/20 shadow-depth-1',
     accentRing: 'ring-violet-500/25',
     label: '共有',
+  },
+  image_tag: {
+    icon: <ImageIcon className="w-4 h-4 text-brass" />,
+    accentColor: 'glass border border-brass/20 shadow-depth-1',
+    accentRing: 'ring-brass/25',
+    label: '探索者の画像',
   },
   system: {
     icon: <Info className="w-4 h-4 text-muted-foreground" />,
@@ -512,7 +519,9 @@ function NotificationRow({
   // Build message parts for richer rendering
   const scenarioName = notification.play_report?.scenario_name
 
-  const href = notification.play_report?.id
+  const href = notification.type === 'image_tag'
+    ? '/investigators'
+    : notification.play_report?.id
     ? `/reports/${notification.play_report.id}`
     : notification.from_user?.username
       ? `/user/${notification.from_user.username}`
@@ -559,6 +568,7 @@ function NotificationRow({
                       {notification.type === 'share_code' && 'が'}
                       {notification.type === 'follow' && 'があなたとフレンドになりました'}
                       {notification.type === 'friend_request' && 'からフレンド申請が届きました'}
+                      {notification.type === 'image_tag' && 'があなたの探索者に画像を付けました。載せるかどうかを選んでください'}
                       {notification.type === 'system' && ': お知らせ'}
                     </span>
                     {scenarioName && (notification.type === 'like' || notification.type === 'mention' || notification.type === 'share_code') && (

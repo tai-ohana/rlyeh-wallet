@@ -7,6 +7,7 @@ import { InvestigatorCard } from '@/components/investigator-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Contact, Plus, Search } from 'lucide-react'
+import { PendingImageTags } from '@/components/pending-image-tags'
 import { Medal } from '@/components/medal'
 import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import type { Investigator, InvestigatorStatus } from '@/lib/types'
@@ -68,6 +69,8 @@ export default function InvestigatorsPage() {
           </Button>
         </Link>
       </div>
+
+      <PendingImageTags />
 
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">

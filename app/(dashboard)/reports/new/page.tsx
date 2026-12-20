@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ImageUpload } from '@/components/image-upload'
-import { MultiImageUpload } from '@/components/multi-image-upload'
+import { ReportImagesEditor } from '@/components/report-images-editor'
 import { SuccessAnimation } from '@/components/success-animation'
 import { LinkManager, type ReportLink } from '@/components/link-manager'
 import { InvestigatorSelect } from '@/components/investigator-select'
@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { saveReportImages, type ReportImageDraft } from '@/lib/images'
 import { generateShareCode } from '@/lib/utils'
 import { getProfileLimits, TIER_LIMITS } from '@/lib/tier-limits'
 import type { Profile } from '@/lib/types'
@@ -82,7 +83,7 @@ export default function NewReportPage() {
   const [scenarioAuthor, setScenarioAuthor] = useState('')
   const [edition, setEdition] = useState('')
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null)
-  const [additionalImages, setAdditionalImages] = useState<string[]>([])
+  const [additionalImages, setAdditionalImages] = useState<ReportImageDraft[]>([])
   const [playDateStart, setPlayDateStart] = useState('')
   const [playDateEnd, setPlayDateEnd] = useState('')
   const [playDuration, setPlayDuration] = useState('')
@@ -97,6 +98,10 @@ export default function NewReportPage() {
   const [participants, setParticipants] = useState<Participant[]>([
     { username: '', user_id: null, role: 'PL', character_name: '', investigator_id: null, handout: '', result: '' }
   ])
+
+  const linkedInvestigators = participants
+    .filter((p) => p.role === 'PL' && p.username.trim() && p.investigator_id)
+    .map((p) => ({ id: p.investigator_id!, name: p.character_name }))
 
   function addParticipant() {
     setParticipants([...participants, { username: '', user_id: null, role: 'PL', character_name: '', investigator_id: null, handout: '', result: '' }])
@@ -263,22 +268,12 @@ export default function NewReportPage() {
       }
 
       // Add additional images
-      if (additionalImages.length > 0) {
-        const { error: imagesError } = await supabase
-          .from('play_report_images')
-          .insert(
-            additionalImages.map((url, index) => ({
-              play_report_id: report.id,
-              image_url: url,
-              image_type: 'other' as const,
-              sort_order: index,
-            }))
-          )
-
-        if (imagesError) {
-          console.error('Images creation error:', imagesError)
-          throw imagesError
-        }
+      // 記録はもう保存できているので、画像だけ失敗しても中断しない（再送信すると記録が重複する）
+      try {
+        await saveReportImages(supabase, report.id, additionalImages, [], linkedInvestigators.map((i) => i.id))
+      } catch (error) {
+        console.error('Images creation error:', error)
+        toast.error('追加画像を保存できませんでした', { description: '記録の編集画面から追加し直してください' })
       }
 
       // Add links
@@ -449,17 +444,14 @@ export default function NewReportPage() {
 
               <div className="space-y-2">
                 <Label>追加画像</Label>
-                <MultiImageUpload
-                  values={additionalImages}
+                <ReportImagesEditor
+                  images={additionalImages}
                   onChange={setAdditionalImages}
+                  investigators={linkedInvestigators}
                   maxImages={limits.maxImages}
-                  maxImageSize={limits.maxImageSize}
+                  maxDimension={limits.maxImageSize}
                   disabled={loading}
-                  showLimitWarning={profile?.tier === 'free'}
                 />
-                <p className="text-xs text-muted-foreground">
-                  キャラシ、シーン画像など（最大{limits.maxImages}枚、{limits.maxImageSize}px以下にリサイズ）
-                </p>
               </div>
 
               <div className="space-y-2">

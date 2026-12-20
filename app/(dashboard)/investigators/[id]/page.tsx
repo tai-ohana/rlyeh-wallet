@@ -16,6 +16,7 @@ import {
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import type { Investigator, InvestigatorSession, InvestigatorStatus } from '@/lib/types'
+import { InvestigatorGallery } from '@/components/investigator-gallery'
 import { LinkSessionDialog } from '@/components/link-session-dialog'
 import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import { formatDate } from '@/lib/utils'
@@ -211,6 +212,13 @@ export default function InvestigatorDetailPage() {
           </CardContent>
         </Card>
       )}
+
+      <InvestigatorGallery
+        investigatorId={id}
+        name={investigator.name}
+        isOwn={isOwn}
+        onAvatarChanged={load}
+      />
 
       {/* Session history */}
       <div className="space-y-3">
