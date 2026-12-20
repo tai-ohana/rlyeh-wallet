@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Search, User, BookOpen, Loader2, LayoutGrid, List, UserPlus, UserCheck, Clock, Star, Tag, TrendingUp, Users, KeyRound, ChevronRight } from 'lucide-react'
+import { Search, User, BookOpen, Loader2, LayoutGrid, List, UserPlus, UserCheck, Clock, Tag, TrendingUp, Users, KeyRound, ChevronRight } from 'lucide-react'
+import { Lighthouse } from '@/components/icons'
 import { Badge } from '@/components/ui/badge'
 import { SessionCard, SessionCardGrid } from '@/components/session-card'
 import { toast } from 'sonner'
@@ -328,7 +329,7 @@ function SearchPageContent() {
       </div>
 
       <Tabs value={tab} className="space-y-6" onValueChange={setTab}>
-        <TabsList className="bg-card/50">
+        <TabsList className="bg-card">
           <TabsTrigger value="search" className="gap-2">
             <Search className="w-4 h-4" />
             検索
@@ -338,7 +339,7 @@ function SearchPageContent() {
             タグ
           </TabsTrigger>
           <TabsTrigger value="streamers" className="gap-2">
-            <Star className="w-4 h-4" />
+            <Lighthouse className="w-4 h-4" />
             配信者
           </TabsTrigger>
         </TabsList>
@@ -492,7 +493,7 @@ function SearchPageContent() {
           )}
 
           {hasSearched && searchFailed && (
-            <Card className="bg-card/50 border-border/50">
+            <Card className="bg-card border-border/50">
               <CardContent className="space-y-3 py-12 text-center">
                 <p className="text-muted-foreground">検索できませんでした</p>
                 <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>もう一度試す</Button>
@@ -506,7 +507,7 @@ function SearchPageContent() {
 
               {/* シナリオDBマッチ */}
               {scenarioMatch && (
-                <div className="rounded-2xl border border-border/50 bg-card/60 p-4 space-y-3">
+                <div className="rounded-2xl border border-border/50 bg-card p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">シナリオDB</p>
@@ -608,7 +609,7 @@ function SearchPageContent() {
 
               {/* No Results */}
               {!searching && settledQuery === urlQuery && !scenarioMatch && searchResults.users.length === 0 && searchResults.reports.length === 0 && (
-                <Card className="bg-card/50 border-border/50">
+                <Card className="bg-card border-border/50">
                   <CardContent className="py-12 text-center">
                     <p className="text-muted-foreground">検索結果が見つかりませんでした</p>
                     <p className="text-sm text-muted-foreground mt-1">
@@ -623,7 +624,7 @@ function SearchPageContent() {
 
         <TabsContent value="tag-search" className="space-y-6">
           {/* Tag Search Form */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Tag className="w-5 h-5 text-primary" />
@@ -699,7 +700,7 @@ function SearchPageContent() {
                   </SessionCardGrid>
                 </>
               ) : (
-                <Card className="bg-card/50 border-border/50">
+                <Card className="bg-card border-border/50">
                   <CardContent className="py-12 text-center">
                     <Tag className="w-10 h-10 mx-auto text-muted-foreground/50 mb-3" />
                     <p className="text-muted-foreground">タグが見つかりませんでした</p>
@@ -719,7 +720,7 @@ function SearchPageContent() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold flex items-center gap-2">
-                <Star className="w-5 h-5 text-purple-500" />
+                <Lighthouse className="w-5 h-5 text-brass" />
                 配信者一覧
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
@@ -739,9 +740,9 @@ function SearchPageContent() {
               ))}
             </div>
           ) : (
-            <Card className="bg-card/50 border-border/50">
+            <Card className="bg-card border-border/50">
               <CardContent className="py-12 text-center">
-                <Star className="w-10 h-10 mx-auto text-muted-foreground/50 mb-3" />
+                <Lighthouse className="w-10 h-10 mx-auto text-muted-foreground/50 mb-3" />
                 <p className="text-muted-foreground">配信者がまだ登録されていません</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   配信者ティアに登録すると、ここに表示されます
@@ -903,7 +904,7 @@ function UserCard({ user }: { user: Profile }) {
 
   return (
     <Link href={`/user/${user.username}`}>
-      <Card className="bg-card/50 border-border/50 hover:border-primary/30 transition-colors">
+      <Card className="bg-card border-border/50 hover:border-primary/30 transition-colors">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -917,8 +918,8 @@ function UserCard({ user }: { user: Profile }) {
                 <div className="flex items-center gap-2">
                   <p className="font-medium">{user.display_name || user.username}</p>
                   {user.tier === 'streamer' && (
-                    <span className="text-[10px] bg-purple-500/10 text-purple-500 px-1.5 py-0.5 rounded flex items-center gap-1">
-                      <Star className="w-3 h-3" />
+                    <span className="text-[10px] bg-brass/10 text-brass px-1.5 py-0.5 rounded flex items-center gap-1">
+                      <Lighthouse className="w-3 h-3" />
                       配信者
                     </span>
                   )}
@@ -966,18 +967,18 @@ function UserCard({ user }: { user: Profile }) {
 function StreamerCard({ user }: { user: Profile }) {
   return (
     <Link href={`/user/${user.username}`}>
-      <Card className="bg-card/50 border-border/50 hover:border-purple-500/30 transition-colors">
+      <Card className="bg-card border-border/50 hover:border-brass/30 transition-colors">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Avatar className="w-12 h-12 rounded-xl ring-2 ring-purple-500/30">
+                <Avatar className="w-12 h-12 rounded-xl ring-2 ring-brass/30">
                   <AvatarImage src={user.avatar_url || undefined} />
-                  <AvatarFallback className="bg-purple-500/20 text-purple-500">
+                  <AvatarFallback className="bg-brass/20 text-brass">
                     {(user.display_name || user.username).slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <Star className="absolute -bottom-1 -right-1 w-4 h-4 text-purple-500 fill-purple-500" />
+                <Lighthouse className="absolute -bottom-1 -right-1 w-4 h-4 text-brass" />
               </div>
               <div>
                 <p className="font-medium">{user.display_name || user.username}</p>
@@ -1018,7 +1019,7 @@ function ScenarioKpRow({ scenario }: { scenario: ScenarioStats }) {
 
   return (
     <Link href={`/scenarios/${encodeURIComponent(scenario.scenario_name)}`}>
-      <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-card/60 border border-border/40 hover:border-border/70 transition-colors">
+      <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-card border border-border/40 hover:border-border/70 transition-colors">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate">{scenario.scenario_name}</p>
           <p className="text-xs text-muted-foreground">{scenario.total_sessions}セッション</p>

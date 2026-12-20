@@ -3,7 +3,7 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Heart, Clock, Layers, Folder, FolderOpen } from 'lucide-react'
+import { Heart, Clock, Folder, FolderOpen } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn, formatPlayHours } from '@/lib/utils'
 import type { ReportFolder, PlayReport } from '@/lib/types'
@@ -56,7 +56,7 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
     }
 
   return (
-    <div className="group break-inside-avoid mb-5">
+    <div className="group break-inside-avoid mb-8 pb-2">
       <button
         type="button"
         onClick={onClick}
@@ -66,12 +66,10 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
         <div className="flex items-end">
           <div className={cn(
             "flex items-center gap-1.5 px-3 py-1.5 rounded-t-lg",
-            "bg-amber-500/15 dark:bg-amber-500/20 border border-b-0 border-amber-500/30",
-            "transition-colors duration-300",
-            "group-hover:bg-amber-500/25 dark:group-hover:bg-amber-500/30"
+            "leather border border-b-0 border-border",
           )}>
-            <Folder className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 tracking-wide">
+            <Folder className="w-3.5 h-3.5 text-brass" />
+            <span className="text-[11px] font-semibold text-brass tracking-wide">
               {stats.report_count}件
             </span>
           </div>
@@ -82,44 +80,32 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
         {/* Card Container */}
         <div className={cn(
           "relative overflow-hidden rounded-b-xl rounded-tr-xl",
-          "border border-amber-500/30",
-          "bg-gradient-to-br from-amber-500/[0.06] via-card to-card",
-          "dark:from-amber-500/[0.08] dark:via-card dark:to-card",
+          "leather stitched",
           "transition-all duration-300 ease-out",
-          "hover:shadow-xl hover:shadow-amber-500/[0.06] dark:hover:shadow-amber-500/[0.08]",
-          "hover:border-amber-500/50 hover:-translate-y-0.5"
+          "group-hover:-translate-y-1 motion-reduce:transform-none"
         )}>
           {/* Image wrapper with folder stack effect — only shown when image exists */}
           {stats.cover_image_url ? (
-            <div className="relative w-full aspect-[4/3] bg-muted/20">
-              {/* Stacked card effect behind */}
-              <div className="absolute -top-1 left-2 right-2 h-3 rounded-t-lg bg-amber-500/10 border border-b-0 border-amber-500/20" />
-              <div className="absolute -top-2 left-4 right-4 h-2 rounded-t-lg bg-amber-500/5 border border-b-0 border-amber-500/10" />
-
+            <div className="relative w-full aspect-[3/2]">
               {/* Main image */}
               <div className="relative w-full h-full">
                 <Image
                   src={stats.cover_image_url || "/placeholder.svg"}
                   alt={folder.name}
                   fill
-                  className="object-contain p-3"
+                  className="object-contain p-4"
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 />
               </div>
 
-              {/* Card count badge */}
-              <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-full bg-amber-500/15 backdrop-blur-sm border border-amber-500/30">
-                <Layers className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">{stats.report_count}</span>
-              </div>
             </div>
           ) : (
             /* Folder icon placeholder — no image */
             <div className="flex flex-col items-center justify-center py-6 px-4">
               <div className="relative">
-                <FolderOpen className="w-12 h-12 text-amber-500/40 dark:text-amber-400/30 transition-transform duration-300 group-hover:scale-110" />
-                <div className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full bg-amber-500/20 border border-amber-500/30">
-                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">{stats.report_count}</span>
+                <FolderOpen className="w-12 h-12 text-brass/40 transition-transform duration-300 group-hover:scale-110" />
+                <div className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full bg-brass/20 border border-brass/30">
+                  <span className="text-[10px] font-bold text-brass">{stats.report_count}</span>
                 </div>
               </div>
             </div>
@@ -150,14 +136,14 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
             {/* Stats row */}
             <div className="flex items-center gap-4 pt-1">
               {/* Total likes */}
-              <span className="text-[11px] text-muted-foreground/60 flex items-center gap-1">
+              <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                 <Heart className="w-3 h-3" />
                 {stats.total_likes}
               </span>
 
               {/* Total duration */}
               {stats.total_duration > 0 && (
-                <span className="text-[11px] text-muted-foreground/60 flex items-center gap-1">
+                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {formatPlayHours(stats.total_duration)}
                 </span>

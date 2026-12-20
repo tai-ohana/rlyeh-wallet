@@ -18,7 +18,7 @@ function ScenarioCard({ scenario }: { scenario: ScenarioStats }) {
 
   return (
     <Link href={`/scenarios/${slug}`}>
-      <div className="group relative flex flex-col rounded-2xl border border-border/40 bg-card/60 hover:border-border/80 hover:bg-card transition-all duration-200 overflow-hidden hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="group relative flex flex-col rounded-2xl border border-border/40 bg-card hover:border-border/80 hover:bg-card transition-all duration-200 overflow-hidden hover:-translate-y-0.5 hover:shadow-lg">
         {/* Cover image or placeholder */}
         <div className="relative w-full aspect-[16/9] bg-muted/30 shrink-0">
           {scenario.cover_image_url ? (

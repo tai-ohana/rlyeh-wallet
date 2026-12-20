@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import {
   Users,
   UserPlus,
-  Star,
   Loader2,
   UserCheck,
   Search,
@@ -19,6 +18,7 @@ import {
   X,
   Clock,
 } from 'lucide-react'
+import { Lighthouse } from '@/components/icons'
 import { TierBadge } from '@/components/tier-badge'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -304,7 +304,7 @@ export default function SocialPage() {
             onClick={() => setActiveTab('following')}
             count={following.length}
           >
-            <Star className="w-3.5 h-3.5" />
+            <Lighthouse className="w-3.5 h-3.5" />
             フォロー中
           </TabButton>
           {pendingRequests.length > 0 && (
@@ -377,7 +377,7 @@ export default function SocialPage() {
             ))
           ) : following.length === 0 ? (
             <EmptyState
-              icon={<Star className="w-8 h-8" />}
+              icon={<Lighthouse className="w-8 h-8" />}
               title="フォロー中のユーザーがいません"
               description="配信者をフォローして最新セッションをチェック"
               actionLabel="配信者を探す"

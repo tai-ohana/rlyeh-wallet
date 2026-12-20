@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Heart, Calendar, Edit3, Loader2, Star } from 'lucide-react'
+import { Heart, Calendar, Edit3, Loader2, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,8 @@ import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { PlayReport } from '@/lib/types'
 import { ReportTagDisplay } from '@/components/report-tag-input'
+import { Medal } from '@/components/medal'
+import { Tilt } from '@/components/tilt'
 import { fadeInUp, staggerContainer } from '@/lib/motion'
 
 interface SessionCardProps {
@@ -114,34 +116,24 @@ export function SessionCard({
       whileHover={prefersReducedMotion ? undefined : { y: -4 }}
       transition={{ type: 'spring', stiffness: 380, damping: 28 }}
     >
+      <Tilt max={compact ? 0 : 6} glare={!compact} innerClassName="rounded-3xl">
       <Link href={`/reports/${report.id}`} className="block">
         {/* Card Container */}
         <div className={cn(
           "relative overflow-hidden rounded-3xl glass-sheen",
-          "bg-card/80 backdrop-blur-xl border",
+          "bg-card border",
           isFavorite
-            ? "border-amber-400/60 dark:border-amber-500/40 ring-1 ring-amber-400/20"
+            ? "border-brass/60 ring-1 ring-brass/20"
             : report.is_mini
               ? "border-dashed border-border/60"
               : "border-border/40",
-          "shadow-depth-1",
+          "thick",
           "transition-[transform,box-shadow,border-color] duration-300 ease-out",
-          "hover:shadow-depth-3 hover:border-primary/30"
+          "hover:thick-raised hover:border-brass/50"
         )}>
-          {/* Holofoil sheen — reveals on hover */}
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 group-hover:opacity-100",
-              "transition-opacity duration-500",
-              "bg-gradient-to-b from-primary/10 via-transparent to-transparent",
-            )}
-          />
-          {/* Favorite star badge */}
+          {/* お気に入りのしおり */}
           {isFavorite && (
-            <div className="absolute top-2 left-2 z-10 flex items-center justify-center w-6 h-6 rounded-full glass border border-amber-400/40 shadow-depth-1">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-            </div>
+            <Medal icon={Bookmark} size="sm" className="absolute left-2 top-2 z-10" />
           )}
           {/* Image wrapper — only shown when image exists */}
           {report.cover_image_url && (
@@ -316,6 +308,7 @@ export function SessionCard({
           </div>
         </div>
       </Link>
+      </Tilt>
     </motion.div>
   )
 }

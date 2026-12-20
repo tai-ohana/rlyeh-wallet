@@ -8,7 +8,7 @@ import {
   Share2,
   BarChart3,
   Shield,
-  Sparkles,
+  Rss,
 } from 'lucide-react'
 
 const features = [
@@ -45,7 +45,7 @@ const features = [
     size: 'small' as const,
   },
   {
-    icon: Sparkles,
+    icon: Rss,
     title: 'タイムライン & フィード',
     description:
       'フレンドやフォロー中ユーザーの通過報告をタイムラインで確認。いいねやコメントも。',

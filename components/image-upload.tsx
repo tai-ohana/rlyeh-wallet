@@ -3,7 +3,8 @@
 import React, { useState, useRef } from 'react'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { ImagePlus, X, Loader2, Plus, Crown } from 'lucide-react'
+import { ImagePlus, X, Loader2, Plus } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
@@ -275,7 +276,7 @@ export function MultiImageUpload({
     <div className="space-y-3">
       {showLimitWarning && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
-          <Crown className="w-3 h-3" />
+          <Clasp className="w-3 h-3" />
           <span>いまは{maxImages}枚まで。ウォレットを取得すると枚数の上限がなくなります</span>
         </div>
       )}

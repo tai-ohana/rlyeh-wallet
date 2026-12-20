@@ -5,16 +5,15 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import {
-    BookOpen,
-    Users,
-    BarChart3,
-    Shield,
-    Mail,
-    CheckCircle2,
-    ChevronLeft,
-    ChevronRight,
-    Sparkles,
-    ArrowDown,
+  BookOpen,
+  Users,
+  BarChart3,
+  Shield,
+  Mail,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ArrowDown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -565,7 +564,7 @@ function SignupSection() {
                                 border: `1px solid ${C.borderGold}`,
                             }}
                         >
-                            <Sparkles className="w-8 h-8" style={{ color: C.gold }} />
+                            <Mail className="w-8 h-8" style={{ color: C.gold }} />
                         </div>
                     </motion.div>
 
@@ -582,7 +581,7 @@ function SignupSection() {
                         メールアドレスを登録すると、ベータ版の公開時にお知らせいたします。
                     </p>
                     <p className="text-xs mb-8" style={{ color: C.goldDim }}>
-                        🐙 ベータ版参加者限定「深淵の探索者」バッジをプレゼント
+                        ベータ版参加者限定「深淵の探索者」バッジをプレゼント
                     </p>
 
                     {status === 'success' ? (

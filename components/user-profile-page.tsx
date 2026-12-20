@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { toast } from 'sonner'
-import { BookOpen, Users, Trophy, Clock, Percent, UserCheck, UserPlus, Loader2, Download, ImageDown } from 'lucide-react'
+import { BookOpen, Users, Clock, Percent, UserCheck, UserPlus, Loader2, Download, ImageDown, Dices } from 'lucide-react'
 import { InvestigatorCard } from '@/components/investigator-card'
 import { INVESTIGATOR_WITH_SESSIONS } from '@/lib/investigators'
 import type { Investigator, Profile, PlayReport, ScenarioPreference } from '@/lib/types'
@@ -638,18 +638,24 @@ export function UserProfilePageClient({ username: usernameProp }: { username?: s
         <StreamerHeader headerImageUrl={profile.header_image_url} miniCharacterUrl={profile.mini_character_url} />
       )}
 
-      {/* Profile Header — visionOS hero card */}
-      <div className="flex items-start gap-6 rounded-3xl glass glass-sheen shadow-depth-2 px-6 py-6 sm:px-8 sm:py-7">
-        <Avatar className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl border-2 border-border/40 shadow-depth-1">
+      {/* プロフィールのヘッダー */}
+      <div
+        className={cn(
+          'flex items-start gap-4 rounded-3xl px-6 py-6 sm:gap-6 sm:px-8 sm:py-7',
+          // 配信者のテーマがあるときは、その色を優先する
+          customTheme ? 'glass glass-sheen shadow-depth-2' : 'leather stitched',
+        )}
+      >
+        <Avatar className="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl border-2 border-brass/50 thick">
           <AvatarImage src={profile.avatar_url || ''} alt={profile.display_name || ''} />
           <AvatarFallback className="rounded-2xl text-3xl sm:text-4xl bg-muted">
             {(profile.display_name || profile.username).charAt(0).toUpperCase()}
           </AvatarFallback>
         </Avatar>
 
-        <div className="flex-1 space-y-3">
+        <div className="min-w-0 flex-1 space-y-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl sm:text-3xl font-bold">
                 {profile.display_name || profile.username}
               </h1>
@@ -824,7 +830,7 @@ export function UserProfilePageClient({ username: usernameProp }: { username?: s
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
               <StatCard icon={<BookOpen className="w-4 h-4" />} label="総セッション" value={stats.totalSessions} />
               <StatCard icon={<Users className="w-4 h-4" />} label="KP回数" value={stats.asKP} />
-              <StatCard icon={<Trophy className="w-4 h-4" />} label="PL回数" value={stats.asPL} />
+              <StatCard icon={<Dices className="w-4 h-4" />} label="PL回数" value={stats.asPL} />
               <StatCard icon={<BookOpen className="w-4 h-4" />} label="シナリオ数" value={stats.uniqueScenarios} />
               <StatCard icon={<Clock className="w-4 h-4" />} label="総プレイ時間" value={`${stats.totalHours.toFixed(0)}h`} />
               <StatCard icon={<Percent className="w-4 h-4" />} label="生還率" value={`${stats.survivalRate}%`} />

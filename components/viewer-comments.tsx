@@ -302,7 +302,7 @@ export function ViewerComments({
 
       {/* Comment form */}
       {acceptComments && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="p-4 space-y-3">
             {!currentUser && (
               <Input

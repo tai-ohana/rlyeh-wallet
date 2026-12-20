@@ -4,12 +4,12 @@ import React from 'react'
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import {
-    Gamepad2,
-    Calendar,
-    Users,
-    BookOpen,
-    Trophy,
-    TrendingUp
+  Gamepad2,
+  Calendar,
+  Users,
+  BookOpen,
+  TrendingUp,
+  Dices,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -72,7 +72,7 @@ export function DashboardStats({
         {
             label: 'シナリオ',
             value: uniqueScenarios,
-            icon: <Trophy className="w-5 h-5" />,
+            icon: <Dices className="w-5 h-5" />,
             color: 'text-pink-500',
             subtext: '種類',
         },
@@ -88,7 +88,7 @@ export function DashboardStats({
                     const content = (
                         <Card
                             className={cn(
-                                'flex-shrink-0 p-4 min-w-[120px] bg-card/60 backdrop-blur-sm',
+                                'flex-shrink-0 p-4 min-w-[120px] bg-card backdrop-blur-sm',
                                 'border-border/50 hover:border-border hover:bg-card/80',
                                 'transition-all duration-200 cursor-pointer',
                                 'group'

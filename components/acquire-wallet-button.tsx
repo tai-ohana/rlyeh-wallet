@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Crown, FileText, Loader2, Sparkles, Wallet } from 'lucide-react'
+import { Check, FileText, Loader2, Wallet } from 'lucide-react'
+import { Clasp } from '@/components/icons'
+import { Medal } from '@/components/medal'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -55,13 +57,10 @@ export function AcquireWalletButton({ onAcquired, children, disabled, ...props }
         <DialogContent className="max-w-md !p-0 overflow-hidden rounded-3xl border-border/40">
           <div className="px-8 pt-10 pb-6 text-center">
             <div className="relative mx-auto mb-5 h-20 w-20">
-              <div className="absolute inset-0 flex items-center justify-center rounded-3xl glass-strong border border-amber-400/40 shadow-depth-3">
-                <Crown className="h-9 w-9 text-amber-400 fill-amber-400/30" />
-              </div>
+              <Medal icon={Clasp} size="xl" />
               <div className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-emerald-500 shadow-depth-2">
                 <Check className="h-4 w-4 text-white" strokeWidth={3} />
               </div>
-              <Sparkles className="absolute -top-2 -left-3 h-4 w-4 text-amber-400 fill-amber-400/40" />
             </div>
             <DialogTitle className="text-2xl font-semibold tracking-tight">ウォレットを取得しました</DialogTitle>
             <DialogDescription className="mt-2 leading-relaxed">

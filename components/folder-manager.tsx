@@ -25,7 +25,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Card, CardContent } from '@/components/ui/card'
-import { Plus, Folder, Edit2, Trash2, Loader2, GripVertical, FolderPlus, Crown } from 'lucide-react'
+import { Plus, Folder, Edit2, Trash2, Loader2, GripVertical, FolderPlus } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { toast } from 'sonner'
 import type { ReportFolder, PlayReport, CustomFolder } from '@/lib/types'
 
@@ -478,9 +479,9 @@ export function CreateFolderButton({ userId, onFolderCreated }: CreateFolderButt
 // Pro feature indicator
 export function ProFeatureIndicator() {
   return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
-      <Crown className="w-4 h-4 text-amber-600" />
-      <span className="text-sm text-amber-600">
+    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brass/10 border border-brass/30">
+      <Clasp className="w-4 h-4 text-brass" />
+      <span className="text-sm text-brass">
         フォルダ機能はウォレットを取得すると使えます
       </span>
     </div>

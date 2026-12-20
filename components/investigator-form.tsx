@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { ArrowLeft, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, X, FileInput } from 'lucide-react'
 import Link from 'next/link'
 import { ImageUpload } from '@/components/image-upload'
 import { InvestigatorCard } from '@/components/investigator-card'
@@ -184,7 +184,7 @@ export function InvestigatorForm({ investigator }: { investigator?: Investigator
             onClick={() => setShowPaste(v => !v)}
             className="flex items-center gap-2 text-sm font-semibold text-primary"
           >
-            <Sparkles className="w-4 h-4" />
+            <FileInput className="w-4 h-4" />
             ここフォリアからインポート（任意）
             <span className="text-xs text-muted-foreground font-normal ml-1">
               — キャラシ出力ボタンのJSONをペースト
@@ -201,7 +201,7 @@ export function InvestigatorForm({ investigator }: { investigator?: Investigator
               />
               {pasteError && <p className="text-xs text-destructive">{pasteError}</p>}
               {form.cocofolia_data && (
-                <p className="text-xs text-emerald-500">✓ 名前・HP/MP/SAN・画像を読み込み済み</p>
+                <p className="text-xs text-emerald-500">名前・HP/MP/SAN・画像を読み込み済み</p>
               )}
             </div>
           )}

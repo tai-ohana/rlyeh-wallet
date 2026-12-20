@@ -8,7 +8,6 @@ import {
   Bell,
   BookOpen,
   Contact,
-  Crown,
   Home,
   LogOut,
   MoreHorizontal,
@@ -21,6 +20,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -164,7 +164,7 @@ export function SidebarNav({ profile, unreadCount, collapsed, onToggle, onSignOu
           {(!profile?.tier || profile.tier === 'free') && (
             <DropdownMenuItem asChild>
               <Link href="/pricing" className="cursor-pointer">
-                <Crown className="mr-2 h-4 w-4" />
+                <Clasp className="mr-2 h-4 w-4" />
                 ウォレットを取得
               </Link>
             </DropdownMenuItem>

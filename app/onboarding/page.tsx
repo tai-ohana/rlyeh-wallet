@@ -14,9 +14,16 @@ import { Textarea } from '@/components/ui/textarea'
 import { ImageUpload } from '@/components/image-upload'
 import { AcquireWalletButton } from '@/components/acquire-wallet-button'
 import {
-  Loader2, CheckCircle2, XCircle, AtSign,
-  BookOpen, Users, Search, Star, Crown, ArrowRight,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  AtSign,
+  BookOpen,
+  Users,
+  Search,
+  ArrowRight,
 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { toast } from 'sonner'
 
 type Step = 'profile' | 'welcome'
@@ -25,7 +32,7 @@ const FREE_HIGHLIGHTS = [
   { icon: BookOpen, text: 'セッションレポートを記録・管理' },
   { icon: Users,    text: 'フレンドとシナリオをシェア' },
   { icon: Search,   text: 'コミュニティのレポートを探索' },
-  { icon: Star,     text: 'ウォレットでシナリオを整理' },
+  { icon: Clasp,     text: 'ウォレットでシナリオを整理' },
 ]
 
 export default function OnboardingPage() {
@@ -165,14 +172,14 @@ export default function OnboardingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-ambient flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-ambient flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Logo */}
         <div className="flex justify-center mb-8">
@@ -328,7 +335,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
       {/* Hero */}
       <div className="px-8 pt-8 pb-6 text-center border-b border-border/30">
         <div className="w-14 h-14 rounded-2xl glass border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
-          <Star className="w-6 h-6 text-amber-400 fill-amber-400/50" />
+          <Clasp className="w-6 h-6 text-brass" />
         </div>
         <h2 className="text-2xl font-semibold tracking-tight">はじめる準備ができました</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
@@ -359,7 +366,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
           className="w-full rounded-full h-11 text-sm font-medium gap-2"
           onAcquired={onStart}
         >
-          <Crown className="w-4 h-4 text-amber-400" />
+          <Clasp className="w-4 h-4 text-brass" />
           ウォレットを無料で取得
         </AcquireWalletButton>
         <Button

@@ -43,7 +43,7 @@ export function PlayRecordCard({ report, onToggleFavorite, showExpand = true, vi
   if (viewMode === 'list') {
     return (
       <Link href={`/reports/${report.id}`}>
-        <div className="flex items-center gap-4 p-3 rounded-lg bg-card/50 border border-border/50 hover:bg-card/80 transition-colors">
+        <div className="flex items-center gap-4 p-3 rounded-lg bg-card border border-border/50 hover:bg-card/80 transition-colors">
           {report.cover_image_url && (
             <div className="relative w-16 h-20 rounded overflow-hidden bg-muted shrink-0">
               <Image

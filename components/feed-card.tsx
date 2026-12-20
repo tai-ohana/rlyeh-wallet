@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Heart, Calendar, Clock, BookOpen, Loader2, Sparkles, Users, MessageCircle, Share, Bookmark } from 'lucide-react'
+import { Heart, Calendar, Clock, BookOpen, Loader2, Users, MessageCircle, Share, Bookmark, Compass } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -45,7 +45,7 @@ const GRADIENTS = [
   'from-violet-900/80 via-indigo-900/60 to-slate-900',
   'from-rose-900/80 via-pink-900/60 to-slate-900',
   'from-emerald-900/80 via-teal-900/60 to-slate-900',
-  'from-amber-900/80 via-orange-900/60 to-slate-900',
+  'from-brass/80 via-orange-900/60 to-slate-900',
   'from-sky-900/80 via-blue-900/60 to-slate-900',
   'from-fuchsia-900/80 via-purple-900/60 to-slate-900',
 ]
@@ -166,7 +166,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
           <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-muted/20">
             {source === 'recommended' && (
               <div className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-background/85 px-2 py-1 text-[11px] font-medium">
-                <Sparkles className="h-3 w-3 text-amber-500" />
+                <Compass className="h-3 w-3 text-brass" />
                 おすすめ
               </div>
             )}

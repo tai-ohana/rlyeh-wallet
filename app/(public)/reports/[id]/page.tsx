@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { CalendarDays, Clock, Users, Share2, Edit, BookOpen } from 'lucide-react'
+import { CalendarDays, Clock, Users, Share2, Edit, BookOpen, Lock } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import { InvestigatorAvatar } from '@/components/investigator-select'
 import { ShareCodeButton } from '@/components/share-code-button'
@@ -172,7 +172,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
       {allImages.length > 0 && <ImageCarousel images={allImages} />}
 
       {/* Author Card */}
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardContent className="p-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <Link href={`/user/${report.profile?.username}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
@@ -198,7 +198,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
       </Card>
 
       {/* Session Info */}
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-primary" />
@@ -256,7 +256,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
 
       {/* Participants */}
       {(kpParticipants.length > 0 || plParticipants.length > 0) && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
@@ -344,7 +344,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
 
       {/* YouTube Embed */}
       {youtubeLinks && youtubeLinks.length > 0 && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="pt-6">
             <YouTubeEmbed youtubeLinks={youtubeLinks as YouTubeLink[]} />
           </CardContent>
@@ -353,7 +353,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
 
       {/* Impression */}
       {report.impression && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>感想・メモ</CardTitle>
           </CardHeader>
@@ -365,10 +365,11 @@ export default async function ReportDetailPage({ params }: PageProps) {
 
       {/* Private Notes - owner only */}
       {privateNote && (
-        <Card className="bg-card/50 border-dashed border-border/50">
+        <Card className="bg-card border-dashed border-border/50">
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
-              🔒 プライベートノート
+              <Lock className="h-4 w-4" />
+              プライベートノート
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -379,7 +380,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
 
       {/* Share Code - owner only */}
       {isOwner && report.share_code && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Share2 className="w-5 h-5 text-primary" />

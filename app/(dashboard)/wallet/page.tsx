@@ -22,7 +22,6 @@ import {
   ArrowUpDown,
   BookOpen,
   Users,
-  Trophy,
   Clock,
   Loader2,
   FolderOpen,
@@ -33,6 +32,7 @@ import {
   HelpCircle,
   Trash2
 } from 'lucide-react'
+import { WalletHero } from '@/components/wallet-hero'
 import { WalletTimeline } from '@/components/wallet-timeline'
 import {
   AlertDialog,
@@ -340,13 +340,17 @@ export default function WalletPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header — visionOS hero */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-3xl glass glass-sheen shadow-depth-1 px-6 py-5">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Wallet</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">作成した記録</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <WalletHero
+        recentReports={myReports.slice(0, 3)}
+        stats={[
+          { label: 'セッション', value: stats.totalSessions },
+          { label: 'シナリオ', value: stats.uniqueScenarios },
+          { label: 'KP', value: stats.asKP },
+          { label: 'PL', value: stats.asPL },
+          { label: '時間', value: stats.totalHours.toFixed(0) },
+          ...(stats.survivalRate > 0 ? [{ label: '生還率', value: `${stats.survivalRate}%` }] : []),
+        ]}
+      >
           <ShareCodeInput />
           <MiniCardCreator userId={profile?.id} onCreated={() => window.location.reload()} />
           {canUseFolders && profile && (
@@ -372,33 +376,7 @@ export default function WalletPage() {
               新規記録
             </Button>
           </Link>
-        </div>
-      </div>
-
-      {/* Stats — inline condensed row (glass chip style) */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 text-sm font-medium">
-          <span className="text-foreground">{stats.totalSessions}</span>
-          <span className="text-muted-foreground text-xs">セッション</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 text-sm">
-          <span className="text-muted-foreground text-xs">KP</span><span className="font-medium">{stats.asKP}</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 text-sm">
-          <span className="text-muted-foreground text-xs">PL</span><span className="font-medium">{stats.asPL}</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 text-sm">
-          <span className="font-medium">{stats.uniqueScenarios}</span><span className="text-muted-foreground text-xs">シナリオ</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 text-sm">
-          <span className="font-medium">{stats.totalHours.toFixed(0)}</span><span className="text-muted-foreground text-xs">h</span>
-        </span>
-        {stats.survivalRate > 0 && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 text-sm">
-            <span className="text-muted-foreground text-xs">生還率</span><span className="font-medium">{stats.survivalRate}%</span>
-          </span>
-        )}
-      </div>
+      </WalletHero>
 
       {/* Timeline view */}
       {viewMode === 'timeline' && <WalletTimeline />}
@@ -1010,7 +988,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
 function EmptyState({ hasFilters }: { hasFilters: boolean }) {
   if (hasFilters) {
     return (
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardContent className="py-12 text-center">
           <p className="text-muted-foreground">条件に一致する記録がありません</p>
           <p className="text-sm text-muted-foreground mt-1">
@@ -1022,7 +1000,7 @@ function EmptyState({ hasFilters }: { hasFilters: boolean }) {
   }
 
   return (
-    <Card className="bg-card/50 border-border/50">
+    <Card className="bg-card border-border/50">
       <CardContent className="py-12 text-center">
         <p className="text-muted-foreground">まだセッション記録がありません</p>
         <p className="text-sm text-muted-foreground mt-1 mb-4">

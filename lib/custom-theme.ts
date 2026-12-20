@@ -60,6 +60,8 @@ export function customThemeStyle(theme: CustomTheme): CSSProperties {
     '--glass-bg': cardColor,
     '--glass-bg-strong': cardColor,
     '--glass-border': borderColor,
+    '--brass': `color-mix(in oklab, ${primaryColor} 45%, ${textColor})`,
+    '--card-edge': `color-mix(in oklab, ${borderColor} 75%, #000000)`,
     backgroundColor,
     color: textColor,
     colorScheme: luminance(backgroundColor) < 0.18 ? 'dark' : 'light',

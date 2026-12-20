@@ -477,7 +477,7 @@ export default function EditReportPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Info */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>基本情報</CardTitle>
             <CardDescription>シナリオと日時の情報</CardDescription>
@@ -583,7 +583,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Participants */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -694,7 +694,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Ending */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>エンディング</CardTitle>
             <CardDescription>セッションの結末を記録</CardDescription>
@@ -770,7 +770,7 @@ export default function EditReportPage() {
 
         {/* YouTube Links - Streamer feature */}
         {isActiveStreamer(profile) && (
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>YouTube動画</CardTitle>
               <CardDescription>セッション動画や切り抜きを埋め込み</CardDescription>
@@ -786,7 +786,7 @@ export default function EditReportPage() {
         )}
 
         {/* Links */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>関連リンク</CardTitle>
             <CardDescription>シナリオ、リプレイ、キャラシなどのリンクを追加</CardDescription>
@@ -803,7 +803,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Tags */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>タグ</CardTitle>
             <CardDescription>卓名、何陣目、シナリオ略称などを追加</CardDescription>
@@ -820,7 +820,7 @@ export default function EditReportPage() {
         </Card>
 
         {/* Privacy */}
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardHeader>
             <CardTitle>公開設定</CardTitle>
             <CardDescription>この記録の公開範囲を設定</CardDescription>

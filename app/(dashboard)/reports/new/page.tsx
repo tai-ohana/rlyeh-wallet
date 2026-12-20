@@ -429,7 +429,7 @@ export default function NewReportPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Info */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>基本情報</CardTitle>
               <CardDescription>シナリオと日時の情報</CardDescription>
@@ -543,7 +543,7 @@ export default function NewReportPage() {
           </Card>
 
           {/* Participants */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -660,7 +660,7 @@ export default function NewReportPage() {
           </Card>
 
           {/* Ending */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>エンディング</CardTitle>
               <CardDescription>セッションの結末を記録</CardDescription>
@@ -720,7 +720,7 @@ export default function NewReportPage() {
           </Card>
 
           {/* Links */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>関連リンク</CardTitle>
               <CardDescription>シナリオ、リプレイ、キャラシなどのリンクを追加</CardDescription>
@@ -737,7 +737,7 @@ export default function NewReportPage() {
           </Card>
 
           {/* X Post Text */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -787,7 +787,7 @@ export default function NewReportPage() {
 
           {/* YouTube — streamers only */}
           {isActiveStreamer(profile) && (
-            <Card className="bg-card/50 border-border/50">
+            <Card className="bg-card border-border/50">
               <CardHeader>
                 <CardTitle>YouTube動画</CardTitle>
                 <CardDescription>セッション動画や切り抜きを埋め込み</CardDescription>
@@ -800,7 +800,7 @@ export default function NewReportPage() {
 
           {/* Tags — wallet users only */}
           {(profile?.tier === 'pro' || profile?.tier === 'streamer') && (
-            <Card className="bg-card/50 border-border/50">
+            <Card className="bg-card border-border/50">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Tag className="w-4 h-4" />
@@ -867,7 +867,7 @@ export default function NewReportPage() {
           )}
 
           {/* Privacy */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>公開設定</CardTitle>
               <CardDescription>この記録の公開範囲を設定</CardDescription>

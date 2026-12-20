@@ -28,12 +28,12 @@ import {
   CheckCircle2,
   XCircle,
   AtSign,
-  Crown,
   Video,
   Tag,
   Folder,
   Download,
 } from 'lucide-react'
+import { Lighthouse } from '@/components/icons'
 import { toast } from 'sonner'
 import type { Profile, NotificationSettings, ScenarioPreference, PlayReport } from '@/lib/types'
 import { getProfileLimits, canUseFeature } from '@/lib/tier-limits'
@@ -338,7 +338,7 @@ export default function SettingsPage() {
       </div>
 
       <Tabs defaultValue={opensStreamerTab ? 'streamer' : 'profile'} className="space-y-6">
-        <TabsList className="bg-card/50 flex-wrap h-auto">
+        <TabsList className="bg-card flex-wrap h-auto">
           <TabsTrigger value="profile" className="gap-2">
             <User className="w-4 h-4" />
             プロフィール
@@ -365,7 +365,7 @@ export default function SettingsPage() {
 
         {/* Appearance Tab */}
         <TabsContent value="appearance" className="space-y-6">
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>テーマ設定</CardTitle>
               <CardDescription>アプリの外観を変更</CardDescription>
@@ -411,7 +411,7 @@ export default function SettingsPage() {
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="space-y-6">
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>プロフィール情報</CardTitle>
               <CardDescription>公開される基本情報を設定</CardDescription>
@@ -507,7 +507,7 @@ export default function SettingsPage() {
           </Card>
 
           {/* TRPG Preferences Card */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>TRPG設定</CardTitle>
               <CardDescription>プロフィールに表示されるTRPG関連の設定</CardDescription>
@@ -604,7 +604,7 @@ export default function SettingsPage() {
 
         {/* Notifications Tab */}
         <TabsContent value="notifications" className="space-y-6">
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>通知設定</CardTitle>
               <CardDescription>受け取る通知の種類を設定</CardDescription>
@@ -694,7 +694,7 @@ export default function SettingsPage() {
 
         {/* Privacy Tab */}
         <TabsContent value="privacy" className="space-y-6">
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>プライバシー設定</CardTitle>
               <CardDescription>デフォルトの公開範囲を設定</CardDescription>
@@ -732,7 +732,7 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card/50 border-destructive/30">
+          <Card className="bg-card border-destructive/30">
             <CardHeader>
               <CardTitle className="text-destructive">アカウント</CardTitle>
               <CardDescription>ログアウトとアカウント管理</CardDescription>
@@ -749,7 +749,7 @@ export default function SettingsPage() {
         {false && <TabsContent value="pro" className="space-y-6">
           {canUseFeature(profile, 'canUseCustomTags') ? (
             <>
-              <Card className="bg-card/50 border-border/50">
+              <Card className="bg-card border-border/50">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
@@ -769,7 +769,7 @@ export default function SettingsPage() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-card/50 border-border/50">
+              <Card className="bg-card border-border/50">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Folder className="w-5 h-5" />
@@ -787,7 +787,7 @@ export default function SettingsPage() {
               {profile && <DataExport userId={profile.id} disabled={saving} />}
 
               {/* Scenario Preferences (Matching) */}
-              <Card className="bg-card/50 border-border/50">
+              <Card className="bg-card border-border/50">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
@@ -810,7 +810,7 @@ export default function SettingsPage() {
               </Card>
 
               {/* Ad Preference */}
-              <Card className="bg-card/50 border-border/50">
+              <Card className="bg-card border-border/50">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <EyeOff className="w-5 h-5" />
@@ -849,9 +849,9 @@ export default function SettingsPage() {
               </Card>
             </>
           ) : (
-            <Card className="bg-card/50 border-border/50">
+            <Card className="bg-card border-border/50">
               <CardContent className="py-12 text-center">
-                <Crown className="w-12 h-12 mx-auto text-amber-500 mb-4" />
+                <Lighthouse className="w-12 h-12 mx-auto text-brass mb-4" />
                 <h3 className="text-lg font-semibold mb-2">ウォレットの機能を使うには</h3>
                 <p className="text-muted-foreground mb-4">
                   カスタムタグ、フォルダ、データエクスポートなどは、ウォレットを無料で取得すると使えます。

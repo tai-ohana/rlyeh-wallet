@@ -204,7 +204,7 @@ export default function InvestigatorDetailPage() {
 
       {/* Backstory */}
       {investigator.backstory && (
-        <Card className="bg-card/50 border-border/50">
+        <Card className="bg-card border-border/50">
           <CardContent className="p-5">
             <p className="text-sm font-semibold text-muted-foreground mb-2">バックストーリー</p>
             <p className="text-sm leading-relaxed whitespace-pre-wrap">{investigator.backstory}</p>
@@ -235,7 +235,7 @@ export default function InvestigatorDetailPage() {
               const result = s.result ? RESULT_LABELS[s.result] : null
               return (
                 <div key={s.id} className="flex items-center gap-1">
-                  <Link href={`/reports/${s.play_report_id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/40 hover:border-border/70 transition-colors">
+                  <Link href={`/reports/${s.play_report_id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 rounded-xl bg-card border border-border/40 hover:border-border/70 transition-colors">
                     {/* Cover */}
                     <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-muted/30">
                       {report.cover_image_url ? (

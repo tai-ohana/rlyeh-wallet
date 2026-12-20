@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
-import { X, Plus, Tag, Crown, Loader2 } from 'lucide-react'
+import { X, Plus, Tag, Loader2 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { getProfileLimits, getEffectiveTier } from '@/lib/tier-limits'
@@ -135,8 +136,8 @@ export function ReportTagInput({
         <span className="text-xs text-muted-foreground">
           {tags.length} / {maxTags}
           {effectiveTier === 'free' && tags.length >= 1 && (
-            <span className="ml-2 inline-flex items-center gap-1 text-amber-600">
-              <Crown className="w-3 h-3" />
+            <span className="ml-2 inline-flex items-center gap-1 text-brass">
+              <Clasp className="w-3 h-3" />
               ウォレット取得で5つまで
             </span>
           )}

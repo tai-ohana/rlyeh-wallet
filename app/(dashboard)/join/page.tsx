@@ -126,7 +126,7 @@ export default function JoinSessionPage() {
       </div>
 
       {/* Search Card */}
-      <Card className="bg-card/50 border-border/50">
+      <Card className="bg-card border-border/50">
         <CardHeader>
           <CardTitle>共有コード入力</CardTitle>
           <CardDescription>
@@ -163,7 +163,7 @@ export default function JoinSessionPage() {
       {/* Found Report */}
       {foundReport && (
         <>
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>セッション情報</CardTitle>
             </CardHeader>
@@ -196,7 +196,7 @@ export default function JoinSessionPage() {
           </Card>
 
           {/* Join Form */}
-          <Card className="bg-card/50 border-border/50">
+          <Card className="bg-card border-border/50">
             <CardHeader>
               <CardTitle>参加情報を入力</CardTitle>
               <CardDescription>あなたの参加情報を入力してください</CardDescription>

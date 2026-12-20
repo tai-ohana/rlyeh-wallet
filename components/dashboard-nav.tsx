@@ -14,16 +14,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { 
-  Wallet, 
+import {
+  Wallet,
   Users,
   Settings,
   LogOut,
   Plus,
   Bell,
-  Crown,
-  Search
+  Search,
 } from 'lucide-react'
+import { Clasp } from '@/components/icons'
 import { cn } from '@/lib/utils'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 import type { Profile } from '@/lib/types'
@@ -275,7 +275,7 @@ export function DashboardNav({ user, profile }: DashboardNavProps) {
               {(!profile?.tier || profile.tier === 'free') && (
                 <DropdownMenuItem asChild>
                   <Link href="/pricing" className="cursor-pointer">
-                    <Crown className="w-4 h-4 mr-2" />
+                    <Clasp className="w-4 h-4 mr-2" />
                     ウォレットを取得
                   </Link>
                 </DropdownMenuItem>

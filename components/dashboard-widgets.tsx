@@ -8,19 +8,22 @@ import {
   Flame,
   BookOpen,
   Calendar,
-  Star,
+  Footprints,
+  Stamp,
   TrendingUp,
   Users,
   Skull,
   Moon,
   Eye,
-  Crown,
+  Feather,
+  Landmark,
   Compass,
   Scroll,
   Shield,
   Swords,
   UserPlus,
 } from 'lucide-react'
+import { Medal } from '@/components/medal'
 import type { Profile } from '@/lib/types'
 import { NumberTicker } from '@/components/ui/number-ticker'
 
@@ -173,7 +176,7 @@ export function RoleStats({ plCount, kpCount, totalReports }: RoleStatsProps) {
             <div className="mt-2">
               <div className="h-1 bg-muted/60 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-sky-400 to-sky-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-primary/60 to-primary rounded-full"
                   style={{ width: `${plRatio}%` }}
                 />
               </div>
@@ -184,7 +187,7 @@ export function RoleStats({ plCount, kpCount, totalReports }: RoleStatsProps) {
         {/* KP */}
         <div className="rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 text-center">
           <div className="flex items-center justify-center gap-1.5 mb-1">
-            <Crown className="w-3.5 h-3.5 text-amber-500" />
+            <Feather className="w-3.5 h-3.5 text-brass" />
             <span className="text-[11px] font-medium text-muted-foreground">KP（進行役）</span>
           </div>
           <p className="text-2xl font-semibold tracking-tight text-foreground">{kpCount}<span className="text-[10px] text-muted-foreground ml-1 font-normal">回</span></p>
@@ -192,7 +195,7 @@ export function RoleStats({ plCount, kpCount, totalReports }: RoleStatsProps) {
             <div className="mt-2">
               <div className="h-1 bg-muted/60 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-brass/70 to-brass rounded-full"
                   style={{ width: `${kpRatio}%` }}
                 />
               </div>
@@ -383,12 +386,12 @@ interface InvestigatorRankProps {
 }
 
 const RANKS = [
-  { min: 0, title: '見習い探索者', icon: Compass, color: 'text-muted-foreground' },
-  { min: 5, title: '新米探索者', icon: Scroll, color: 'text-emerald-500' },
-  { min: 15, title: '一般探索者', icon: BookOpen, color: 'text-sky-500' },
-  { min: 30, title: 'ベテラン探索者', icon: Star, color: 'text-amber-500' },
-  { min: 50, title: '上級探索者', icon: Crown, color: 'text-violet-500' },
-  { min: 100, title: '伝説の探索者', icon: Eye, color: 'text-rose-500' },
+  { min: 0, title: '見習い探索者', icon: Compass },
+  { min: 5, title: '新米探索者', icon: Scroll },
+  { min: 15, title: '一般探索者', icon: BookOpen },
+  { min: 30, title: 'ベテラン探索者', icon: Footprints },
+  { min: 50, title: '上級探索者', icon: Landmark },
+  { min: 100, title: '伝説の探索者', icon: Eye },
 ]
 
 export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }: InvestigatorRankProps) {
@@ -414,15 +417,13 @@ export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }
   return (
     <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Compass className="w-4 h-4 text-violet-500" />
+        <Compass className="w-4 h-4 text-brass" />
         探索者ランク
       </h3>
 
       {/* Rank hero — glass badge with icon */}
       <div className="flex items-center gap-3 rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 mb-3">
-        <div className="w-11 h-11 rounded-xl glass border border-border/40 shadow-depth-1 flex items-center justify-center shrink-0">
-          <Icon className={`w-5 h-5 ${rank.color}`} />
-        </div>
+        <Medal icon={Icon} className="h-11 w-11" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground leading-tight">{rank.title}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -440,7 +441,7 @@ export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }
           </div>
           <div className="h-1 bg-muted/60 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-violet-400 to-violet-500 rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-brass/70 to-brass rounded-full transition-all duration-500"
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
@@ -536,10 +537,8 @@ export function MilestoneBanner({ totalReports }: MilestoneProps) {
 
   return (
     <div className="px-4 py-3 border-b border-border/40">
-      <div className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 border border-amber-500/25 backdrop-blur-md shadow-depth-1 glass-sheen">
-        <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-          <Star className="w-5 h-5 text-amber-500" />
-        </div>
+      <div className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-brass/30 thick">
+        <Medal icon={Stamp} />
         <div>
           <p className="text-sm font-bold">
             {milestone}回通過達成！

@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils'
 import { TIER_BADGE_COLORS, TIER_DISPLAY_NAMES, FORMER_TIER_BADGE_COLORS, FORMER_TIER_DISPLAY_NAMES, getEffectiveTier } from '@/lib/tier-limits'
 import type { Profile, UserTier } from '@/lib/types'
-import { Crown, Star } from 'lucide-react'
+import { Clasp, Lighthouse } from '@/components/icons'
 
 interface TierBadgeProps {
   profile?: Profile | null
@@ -42,7 +42,7 @@ export function TierBadge({
       lg: 'w-4 h-4',
     }
 
-    const Icon = formerTier === 'streamer' ? Crown : Star
+    const Icon = formerTier === 'streamer' ? Lighthouse : Clasp
 
     return (
       <span
@@ -79,7 +79,7 @@ export function TierBadge({
     lg: 'w-4 h-4',
   }
 
-  const Icon = tier === 'streamer' ? Crown : Star
+  const Icon = tier === 'streamer' ? Lighthouse : Clasp
 
   return (
     <span
@@ -110,17 +110,15 @@ export function TierIcon({
   // Don't show icon for free tier
   if (tier === 'free') return null
   
-  const colors = TIER_BADGE_COLORS[tier]
-  
   const sizeClasses = {
     sm: 'w-3.5 h-3.5',
     md: 'w-4 h-4',
     lg: 'w-5 h-5',
   }
   
-  const Icon = tier === 'streamer' ? Crown : Star
+  const Icon = tier === 'streamer' ? Lighthouse : Clasp
   
   return (
-    <Icon className={cn(sizeClasses[size], colors.text, className)} />
+    <Icon className={cn(sizeClasses[size], 'text-brass', className)} />
   )
 }
