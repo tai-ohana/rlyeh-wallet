@@ -191,7 +191,7 @@ export function ScenarioAuthorSuggest({
             {showSuggestions && (
                 <div className="rounded-lg border border-border/50 bg-muted/30 p-2.5 space-y-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
                     <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
-                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                        <Lightbulb className="w-3.5 h-3.5 text-primary" />
                         <span className="text-xs font-medium">もしかして:</span>
                     </div>
 

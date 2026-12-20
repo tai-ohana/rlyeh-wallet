@@ -166,7 +166,7 @@ export function FeedCard({ report, source }: FeedCardProps) {
           <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-muted/20">
             {source === 'recommended' && (
               <div className="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-background/85 px-2 py-1 text-[11px] font-medium">
-                <Compass className="h-3 w-3 text-brass" />
+                <Compass className="h-3 w-3 text-primary" />
                 おすすめ
               </div>
             )}

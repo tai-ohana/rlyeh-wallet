@@ -50,7 +50,7 @@ export function HeroReportCard({ report, source }: { report: PlayReport; source:
   return (
     <section className="leather stitched @container my-4 rounded-3xl p-5 sm:p-6">
       <h2 className="mb-4 flex items-center gap-1.5 text-sm font-bold">
-        <DoorOpen className="h-4 w-4 text-brass" />
+        <DoorOpen className="h-4 w-4 text-primary" />
         {EYEBROWS[source]}
       </h2>
 

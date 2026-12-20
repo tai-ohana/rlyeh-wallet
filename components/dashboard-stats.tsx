@@ -43,7 +43,7 @@ export function DashboardStats({
             value: totalReports,
             icon: <Gamepad2 className="w-5 h-5" />,
             href: '/mypage',
-            color: 'text-purple-500',
+            color: 'text-primary',
             subtext: 'シナリオ',
         },
         {
@@ -51,7 +51,7 @@ export function DashboardStats({
             value: thisMonthReports,
             icon: <Calendar className="w-5 h-5" />,
             href: '/mypage',
-            color: 'text-blue-500',
+            color: 'text-primary',
             subtext: '卓',
         },
         {
@@ -59,21 +59,21 @@ export function DashboardStats({
             value: friendsCount,
             icon: <Users className="w-5 h-5" />,
             href: '/friends',
-            color: 'text-green-500',
+            color: 'text-primary',
             subtext: '人',
         },
         {
             label: '作者',
             value: uniqueAuthors,
             icon: <BookOpen className="w-5 h-5" />,
-            color: 'text-amber-500',
+            color: 'text-primary',
             subtext: '人の作品',
         },
         {
             label: 'シナリオ',
             value: uniqueScenarios,
             icon: <Dices className="w-5 h-5" />,
-            color: 'text-pink-500',
+            color: 'text-primary',
             subtext: '種類',
         },
     ]

@@ -40,11 +40,11 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
         style={{
           width: CARD_W,
           height: CARD_H,
-          background: '#f3eee3',
+          background: '#f5f5f5',
           padding: 40,
           fontFamily:
             '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif',
-          color: '#1a2438',
+          color: '#1f1f1f',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
@@ -64,7 +64,7 @@ export const ProfileCardExport = forwardRef<HTMLDivElement, ProfileCardExportPro
               </div>
               {profile.tier === 'streamer' && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                  <TierPill label="配信者" color="#16233a" />
+                  <TierPill label="配信者" color="#171717" />
                 </div>
               )}
             </div>
@@ -203,7 +203,7 @@ function Section({ children, style }: { children: React.ReactNode; style?: React
   return (
     <div
       style={{
-        background: '#fffdf8',
+        background: '#ffffff',
         borderRadius: 24,
         boxShadow: '0 1px 2px rgba(0,0,0,0.03), 0 4px 12px rgba(0,0,0,0.04)',
         ...style,
@@ -217,8 +217,8 @@ function Section({ children, style }: { children: React.ReactNode; style?: React
 function SectionTitle({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexShrink: 0 }}>
-      <Icon size={20} color="#8a6d3b" style={{ flexShrink: 0 }} />
-      <span style={{ fontSize: 18, fontWeight: 700, color: '#22304a' }}>{title}</span>
+      <Icon size={20} color="#333333" style={{ flexShrink: 0 }} />
+      <span style={{ fontSize: 18, fontWeight: 700, color: '#333333' }}>{title}</span>
     </div>
   )
 }
@@ -295,7 +295,7 @@ function StatBox({ label, value, suffix }: { label: string; value: number; suffi
       }}
     >
       <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 6, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: text.length > 5 ? 21 : 26, whiteSpace: 'nowrap', fontWeight: 800, color: '#16233a', lineHeight: '26px' }}>
+      <div style={{ fontSize: text.length > 5 ? 21 : 26, whiteSpace: 'nowrap', fontWeight: 800, color: '#171717', lineHeight: '26px' }}>
         {text}
         <span style={{ fontSize: 13, fontWeight: 600, color: '#6b7280', marginLeft: 2 }}>{suffix}</span>
       </div>
@@ -305,7 +305,7 @@ function StatBox({ label, value, suffix }: { label: string; value: number; suffi
 
 function Tag({ label }: { label: string }) {
   return (
-    <div style={{ fontSize: 15, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', color: '#22304a' }}>
+    <div style={{ fontSize: 15, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: '#f3f4f6', color: '#333333' }}>
       {label}
     </div>
   )
@@ -368,7 +368,7 @@ function ScenarioCard({ report }: { report: PlayReport }) {
         {/* 余白のある要素を行数で切ると次の行がはみ出して見えるため、文字だけを包む */}
         <div
           style={{
-            color: hasCover ? '#fffdf8' : '#1a2438',
+            color: hasCover ? '#ffffff' : '#1f1f1f',
             textAlign: hasCover ? 'left' : 'center',
             fontSize: 15,
             fontWeight: 700,
@@ -392,13 +392,13 @@ function Checkbox({ label, checked }: { label: string; checked: boolean }) {
           width: 24,
           height: 24,
           borderRadius: 4,
-          border: checked ? '2px solid #16233a' : '1.5px solid #d1d5db',
-          background: checked ? '#16233a' : '#fffdf8',
+          border: checked ? '2px solid #171717' : '1.5px solid #d1d5db',
+          background: checked ? '#171717' : '#ffffff',
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#fffdf8',
+          color: '#ffffff',
           fontSize: 16,
           fontWeight: 800,
           lineHeight: 1,
@@ -411,7 +411,7 @@ function Checkbox({ label, checked }: { label: string; checked: boolean }) {
           fontSize: 18,
           lineHeight: 1.4,
           fontWeight: checked ? 700 : 500,
-          color: checked ? '#16233a' : '#9ca3af',
+          color: checked ? '#171717' : '#9ca3af',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -457,9 +457,9 @@ function RolePreferenceBar({ value }: { value: 'pl_main' | 'gm_main' | 'both' | 
           marginBottom: 14,
         }}
       >
-        <span style={{ color: '#22304a' }}>GM</span>
+        <span style={{ color: '#333333' }}>GM</span>
         <span style={{ color: '#9ca3af', fontWeight: 600 }}>{label}</span>
-        <span style={{ color: '#22304a' }}>PL</span>
+        <span style={{ color: '#333333' }}>PL</span>
       </div>
       <div
         style={{
@@ -477,7 +477,7 @@ function RolePreferenceBar({ value }: { value: 'pl_main' | 'gm_main' | 'both' | 
             width: 20,
             height: 20,
             borderRadius: '50%',
-            background: '#16233a',
+            background: '#171717',
             border: '3px solid #fff',
             boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
           }}

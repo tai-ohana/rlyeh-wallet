@@ -52,10 +52,10 @@ export function StreamerAdCard({
     }
 
     return (
-        <Card className="relative overflow-hidden border-brass/30 bg-[color-mix(in_oklab,var(--brass)_5%,var(--card))]">
+        <Card className="relative overflow-hidden bg-card">
             {/* Ad Label */}
             <div className="absolute top-2 left-2 z-10">
-                <Badge variant="secondary" className="text-xs bg-brass/20 text-brass">
+                <Badge variant="secondary" className="text-xs bg-secondary text-foreground">
                     <Lighthouse className="w-3 h-3 mr-1" />
                     配信者のおすすめ
                 </Badge>

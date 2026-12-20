@@ -141,7 +141,7 @@ export function CosmicBackdrop() {
   }, [])
 
   return (
-    <div aria-hidden className="cosmic pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ambient print:hidden">
+    <div aria-hidden className="cosmic pointer-events-none fixed inset-0 -z-10 overflow-hidden print:hidden">
       <div className="cosmic-dial">
         <div ref={dialRef} className="size-full">
           <Dial />

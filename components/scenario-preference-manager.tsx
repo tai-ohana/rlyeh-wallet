@@ -132,7 +132,7 @@ export function ScenarioPreferenceManager({ userId, profile }: ScenarioPreferenc
                 <div className="flex items-start justify-between gap-2">
                     <div>
                         <CardTitle className="flex items-center gap-2">
-                            <Heart className="w-5 h-5 text-pink-500" />
+                            <Heart className="w-5 h-5 text-primary" />
                             シナリオ希望設定
                         </CardTitle>
                         <CardDescription>

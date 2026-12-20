@@ -3,132 +3,185 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* R'lyeh Wallet - Leather Theme
- * 白い革（ダークでは黒い革）と、濃紺のインクが基調。真鍮色(brass)は印とアクセントだけに使う。 */
+/* R'lyeh Wallet - Monotone Theme
+ * 標準は色味のない白と黒。色は意味があるときだけ（エラー、完了、いいねなど）。
+ * クリームや濃紺の革はスキンの見た目で、標準では使わない。 */
 
 :root {
-  /* Light — 象牙色の紙に、濃紺のインク */
-  --background: oklch(0.972 0.008 85);
-  --foreground: oklch(0.21 0.03 257);
-  --card: oklch(0.995 0.004 85);
-  --card-foreground: oklch(0.21 0.03 257);
-  --popover: oklch(0.995 0.004 85);
-  --popover-foreground: oklch(0.21 0.03 257);
-  --primary: oklch(0.27 0.045 257);
-  --primary-foreground: oklch(0.97 0.015 85);
-  --secondary: oklch(0.945 0.011 85);
-  --secondary-foreground: oklch(0.25 0.03 257);
-  --muted: oklch(0.945 0.011 85);
-  --muted-foreground: oklch(0.47 0.022 257);
-  --accent: oklch(0.925 0.015 85);
-  --accent-foreground: oklch(0.23 0.03 257);
-  --destructive: oklch(0.56 0.21 27);
+  /* Light — ほぼ純白ベース、完全ニュートラル */
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.14 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.14 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.14 0 0);
+  /* primary: ほぼ黒 — スタイリッシュモノトーン */
+  --primary: oklch(0.18 0 0);
+  --primary-foreground: oklch(0.99 0 0);
+  /* secondary/muted/accent: ニュートラルなグレー階調 */
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.50 0 0);
+  --accent: oklch(0.945 0 0);
+  --accent-foreground: oklch(0.18 0 0);
+  /* destructive: はっきりした赤 */
+  --destructive: oklch(0.60 0.24 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.875 0.016 85);
-  --input: oklch(0.86 0.016 85);
-  --ring: oklch(0.45 0.06 257);
-  --chart-1: oklch(0.27 0.045 257);
-  --chart-2: oklch(0.45 0.05 257);
-  --chart-3: oklch(0.60 0.06 80);
-  --chart-4: oklch(0.75 0.05 82);
-  --chart-5: oklch(0.88 0.03 85);
+  --border: oklch(0.90 0 0);
+  --input: oklch(0.90 0 0);
+  --ring: oklch(0.22 0 0);
+  /* chart: モノトーンの階調 */
+  --chart-1: oklch(0.20 0 0);
+  --chart-2: oklch(0.40 0 0);
+  --chart-3: oklch(0.60 0 0);
+  --chart-4: oklch(0.75 0 0);
+  --chart-5: oklch(0.88 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.95 0.011 85);
-  --sidebar-foreground: oklch(0.21 0.03 257);
-  --sidebar-primary: oklch(0.27 0.045 257);
-  --sidebar-primary-foreground: oklch(0.97 0.015 85);
-  --sidebar-accent: oklch(0.925 0.015 85);
-  --sidebar-accent-foreground: oklch(0.23 0.03 257);
-  --sidebar-border: oklch(0.875 0.016 85);
-  --sidebar-ring: oklch(0.45 0.06 257);
+  /* sidebar: ごく僅かに背景と差をつけ層を出す */
+  --sidebar: oklch(0.975 0 0);
+  --sidebar-foreground: oklch(0.14 0 0);
+  --sidebar-primary: oklch(0.18 0 0);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.945 0 0);
+  --sidebar-accent-foreground: oklch(0.18 0 0);
+  --sidebar-border: oklch(0.90 0 0);
+  --sidebar-ring: oklch(0.22 0 0);
 
-  --brass: oklch(0.50 0.075 78);
+  /* visionOS-style tokens — translucent materials & soft depth */
+  --glass-bg: oklch(1 0 0 / 0.65);
+  --glass-bg-strong: oklch(1 0 0 / 0.92);
+  --glass-border: oklch(0.92 0 0 / 0.7);
+  --glass-tint: oklch(0.98 0 0 / 0.55);
+  --glow-primary: oklch(0.55 0.15 260 / 0.12);
 
-  --glass-bg: oklch(0.995 0.004 85 / 0.72);
-  --glass-bg-strong: oklch(0.985 0.006 85 / 0.94);
-  --glass-border: oklch(0.89 0.015 85 / 0.8);
-  --glass-tint: oklch(0.98 0.008 85 / 0.55);
-  --glow-primary: oklch(0.55 0.08 257 / 0.12);
-  --ambient-a: oklch(0.93 0.025 250 / 0.6);
-  --ambient-b: oklch(0.95 0.03 80 / 0.5);
-  --ambient-c: oklch(0.94 0.02 250 / 0.4);
+  /* 印の色。スキンを付けると真鍮色になる */
+  --brass: oklch(0.40 0 0);
 
-  /* 星図の背景（components/cosmic-backdrop.tsx）。層ごとのインクの濃さ */
+  /* 星図の背景（スキン用。components/cosmic-backdrop.tsx）。層ごとのインクの濃さ */
   --cosmic-far: 0.34;
   --cosmic-chart: 0.7;
   --cosmic-near: 0.42;
   --cosmic-dial: 0.11;
 
   /* 厚みと影 */
-  --card-edge: oklch(0.83 0.022 83);
-  --depth-1: 0 1px 1px oklch(0.25 0.04 257 / 0.05), 0 2px 6px oklch(0.25 0.04 257 / 0.05), 0 10px 24px -12px oklch(0.25 0.04 257 / 0.14);
-  --depth-2: 0 1px 1px oklch(0.25 0.04 257 / 0.06), 0 4px 14px oklch(0.25 0.04 257 / 0.07), 0 24px 48px -18px oklch(0.25 0.04 257 / 0.24);
-  --depth-3: 0 2px 2px oklch(0.25 0.04 257 / 0.07), 0 8px 24px oklch(0.25 0.04 257 / 0.10), 0 40px 80px -24px oklch(0.25 0.04 257 / 0.32);
+  --card-edge: oklch(0.88 0 0);
+  --depth-1: 0 1px 1px oklch(0 0 0 / 0.03), 0 2px 6px oklch(0 0 0 / 0.03), 0 10px 24px -12px oklch(0 0 0 / 0.10);
+  --depth-2: 0 1px 1px oklch(0 0 0 / 0.04), 0 4px 14px oklch(0 0 0 / 0.05), 0 24px 48px -18px oklch(0 0 0 / 0.16);
+  --depth-3: 0 2px 2px oklch(0 0 0 / 0.05), 0 8px 24px oklch(0 0 0 / 0.08), 0 40px 80px -24px oklch(0 0 0 / 0.24);
 }
 
 .dark {
-  /* Dark — 深海の濃紺に、象牙色の文字 */
-  --background: oklch(0.155 0.022 257);
-  --foreground: oklch(0.94 0.014 85);
-  --card: oklch(0.20 0.028 257);
-  --card-foreground: oklch(0.94 0.014 85);
-  --popover: oklch(0.20 0.028 257);
-  --popover-foreground: oklch(0.94 0.014 85);
-  --primary: oklch(0.92 0.028 85);
-  --primary-foreground: oklch(0.20 0.03 257);
-  --secondary: oklch(0.24 0.03 257);
-  --secondary-foreground: oklch(0.92 0.014 85);
-  --muted: oklch(0.24 0.03 257);
-  --muted-foreground: oklch(0.70 0.022 250);
-  --accent: oklch(0.27 0.034 257);
-  --accent-foreground: oklch(0.95 0.014 85);
-  --destructive: oklch(0.58 0.2 25);
+  /* Dark — ほぼ純黒ベース、完全ニュートラル */
+  --background: oklch(0.115 0 0);
+  --foreground: oklch(0.95 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.95 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.95 0 0);
+  /* primary: 白 — ダークの中で鮮烈に浮く */
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.12 0 0);
+  --secondary: oklch(0.185 0 0);
+  --secondary-foreground: oklch(0.92 0 0);
+  --muted: oklch(0.185 0 0);
+  --muted-foreground: oklch(0.62 0 0);
+  --accent: oklch(0.21 0 0);
+  --accent-foreground: oklch(0.95 0 0);
+  --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.30 0.03 257);
-  --input: oklch(0.29 0.03 257);
-  --ring: oklch(0.80 0.04 85);
-  --chart-1: oklch(0.92 0.028 85);
-  --chart-2: oklch(0.80 0.055 84);
-  --chart-3: oklch(0.65 0.05 250);
-  --chart-4: oklch(0.48 0.05 257);
-  --chart-5: oklch(0.34 0.04 257);
-  --sidebar: oklch(0.14 0.022 257);
-  --sidebar-foreground: oklch(0.92 0.014 85);
-  --sidebar-primary: oklch(0.92 0.028 85);
-  --sidebar-primary-foreground: oklch(0.20 0.03 257);
-  --sidebar-accent: oklch(0.25 0.032 257);
-  --sidebar-accent-foreground: oklch(0.95 0.014 85);
-  --sidebar-border: oklch(0.28 0.03 257);
-  --sidebar-ring: oklch(0.80 0.04 85);
+  --border: oklch(0.24 0 0);
+  --input: oklch(0.20 0 0);
+  --ring: oklch(0.82 0 0);
+  --chart-1: oklch(0.96 0 0);
+  --chart-2: oklch(0.78 0 0);
+  --chart-3: oklch(0.60 0 0);
+  --chart-4: oklch(0.42 0 0);
+  --chart-5: oklch(0.28 0 0);
+  --sidebar: oklch(0.10 0 0);
+  --sidebar-foreground: oklch(0.92 0 0);
+  --sidebar-primary: oklch(0.96 0 0);
+  --sidebar-primary-foreground: oklch(0.12 0 0);
+  --sidebar-accent: oklch(0.19 0 0);
+  --sidebar-accent-foreground: oklch(0.95 0 0);
+  --sidebar-border: oklch(0.22 0 0);
+  --sidebar-ring: oklch(0.82 0 0);
 
-  --brass: oklch(0.82 0.065 84);
+  /* visionOS-style tokens — dark */
+  --glass-bg: oklch(0.18 0 0 / 0.55);
+  --glass-bg-strong: oklch(0.18 0 0 / 0.92);
+  --glass-border: oklch(0.35 0 0 / 0.45);
+  --glass-tint: oklch(0.22 0 0 / 0.55);
+  --glow-primary: oklch(0.72 0.14 250 / 0.18);
 
-  --glass-bg: oklch(0.22 0.03 257 / 0.6);
-  --glass-bg-strong: oklch(0.19 0.027 257 / 0.94);
-  --glass-border: oklch(0.40 0.035 257 / 0.5);
-  --glass-tint: oklch(0.26 0.03 257 / 0.55);
-  --glow-primary: oklch(0.72 0.08 250 / 0.18);
-  --ambient-a: oklch(0.27 0.06 257 / 0.5);
-  --ambient-b: oklch(0.25 0.03 80 / 0.28);
-  --ambient-c: oklch(0.22 0.05 240 / 0.35);
+  --brass: oklch(0.80 0 0);
 
+  /* 星図の背景（スキン用。components/cosmic-backdrop.tsx）。層ごとのインクの濃さ */
   --cosmic-far: 0.5;
   --cosmic-chart: 0.7;
   --cosmic-near: 0.6;
   --cosmic-dial: 0.1;
 
-  --card-edge: oklch(0.13 0.022 257);
+  --card-edge: oklch(0.08 0 0);
   --depth-1: 0 1px 1px oklch(0 0 0 / 0.5), 0 2px 6px oklch(0 0 0 / 0.35), 0 10px 24px -12px oklch(0 0 0 / 0.55);
   --depth-2: 0 1px 1px oklch(0 0 0 / 0.55), 0 6px 18px oklch(0 0 0 / 0.45), 0 28px 56px -20px oklch(0 0 0 / 0.70);
   --depth-3: 0 2px 2px oklch(0 0 0 / 0.6), 0 10px 28px oklch(0 0 0 / 0.5), 0 48px 96px -24px oklch(0 0 0 / 0.8);
 }
 
 /* =============================================
- * ウォレットのスキン — 革の面とメダルの色。
+ * ウォレットのスキン — 面の色と質感。
  * data-skin を付けた要素の中だけ変わる。付けなければ標準（明: 白、暗: 黒）。
  * ============================================= */
-/* 標準（ライト）: 白い革に、濃紺のインク */
+/* 標準（ライト）: 無地の白。革の粒子もステッチも付けない */
 :root {
+  --skin-surface: oklch(1 0 0);
+  --skin-from: oklch(1 0 0);
+  --skin-to: oklch(1 0 0);
+  --skin-fg: oklch(0.14 0 0);
+  --skin-card: oklch(1 0 0);
+  --skin-primary: oklch(0.18 0 0);
+  --skin-primary-fg: oklch(0.99 0 0);
+  --skin-secondary: oklch(0.965 0 0);
+  --skin-muted-fg: oklch(0.5 0 0);
+  --skin-accent: oklch(0.945 0 0);
+  --skin-border: oklch(0.9 0 0);
+  --skin-ring: oklch(0.22 0 0);
+  --skin-brass: oklch(0.4 0 0);
+  --skin-edge: oklch(0.88 0 0);
+  --skin-glass: oklch(1 0 0 / 0.8);
+  --skin-glass-strong: oklch(1 0 0 / 0.95);
+  --skin-glass-border: oklch(0.9 0 0 / 0.8);
+  --skin-stitch: transparent;
+  --skin-hi: oklch(1 0 0);
+  --skin-lo: transparent;
+  --skin-grain: none;
+}
+/* 標準（ダーク）: 無地の黒 */
+.dark {
+  --skin-surface: oklch(0.145 0 0);
+  --skin-from: oklch(0.165 0 0);
+  --skin-to: oklch(0.145 0 0);
+  --skin-fg: oklch(0.95 0 0);
+  --skin-card: oklch(0.185 0 0);
+  --skin-primary: oklch(0.96 0 0);
+  --skin-primary-fg: oklch(0.12 0 0);
+  --skin-secondary: oklch(0.215 0 0);
+  --skin-muted-fg: oklch(0.66 0 0);
+  --skin-accent: oklch(0.24 0 0);
+  --skin-border: oklch(0.27 0 0);
+  --skin-ring: oklch(0.82 0 0);
+  --skin-brass: oklch(0.8 0 0);
+  --skin-edge: oklch(0.08 0 0);
+  --skin-glass: oklch(0.2 0 0 / 0.8);
+  --skin-glass-strong: oklch(0.18 0 0 / 0.95);
+  --skin-glass-border: oklch(0.3 0 0 / 0.6);
+  --skin-stitch: transparent;
+  --skin-hi: oklch(1 0 0 / 0.07);
+  --skin-lo: transparent;
+  --skin-grain: none;
+}
+/* 象牙色の革に、濃紺のインク。明暗どちらでも同じ色 */
+[data-skin='ivory'] {
   --skin-surface: oklch(0.985 0.004 85);
   --skin-from: oklch(1 0.002 85);
   --skin-to: oklch(0.968 0.007 85);
@@ -149,41 +202,7 @@
   --skin-stitch: oklch(0.45 0.04 257 / 0.32);
   --skin-hi: oklch(1 0 0 / 0.95);
   --skin-lo: oklch(0.4 0.03 80 / 0.12);
-  --skin-medal-from: oklch(1 0 0);
-  --skin-medal-to: oklch(0.9 0.016 85);
-  --skin-medal-fg: oklch(0.27 0.045 257);
-  --skin-medal-rim: oklch(0.62 0.06 80 / 0.6);
-  --skin-medal-engrave: oklch(1 0 0 / 0.9);
   --skin-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 .1 -.045'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-}
-/* 標準（ダーク）: 黒い革に、象牙色の刻印 */
-.dark {
-  --skin-surface: oklch(0.2 0.012 257);
-  --skin-from: oklch(0.255 0.014 257);
-  --skin-to: oklch(0.175 0.011 257);
-  --skin-fg: oklch(0.94 0.014 85);
-  --skin-card: oklch(0.25 0.014 257);
-  --skin-primary: oklch(0.92 0.028 85);
-  --skin-primary-fg: oklch(0.2 0.03 257);
-  --skin-secondary: oklch(0.28 0.014 257);
-  --skin-muted-fg: oklch(0.74 0.016 85);
-  --skin-accent: oklch(0.3 0.016 257);
-  --skin-border: oklch(0.36 0.016 257);
-  --skin-ring: oklch(0.8 0.04 85);
-  --skin-brass: oklch(0.82 0.065 84);
-  --skin-edge: oklch(0.11 0.012 257);
-  --skin-glass: oklch(0.27 0.014 257 / 0.8);
-  --skin-glass-strong: oklch(0.24 0.014 257 / 0.95);
-  --skin-glass-border: oklch(0.42 0.016 257 / 0.6);
-  --skin-stitch: oklch(0.83 0.03 85 / 0.32);
-  --skin-hi: oklch(0.94 0.02 85 / 0.16);
-  --skin-lo: oklch(0 0 0 / 0.4);
-  --skin-medal-from: oklch(0.36 0.016 257);
-  --skin-medal-to: oklch(0.18 0.012 257);
-  --skin-medal-fg: oklch(0.93 0.03 85);
-  --skin-medal-rim: oklch(0.80 0.055 84 / 0.55);
-  --skin-medal-engrave: oklch(0 0 0 / 0.6);
-  --skin-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 0.2 -.06'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 /* 濃紺の革。明暗どちらでも同じ色 */
 [data-skin='navy'] {
@@ -207,11 +226,6 @@
   --skin-stitch: oklch(0.83 0.045 85 / 0.38);
   --skin-hi: oklch(0.94 0.03 85 / 0.22);
   --skin-lo: oklch(0 0 0 / 0.35);
-  --skin-medal-from: oklch(0.36 0.05 257);
-  --skin-medal-to: oklch(0.2 0.036 257);
-  --skin-medal-fg: oklch(0.93 0.035 85);
-  --skin-medal-rim: oklch(0.80 0.055 84 / 0.65);
-  --skin-medal-engrave: oklch(0 0 0 / 0.6);
   --skin-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 0.22 -.06'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
@@ -281,18 +295,9 @@
 
 /* =============================================
  * visionOS-style utilities — translucent glass,
- * layered depth, and soft ambient wallpaper.
+ * layered depth.
  * ============================================= */
 @layer utilities {
-  /* Ambient wallpaper: three colored blobs behind content (very subtle) */
-  .bg-ambient {
-    background-image:
-      radial-gradient(1100px 700px at 8% -10%, var(--ambient-a), transparent 60%),
-      radial-gradient(900px 600px at 110% 10%, var(--ambient-b), transparent 55%),
-      radial-gradient(800px 600px at 50% 120%, var(--ambient-c), transparent 55%);
-    background-attachment: fixed;
-  }
-
   .cosmic {
     color: var(--foreground);
   }
@@ -420,19 +425,11 @@
     var(--depth-2);
 }
 
-/* 刻印されたメダル */
+/* アイコンを載せる平らな丸 */
 @utility medal {
-  color: var(--skin-medal-fg);
-  border: 1px solid var(--skin-medal-rim);
-  background: radial-gradient(circle at 35% 25%, var(--skin-medal-from), var(--skin-medal-to) 75%);
-  box-shadow:
-    inset 0 1px 1px var(--skin-hi),
-    inset 0 -3px 4px var(--skin-lo),
-    0 1px 0 var(--skin-edge),
-    0 3px 6px oklch(0 0 0 / 0.16);
-  & svg {
-    filter: drop-shadow(0 1px 0 var(--skin-medal-engrave));
-  }
+  color: var(--primary);
+  border: 1px solid var(--border);
+  background: var(--card);
 }
 
 /* マウスに合わせた傾き（components/tilt.tsx） */
@@ -460,7 +457,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s ease-out;
-  background: radial-gradient(circle at calc(50% + var(--tilt-x, 0) * 50%) calc(50% + var(--tilt-y, 0) * 50%), oklch(1 0.02 85 / 0.22), transparent 55%);
+  background: radial-gradient(circle at calc(50% + var(--tilt-x, 0) * 50%) calc(50% + var(--tilt-y, 0) * 50%), oklch(1 0 0 / 0.22), transparent 55%);
   .tilt:hover > & {
     opacity: 1;
   }

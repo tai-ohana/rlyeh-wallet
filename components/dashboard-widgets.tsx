@@ -65,7 +65,7 @@ export function WelcomeHeader({
         </div>
         {streak > 0 && (
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 shadow-depth-1">
-            <Flame className="w-3.5 h-3.5 text-orange-500" />
+            <Flame className="w-3.5 h-3.5 text-primary" />
             <NumberTicker
               value={streak}
               className="text-sm font-bold text-foreground"
@@ -81,13 +81,11 @@ export function WelcomeHeader({
           icon={<BookOpen className="w-3.5 h-3.5" />}
           value={totalReports}
           label="通過"
-          color="blue"
         />
         <QuickStatPill
           icon={<Calendar className="w-3.5 h-3.5" />}
           value={thisMonthReports}
           label="今月"
-          color="green"
         />
         <SanityPill sanity={sanity} />
       </div>
@@ -99,23 +97,14 @@ function QuickStatPill({
   icon,
   value,
   label,
-  color,
 }: {
   icon: React.ReactNode
   value: number
   label: string
-  color: 'blue' | 'green' | 'orange' | 'purple'
 }) {
-  const iconColorMap = {
-    blue: 'text-sky-500',
-    green: 'text-emerald-500',
-    orange: 'text-orange-500',
-    purple: 'text-violet-500',
-  }
-
   return (
     <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-border/30 shadow-depth-1 shrink-0">
-      <span className={iconColorMap[color]}>{icon}</span>
+      <span className="text-primary">{icon}</span>
       <NumberTicker value={value} className="text-sm font-bold text-foreground" />
       <span className="text-[11px] text-muted-foreground">{label}</span>
     </div>
@@ -124,8 +113,9 @@ function QuickStatPill({
 
 // SAN値 pill — fun CoC gamification
 function SanityPill({ sanity }: { sanity: number }) {
+  // 下がったときだけ色で知らせる
   const iconColor = sanity >= 70
-    ? 'text-emerald-500'
+    ? 'text-primary'
     : sanity >= 40
       ? 'text-amber-500'
       : 'text-rose-500'
@@ -161,14 +151,14 @@ export function RoleStats({ plCount, kpCount, totalReports }: RoleStatsProps) {
   return (
     <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Swords className="w-4 h-4 text-violet-500" />
+        <Swords className="w-4 h-4 text-primary" />
         探索スタイル
       </h3>
       <div className="grid grid-cols-2 gap-3">
         {/* PL */}
         <div className="rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 text-center">
           <div className="flex items-center justify-center gap-1.5 mb-1">
-            <Shield className="w-3.5 h-3.5 text-sky-500" />
+            <Shield className="w-3.5 h-3.5 text-primary" />
             <span className="text-[11px] font-medium text-muted-foreground">PL（探索者）</span>
           </div>
           <p className="text-2xl font-semibold tracking-tight text-foreground">{plCount}<span className="text-[10px] text-muted-foreground ml-1 font-normal">回</span></p>
@@ -187,7 +177,7 @@ export function RoleStats({ plCount, kpCount, totalReports }: RoleStatsProps) {
         {/* KP */}
         <div className="rounded-2xl bg-background/40 backdrop-blur-sm border border-border/30 p-3 text-center">
           <div className="flex items-center justify-center gap-1.5 mb-1">
-            <Feather className="w-3.5 h-3.5 text-brass" />
+            <Feather className="w-3.5 h-3.5 text-primary" />
             <span className="text-[11px] font-medium text-muted-foreground">KP（進行役）</span>
           </div>
           <p className="text-2xl font-semibold tracking-tight text-foreground">{kpCount}<span className="text-[10px] text-muted-foreground ml-1 font-normal">回</span></p>
@@ -239,7 +229,7 @@ export function ActiveFriends({ friends }: ActiveFriendsProps) {
   return (
     <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Users className="w-4 h-4 text-sky-500" />
+        <Users className="w-4 h-4 text-primary" />
         アクティブなフレンド
       </h3>
       <div className="space-y-1">
@@ -338,7 +328,7 @@ export function SuggestedUsers({ users }: SuggestedUsersProps) {
   return (
     <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <UserPlus className="w-4 h-4 text-emerald-500" />
+        <UserPlus className="w-4 h-4 text-primary" />
         おすすめユーザー
       </h3>
       <div className="space-y-3">
@@ -417,7 +407,7 @@ export function InvestigatorRank({ totalReports, survivalRate, uniqueScenarios }
   return (
     <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
       <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-        <Compass className="w-4 h-4 text-brass" />
+        <Compass className="w-4 h-4 text-primary" />
         探索者ランク
       </h3>
 

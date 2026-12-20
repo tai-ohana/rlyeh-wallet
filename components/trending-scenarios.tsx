@@ -24,14 +24,14 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
     return (
         <div className="rounded-2xl glass glass-sheen shadow-depth-1 p-4 mb-4">
             <h3 className="font-semibold mb-3 flex items-center gap-2 text-sm text-foreground/90">
-                <Flame className="w-4 h-4 text-orange-500" />
+                <Flame className="w-4 h-4 text-primary" />
                 今月のトレンド
             </h3>
             {showMeasuring ? (
                 <div className="py-4 space-y-4">
                     {/* Measuring animation */}
                     <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                        <BarChart3 className="w-5 h-5 animate-pulse text-orange-500" />
+                        <BarChart3 className="w-5 h-5 animate-pulse text-primary" />
                         <span className="text-sm font-medium">集計中...</span>
                     </div>
                     {isMeasuring ? (
@@ -107,7 +107,7 @@ export function TrendingScenarios({ scenarios, isMeasuring, measurementDay }: Tr
                                         </Badge>
                                     )}
                                     {scenario.trend === 'up' && (
-                                        <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+                                        <TrendingUp className="w-3.5 h-3.5 text-primary" />
                                     )}
                                     <span className="text-[11px] text-muted-foreground tabular-nums">
                                         {scenario.count}件

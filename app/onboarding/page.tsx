@@ -172,14 +172,14 @@ export default function OnboardingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-ambient flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-ambient flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Logo */}
         <div className="flex justify-center mb-8">
@@ -335,7 +335,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
       {/* Hero */}
       <div className="px-8 pt-8 pb-6 text-center border-b border-border/30">
         <div className="w-14 h-14 rounded-2xl glass border border-border/40 shadow-depth-2 flex items-center justify-center mx-auto mb-4">
-          <Clasp className="w-6 h-6 text-brass" />
+          <Clasp className="w-6 h-6 text-primary" />
         </div>
         <h2 className="text-2xl font-semibold tracking-tight">はじめる準備ができました</h2>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
@@ -366,7 +366,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
           className="w-full rounded-full h-11 text-sm font-medium gap-2"
           onAcquired={onStart}
         >
-          <Clasp className="w-4 h-4 text-brass" />
+          <Clasp className="w-4 h-4 text-primary" />
           ウォレットを無料で取得
         </AcquireWalletButton>
         <Button

@@ -68,8 +68,8 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
             "flex items-center gap-1.5 px-3 py-1.5 rounded-t-lg",
             "leather border border-b-0 border-border",
           )}>
-            <Folder className="w-3.5 h-3.5 text-brass" />
-            <span className="text-[11px] font-semibold text-brass tracking-wide">
+            <Folder className="w-3.5 h-3.5 text-primary" />
+            <span className="text-[11px] font-semibold text-foreground tracking-wide">
               {stats.report_count}件
             </span>
           </div>
@@ -103,9 +103,9 @@ export function FolderCard({ folder, onClick }: FolderCardProps) {
             /* Folder icon placeholder — no image */
             <div className="flex flex-col items-center justify-center py-6 px-4">
               <div className="relative">
-                <FolderOpen className="w-12 h-12 text-brass/40 transition-transform duration-300 group-hover:scale-110" />
-                <div className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full bg-brass/20 border border-brass/30">
-                  <span className="text-[10px] font-bold text-brass">{stats.report_count}</span>
+                <FolderOpen className="w-12 h-12 text-primary/40 transition-transform duration-300 group-hover:scale-110" />
+                <div className="absolute -top-1 -right-1 flex items-center justify-center w-5 h-5 rounded-full bg-card border border-border">
+                  <span className="text-[10px] font-bold text-foreground">{stats.report_count}</span>
                 </div>
               </div>
             </div>

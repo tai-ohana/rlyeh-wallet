@@ -388,7 +388,7 @@ function GalleryDialog({
       {!canEdit && item.caption && <p className="whitespace-pre-wrap break-words text-sm">{item.caption}</p>}
       {report && (
         <Link href={`/reports/${report.id}`} className="flex w-fit max-w-full items-center gap-2 text-sm underline-offset-4 hover:underline">
-          <BookOpen className="h-4 w-4 shrink-0 text-brass" />
+          <BookOpen className="h-4 w-4 shrink-0 text-primary" />
           <span className="truncate">
             {report.scenario_name}
             {report.profile && (

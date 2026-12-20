@@ -97,7 +97,7 @@ export function ImageCarousel({ images, className }: ImageCarouselProps) {
               href={`/investigators/${investigator.id}`}
               className="flex items-center gap-1 font-medium underline-offset-4 hover:underline"
             >
-              <IdCard className="h-4 w-4 text-brass" />
+              <IdCard className="h-4 w-4 text-primary" />
               {investigator.name}
             </Link>
           )}

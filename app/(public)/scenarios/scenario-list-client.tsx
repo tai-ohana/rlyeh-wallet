@@ -36,7 +36,7 @@ function ScenarioCard({ scenario }: { scenario: ScenarioStats }) {
           )}
           {/* Session count badge */}
           <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-full bg-black/60 backdrop-blur-sm">
-            <TrendingUp className="w-3 h-3 text-amber-400" />
+            <TrendingUp className="w-3 h-3 text-white" />
             <span className="text-xs font-semibold text-white">{scenario.total_sessions}</span>
           </div>
         </div>

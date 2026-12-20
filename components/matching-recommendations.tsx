@@ -33,7 +33,7 @@ export function MatchingRecommendations({
         return (
             <Card className="border-dashed">
                 <CardContent className="py-8 text-center">
-                    <Compass className="w-10 h-10 mx-auto text-brass mb-4" />
+                    <Compass className="w-10 h-10 mx-auto text-primary mb-4" />
                     <h3 className="font-semibold mb-2">マッチング機能</h3>
                     <p className="text-sm text-muted-foreground mb-4">
                         シナリオ希望を設定して、次の卓を見つけましょう！
@@ -54,7 +54,7 @@ export function MatchingRecommendations({
                 <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <Compass className="w-4 h-4 text-brass" />
+                            <Compass className="w-4 h-4 text-primary" />
                             あなたの回りたいシナリオをKPした人
                         </CardTitle>
                     </CardHeader>
@@ -98,7 +98,7 @@ export function MatchingRecommendations({
                 <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <Users className="w-4 h-4 text-green-500" />
+                            <Users className="w-4 h-4 text-primary" />
                             あなたの回せるシナリオに興味があるPL
                         </CardTitle>
                     </CardHeader>

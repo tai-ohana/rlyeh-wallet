@@ -792,7 +792,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        <Heart className="w-5 h-5 text-pink-500" />
+                        <Heart className="w-5 h-5 text-primary" />
                         シナリオ希望
                       </CardTitle>
                       <CardDescription>
@@ -851,7 +851,7 @@ export default function SettingsPage() {
           ) : (
             <Card className="bg-card border-border/50">
               <CardContent className="py-12 text-center">
-                <Lighthouse className="w-12 h-12 mx-auto text-brass mb-4" />
+                <Lighthouse className="w-12 h-12 mx-auto text-primary mb-4" />
                 <h3 className="text-lg font-semibold mb-2">ウォレットの機能を使うには</h3>
                 <p className="text-muted-foreground mb-4">
                   カスタムタグ、フォルダ、データエクスポートなどは、ウォレットを無料で取得すると使えます。

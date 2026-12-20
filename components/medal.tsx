@@ -8,7 +8,7 @@ const SIZES = {
   xl: ['h-20 w-20', 'h-9 w-9'],
 } as const
 
-/** 刻印されたメダル風のアイコン。色は配信者テーマの影響を受けない */
+/** アイコンを載せる平らな丸。線の太さと色は、他のアイコンと揃える */
 export function Medal({
   icon: Icon,
   size = 'md',

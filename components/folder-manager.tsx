@@ -480,7 +480,7 @@ export function CreateFolderButton({ userId, onFolderCreated }: CreateFolderButt
 export function ProFeatureIndicator() {
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brass/10 border border-brass/30">
-      <Clasp className="w-4 h-4 text-brass" />
+      <Clasp className="w-4 h-4 text-primary" />
       <span className="text-sm text-brass">
         フォルダ機能はウォレットを取得すると使えます
       </span>

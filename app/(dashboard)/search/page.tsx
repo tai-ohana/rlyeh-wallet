@@ -720,7 +720,7 @@ function SearchPageContent() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold flex items-center gap-2">
-                <Lighthouse className="w-5 h-5 text-brass" />
+                <Lighthouse className="w-5 h-5 text-primary" />
                 配信者一覧
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
@@ -978,7 +978,7 @@ function StreamerCard({ user }: { user: Profile }) {
                     {(user.display_name || user.username).slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <Lighthouse className="absolute -bottom-1 -right-1 w-4 h-4 text-brass" />
+                <Lighthouse className="absolute -bottom-1 -right-1 w-4 h-4 text-primary" />
               </div>
               <div>
                 <p className="font-medium">{user.display_name || user.username}</p>
